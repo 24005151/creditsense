@@ -1,6 +1,18 @@
-# App dependencies (installed by Hugging Face)
-gradio==6.30.0
+# Packages the app needs. Hugging Face installs these on every build.
+# Versions are pinned (name==version) so anyone rebuilding the project
+# gets exactly the versions it was built and tested with.
+# gradio and scikit-learn match the module's starter bundle: a model saved
+# with one scikit-learn version can give wrong results if loaded with another.
+
+# Builds the web app
+gradio==6.27.0
+# Tables of data
 pandas==3.0.6
+# Numbers and arrays (pandas and scikit-learn use it)
 numpy==2.5.4
-scikit-learn==1.9.1
+# Machine learning: splitting, models, metrics
+scikit-learn==1.7.2
+# Saves and loads trained models
 joblib==1.6.0
+# Explanations for the black-box comparison model (used by the starter app)
+shap==0.54.1
