@@ -1,4 +1,5 @@
-# Local development only
+# Notebook, plotting and test tools for local development.
+# Versions are currently unpinned; the environment is not fully locked.
 ipykernel
 matplotlib
 pytest

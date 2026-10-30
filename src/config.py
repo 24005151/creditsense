@@ -17,5 +17,6 @@ ID_COL = "application_id"      # not a feature
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
 
-# Protected characteristics (for the fairness audit)
+# Attributes marked protected in the assessment dictionary, retained for auditing.
+# This includes housing status and is not a list of statutory characteristics.
 PROTECTED = ["age_years", "sex", "marital_status", "residency_status", "housing_status"]

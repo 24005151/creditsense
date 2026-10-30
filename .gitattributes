@@ -1,3 +1,6 @@
 *.joblib filter=lfs diff=lfs merge=lfs -text
 *.pkl filter=lfs diff=lfs merge=lfs -text
 *.png filter=lfs diff=lfs merge=lfs -text
+
+# The small baseline model is stored directly in Git.
+models/logistic_baseline.joblib -filter -diff -merge -text

@@ -1,7 +1,7 @@
-"""Gradio web app for CreditSense (also run by Hugging Face).
+"""Local Gradio smoke test for CreditSense.
 
-Placeholder for now: takes income and echoes it back. The model gets
-connected in Week 6.
+This interface echoes income. The saved baseline model, explanations and
+applicant notices still need connecting.
 """
 import gradio as gr
 

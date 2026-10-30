@@ -1,8 +1,8 @@
-# Packages the app needs. Hugging Face installs these on every build.
-# Versions are pinned (name==version) so anyone rebuilding the project
-# gets exactly the versions it was built and tested with.
-# gradio and scikit-learn match the module's starter bundle: a model saved
-# with one scikit-learn version can give wrong results if loaded with another.
+# Direct runtime dependencies for the local project.
+# These versions match the checked environment. Transitive dependencies
+# and development packages are not fully locked.
+# Gradio and scikit-learn match the starter bundle. Keep the scikit-learn
+# version consistent when training and loading saved models.
 
 # Builds the web app
 gradio==6.27.0
@@ -14,5 +14,6 @@ numpy==2.5.4
 scikit-learn==1.7.2
 # Saves and loads trained models
 joblib==1.6.0
-# Explanations for the black-box comparison model (used by the starter app)
+# Retained from the starter bundle for a possible black-box comparison.
+# The current baseline and local smoke-test app do not import SHAP.
 shap==0.54.1
