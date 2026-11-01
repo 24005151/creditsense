@@ -1,6 +1,6 @@
 # Decision log
 
-Updated 30 October 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the implemented baseline and its validation.
+Updated 1 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entry 15 records the initial model-family comparison.
 
 | ID | Date | Topic | Options considered | Choice made | Rationale |
 | --- | --- | --- | --- | --- | --- |
@@ -18,6 +18,7 @@ Updated 30 October 2026. Entry dates show when decisions were first recorded. La
 | 12 | 30 Oct | Baseline preprocessing | One-hot or ordinal encoding; general or account-holder savings imputation; protected inputs in or out | One-hot categories, binary 0/1, account-holder savings median, address median, two income ratios and numeric scaling; exclude the five marked audit attributes | Implements a simple comparison pipeline while keeping missing savings distinct from structural zeros and avoiding an assumed equal-step ordinal effect. Alternatives remain untested. |
 | 13 | 30 Oct | First model comparison | Dummy classifier; unweighted logistic regression | Compare both on the same five shuffled stratified folds with seed 42 | Logistic regression mean ROC-AUC is 0.8257 and average precision 0.6526, versus 0.5000 and 0.2554 for the dummy. These are development scores, not final test results. |
 | 14 | 30 Oct | Validation and initial threshold | Train-set scoring; held-out fold scoring; threshold selection | Fit all learned preprocessing inside each fold; use provisional threshold 0.5 and retain held-out predictions | Prevents validation leakage and makes later error and fairness analysis possible. The final test split is not loaded by training, and threshold selection remains outstanding. |
+| 15 | 1 Nov | Initial model-family comparison | Logistic regression; shallow decision tree; histogram-based gradient boosting | Compare fixed settings on the same five training-data folds; keep boosting as a benchmark | Mean ROC-AUC is 0.8257 for logistic regression, 0.7802 for the shallow tree and 0.8377 for boosting. These are development comparisons, not final model selection. |
 
 ### Still to decide
 
@@ -31,6 +32,7 @@ Updated 30 October 2026. Entry dates show when decisions were first recorded. La
 * **Git LFS for future artifacts:** the 3.5 KB baseline model is stored directly in Git using a file-specific attribute exception. Review the need for LFS if larger models or figures are added.
 * **Binning:** bin continuous variables, or leave them raw?
 * **Decision threshold:** the probability cutoff, trading approval rate against the lender's appetite for risk.
+* **Precision-recall tolerance:** the new comparison uses average precision. The earlier "PR-AUC" tolerance still needs a defined measure before it can be applied; it has not been treated as an automatic acceptance rule.
 
 ---
 
@@ -141,3 +143,15 @@ Each fold fits its own preprocessing. `baseline_oof_predictions.csv` has one pre
 The saved pipeline is refitted on all training rows, and its predictions match after saving and loading. I still need to build the explanations and applicant notices, run the fairness audit and connect the app.
 
 **Artifact storage:** the baseline model is about 3.5 KB. A file-specific `.gitattributes` exception stores it directly in Git because Git LFS was unavailable during staging. Other artifact rules remain unchanged.
+
+#### Entry 15 (1 Nov): Initial model-family comparison
+
+I compared the dummy and logistic baselines with a shallow decision tree and histogram-based gradient boosting. All four use the same five stratified training-data folds and seed 42. The tree starts at depth 3 with at least 50 rows per leaf. Boosting starts with 100 iterations, learning rate 0.1, at most 15 leaves per tree and L2 regularisation of 1. These settings were fixed before inspecting this comparison; there was no tuning search.
+
+The tree models use the same input features, account-holder savings imputation and category encoding without numeric scaling. Learned preprocessing is fitted within each training fold. IDs, the target and the five marked protected attributes remain outside prediction inputs. The comparison command did not load the final test split.
+
+Logistic regression has mean ROC-AUC 0.8257 and average precision 0.6526. The depth-3 tree gives 0.7802 and 0.5401; boosting gives 0.8377 and 0.6767. At the provisional threshold of 0.5, boosting detects 82 more defaults than logistic regression and makes 28 more false default flags. This is an error trade-off to investigate, not a reason by itself to select a lending policy.
+
+Average precision is the primary ranking measure for this comparison. I have not applied the earlier 0.04 "PR-AUC" tolerance because that note did not specify whether it meant average precision or trapezoidal PR-AUC. The existing tolerance has not been silently reinterpreted or changed after seeing these results.
+
+Logistic regression and a suitably small tree remain candidates under the intrinsic-interpretability constraint. Conventional boosting is the performance benchmark. The saved comparison tree is refitted on all training rows and has eight leaves; the rules include its imputation values and distinguish training leaf probabilities from held-out results. Fairness, calibration, applicant explanations and threshold selection are still outstanding. The random-forest comparison is also still to do. Methods, settings and all scores are in `reports/model_comparison.md` and its supporting CSV and metadata files.

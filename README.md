@@ -15,7 +15,7 @@ This is my credit default risk project for COM300 Applied Artificial Intelligenc
 
 I'm running the app locally in Gradio because of the Hugging Face issues. Dr Kovvuri approved this and confirmed that it is marked the same as a hosted Space. The three attempts are in `notes/deployment_log.md`.
 
-The preprocessing pipeline and first logistic regression are working. The local `app.py` still just echoes income. I still need to connect the model, explanations and applicant notices.
+The preprocessing pipeline, logistic baseline, shallow tree and gradient-boosting benchmark have been evaluated using training-data cross-validation. The local `app.py` still just echoes income. I still need to select the final model and connect predictions, explanations and applicant notices.
 
 ## Setup (macOS)
 
@@ -64,10 +64,30 @@ The command saves:
 
 The saved pipeline is fitted on all training rows for later app integration. The reported validation scores use held-out fold predictions. Keep the final test split out of preprocessing, model and threshold selection.
 
+## Compare model families
+
+```bash
+OMP_NUM_THREADS=1 python -m src.compare_models
+```
+
+This compares the dummy, logistic regression, a shallow decision tree and histogram-based gradient boosting on the same five training-data folds. Each fold fits its own imputation. Logistic regression uses scaling; the tree models use the same features and category encoding without numeric scaling. The initial settings are fixed, with no tuning search. The final test split is not used.
+
+The command saves:
+
+- `reports/model_comparison.md`: methods, scores, errors and the interpretation limits.
+- `reports/comparison_cv_folds.csv` and `reports/comparison_cv_summary.csv`: fold scores and summaries.
+- `reports/comparison_oof_predictions.csv`: held-out predictions and separate audit columns.
+- `reports/comparison_calibration.csv`: probability bins for calibration analysis.
+- `reports/comparison_metadata.json`: model settings, preprocessing details, source and data hashes.
+- `reports/decision_tree_rules.txt`: the full refitted tree rules in original numeric units, with imputation details.
+- `models/decision_tree_comparison.joblib`: the refitted comparison tree and its preprocessing.
+
+Average precision is the primary ranking measure for this comparison, alongside ROC-AUC and the error metrics. The earlier "PR-AUC" tolerance has not been applied because its definition still needs clarification. Logistic regression and the shallow tree are eligible candidates under the intrinsic-interpretability constraint; conventional boosting is a performance benchmark. No final model or lending threshold has been selected. The original baseline outputs remain separate.
+
 ## Baseline design
 
 For this baseline, I'm leaving out the ID, target and the five attributes marked protected in the data dictionary. I keep those attributes separately for the fairness audit. Missing savings use the median among account holders in the training fold, while genuine zeros stay zero. Missing address history uses the training-fold median. The pipeline adds two income ratios, scales numeric features, maps Yes/No to 1/0 and one-hot encodes the other categories. Unsupported categories raise an error.
 
 `No account` and `No credits taken` stay as separate categories. The reference levels are listed in `src/preprocessing.py` and the metadata. I still need to compare ordinal encoding, class weighting and a version without the two ratios.
 
-Next, I'll compare these choices and a small decision tree, check errors across groups, build the explanations and choose a threshold using development data.
+Next, I'll add the random-forest benchmark, compare class weighting and the ratio choices, check errors across groups, assess calibration, build the explanations and choose a threshold using development data.
