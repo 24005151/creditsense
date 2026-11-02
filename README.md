@@ -84,10 +84,22 @@ The command saves:
 
 Average precision is the primary ranking measure for this comparison, alongside ROC-AUC and the error metrics. The earlier "PR-AUC" tolerance has not been applied because its definition still needs clarification. Logistic regression and the shallow tree are eligible candidates under the intrinsic-interpretability constraint; random forest and conventional boosting are performance benchmarks. No final model or lending threshold has been selected. The original baseline outputs remain separate.
 
+## Compare the income ratios
+
+```bash
+OMP_NUM_THREADS=1 python -m src.compare_ratios
+```
+
+This compares the same logistic regression with both income ratios and without either ratio. Raw income, debt and expenses stay in both variants. The five training-data folds, preprocessing and model settings are otherwise identical; imputation and scaling are fitted inside each fold.
+
+The command saves `reports/ratio_ablation.md`, `ratio_cv_folds.csv`, `ratio_cv_summary.csv`, `ratio_oof_predictions.csv`, `ratio_calibration.csv` and `ratio_metadata.json` in `reports/`. It uses only the training split and does not refit or replace a saved model.
+
+Mean average precision is 0.6526 with both ratios and 0.6430 without them; ROC-AUC is 0.8257 and 0.8242 respectively. This supports keeping the ratios for further logistic-regression development. It tests them together, so it does not show which ratio contributes more. Final feature, model and threshold choices remain open.
+
 ## Baseline design
 
 For this baseline, I'm leaving out the ID, target and the five attributes marked protected in the data dictionary. I keep those attributes separately for the fairness audit. Missing savings use the median among account holders in the training fold, while genuine zeros stay zero. Missing address history uses the training-fold median. The pipeline adds two income ratios, scales numeric features, maps Yes/No to 1/0 and one-hot encodes the other categories. Unsupported categories raise an error.
 
-`No account` and `No credits taken` stay as separate categories. The reference levels are listed in `src/preprocessing.py` and the metadata. I still need to compare ordinal encoding, class weighting and a version without the two ratios.
+`No account` and `No credits taken` stay as separate categories. The reference levels are listed in `src/preprocessing.py` and the metadata. The joint ratio comparison is recorded above. Ordinal encoding and class weighting remain to compare.
 
-Next, I'll compare class weighting and the ratio choices, check errors across groups, assess calibration, build the explanations and choose a threshold using development data.
+Next, I'll compare class weighting, check errors across groups, assess calibration, build the explanations and choose a threshold using development data.

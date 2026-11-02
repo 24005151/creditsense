@@ -1,6 +1,6 @@
 # Preprocessing plan
 
-Updated 30 October 2026. This is how I'm processing the 4,800 training rows for the first baseline. The code is in `src/preprocessing.py` and `src/train_baseline.py`, and the results are in `reports/baseline_results.md`. The table also records what I still need to compare.
+Updated 2 November 2026. This records preprocessing for the 4,800 training rows and the alternatives still to compare. The original baseline is in `src/preprocessing.py`, `src/train_baseline.py` and `reports/baseline_results.md`. The joint ratio comparison is in `src/compare_ratios.py` and `reports/ratio_ablation.md`.
 
 ## Current choices and what I still need to compare
 
@@ -14,8 +14,8 @@ Updated 30 October 2026. This is how I'm processing the 4,800 training rows for 
 | Missing `savings_balance_gbp` | Preserve observed zeros and impute missing balances using the median of account holders in the current training fold. A missingness indicator remains untested. | There are 211 missing balances, all among account holders; none of the 1,988 non-account holders have missing balances. | A median across all applicants would mix account absence with missing balances. Account-holder imputation must be fitted inside each training fold. |
 | Missing `years_at_current_address` | Median imputation fitted inside each training fold. A missingness indicator remains untested. | 142 training rows are missing. Default rates are 26.1% when missing and 25.5% when observed. | The similar rates don't rule out missingness being useful to a model. |
 | Structural zeros | Preserve zero job tenure, no-debt balances and no-account savings balances. | All 181 unemployed training applicants have zero tenure; other employment groups have none. The dictionary identifies genuine zero debt and savings. | Check consistency between status flags and numeric values; zero is not an imputation marker. |
-| Debt-to-income ratio | `existing_debt_gbp / annual_income_gbp`. | Uses a debt stock and annual gross income in matching GBP units. | This is not monthly debt-service burden. Reject invalid income before division; compare a version without this ratio. |
-| Expenses-to-income ratio | `monthly_expenses_gbp / (annual_income_gbp / 12)`. | Monthly expenses must be compared with monthly income. | Income is gross and expenses are self-declared. Do not call this a verified disposable-income or repayment-affordability assessment. Reject invalid income before division. |
+| Debt-to-income ratio | `existing_debt_gbp / annual_income_gbp`. | Uses a debt stock and annual gross income in matching GBP units. | This is not monthly debt-service burden. Reject invalid income before division. The 2 November comparison removes both ratios together; the individual effect remains untested. |
+| Expenses-to-income ratio | `monthly_expenses_gbp / (annual_income_gbp / 12)`. | Monthly expenses must be compared with monthly income. | Income is gross and expenses are self-declared. Do not call this a verified disposable-income or repayment-affordability assessment. Reject invalid income before division. Tested jointly with the debt ratio, not separately. |
 | Scaling and skew | StandardScaler for numeric logistic-regression inputs after imputation. A savings `log1p` transform remains untested. | Money features have very different units and ranges. Savings has training skew 7.49. | Logistic regression does not require normally distributed inputs. Scaling does not remove skew; transformations must be reflected in explanations. |
 | Protected attributes in prediction | Exclude all five dictionary-marked attributes from model inputs, while retaining separate audit columns in the held-out prediction file. | `age_years`, `sex`, `marital_status`, `residency_status` and `housing_status` are marked for this assessment. | Exclusion does not remove proxies. Compare inclusion only as an explicit, documented development experiment and justify the final choice. Housing status is treated as protected for this assignment. |
 | Fairness audit attribute | Use `sex` for the primary audit. Retain the other marked attributes for secondary checks where support permits. | Female: 2,335 training applicants; Male: 2,465. Both groups have substantial representation. | Default rates are descriptive rather than fairness results. Report group denominators, uncertainty and the meaning of errors. |
@@ -24,6 +24,10 @@ Updated 30 October 2026. This is how I'm processing the 4,800 training rows for 
 ## Reproduction and later evaluation
 
 Run `python -m src.train_baseline` from the repository root. The command selects the prediction inputs, constructs the two ratios and fits preprocessing inside each of five fixed, stratified folds. It writes the validation scores and separate audit columns, then refits the logistic pipeline on all training rows for saving.
+
+The 2 November comparison uses `python -m src.compare_ratios` to test the same logistic model without the two ratios. All other input features and settings stay the same. Each variant uses the same five folds, with preprocessing fitted separately inside each fold. It produces separate reports without a full-training refit or replacement of the saved baseline.
+
+Mean average precision is 0.6526 with both ratios and 0.6430 without them; ROC-AUC is 0.8257 and 0.8242. At cutoff 0.5, including the ratios detects six more defaults and makes ten fewer false default flags across the held-out fold predictions. This supports retaining them for further development. It does not separate their individual contributions or establish their value for other models.
 
 The app will need to use these saved transformations. I'll compare models and choose the threshold using development data, then freeze those choices before the final test evaluation.
 
@@ -35,9 +39,9 @@ The app will need to use these saved transformations. I'll compare models and ch
 - Invalid ratio denominators are rejected with a clear validation message.
 - Identifier, target and excluded audit columns are absent from model inputs.
 - A saved and reloaded pipeline reproduces a prediction.
-- Validation scores are recorded for the first baseline. Fairness and threshold selection remain unassessed.
+- Validation scores are recorded for the first baseline and the joint ratio comparison. Fairness and threshold selection remain unassessed.
 
-The new tests check fold-specific imputation, structural zeros, income ratios, invalid values, excluded columns, save/load behaviour, error meanings and deterministic command outputs. The existing split tests remain in place.
+The new tests check fold-specific imputation, structural zeros, income ratios, invalid values, excluded columns, save/load behaviour, error meanings and deterministic command outputs. The ratio tests also check identical folds and model settings, exclusion of only the two ratio columns, fold-specific imputation and scaling, refusal of the final test path, metric calculations and reproducible outputs. The existing split tests remain in place.
 
 I still need to connect the app to the saved pipeline. The current checks reject non-finite or negative numbers and require positive income, loan amount and loan term. I'll also need suitable input controls and a clear response when an applicant record isn't supported.
 

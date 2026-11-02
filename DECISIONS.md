@@ -1,6 +1,6 @@
 # Decision log
 
-Updated 2 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entries 15 and 16 record the initial model-family comparisons.
+Updated 2 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entries 15 and 16 record the initial model-family comparisons. Entry 17 records the income-ratio comparison.
 
 | ID | Date | Topic | Options considered | Choice made | Rationale |
 | --- | --- | --- | --- | --- | --- |
@@ -20,12 +20,13 @@ Updated 2 November 2026. Entry dates show when decisions were first recorded. La
 | 14 | 30 Oct | Validation and initial threshold | Train-set scoring; held-out fold scoring; threshold selection | Fit all learned preprocessing inside each fold; use provisional threshold 0.5 and retain held-out predictions | Prevents validation leakage and makes later error and fairness analysis possible. The final test split is not loaded by training, and threshold selection remains outstanding. |
 | 15 | 1 Nov | Initial model-family comparison | Logistic regression; shallow decision tree; histogram-based gradient boosting | Compare fixed settings on the same five training-data folds; keep boosting as a benchmark | Mean ROC-AUC is 0.8257 for logistic regression, 0.7802 for the shallow tree and 0.8377 for boosting. These are development comparisons, not final model selection. |
 | 16 | 2 Nov | Random-forest benchmark | Single tree; random forest; gradient boosting | Add a fixed 300-tree forest on the existing folds, without scaling or class weighting | Mean ROC-AUC is 0.8336 and average precision 0.6611. At cutoff 0.5 it detects fewer defaults and makes fewer false flags than logistic regression. It remains a benchmark under the interpretability constraint. |
+| 17 | 2 Nov | Income-ratio comparison | Logistic regression with both ratios; identical model without either | Retain both for further development, pending final model and feature selection | On the same five folds, mean average precision is 0.6526 with ratios and 0.6430 without; ROC-AUC is 0.8257 and 0.8242. This tests the ratios jointly, not their individual effects. |
 
 ### Still to decide
 
 * **Categorical alternatives:** the baseline one-hot encodes categories and keeps No account and No credits taken distinct. Compare justified ordinal alternatives without treating the baseline as a final selection.
 * **Missingness indicators:** compare against the implemented account-holder savings median and address-history median.
-* **Ratio features:** debt-to-annual-income and expenses-to-monthly-income are implemented. Compare a version without them before claiming they help.
+* **Final ratio choice:** the joint comparison on 2 November supports retaining both for the current logistic model. Their separate contributions and their value for other model families have not been tested; final feature selection remains open.
 * **Scaling alternatives:** the logistic baseline uses StandardScaler after imputation. A savings transform remains untested; tree models do not need numeric scaling for threshold splits.
 * **Protected attributes in training:** the implemented baseline excludes the five dictionary-marked attributes and keeps separate audit columns. Inclusion remains a possible explicit comparison; exclusion does not eliminate proxy discrimination.
 * **Class imbalance:** with a ~26% default rate, is SMOTE or class weighting worth it?
@@ -166,3 +167,13 @@ The forest uses the same imputation, ratios and category encoding as the other t
 Mean ROC-AUC is 0.8336 and average precision is 0.6611, compared with 0.8257 and 0.6526 for logistic regression. At the provisional cutoff of 0.5, the forest detects 403 defaults and makes 114 false default flags. Logistic regression detects 564 and makes 246 false flags. The forest therefore detects 161 fewer defaults while making 132 fewer false flags. Its Brier score is 0.1390, compared with 0.1358 for logistic regression. Higher ranking scores alone do not establish better probability estimates or a better lending policy.
 
 Random forest joins conventional boosting as a performance benchmark. The final model must still meet the intrinsic-interpretability constraint. The existing four models keep their original settings. Their validation predictions and fold assignments are checked against the previous comparison. The updated report includes all five models and paired ranking-score differences against both ensemble benchmarks. Class weighting, the ratio comparison, calibration, fairness and threshold selection are still outstanding.
+
+#### Entry 17 (2 Nov): Income-ratio comparison
+
+I compared the existing logistic regression with both ratios against the same model without either. Raw income, debt and expenses remain in both variants. The models use the same five shuffled, stratified training-data folds, seed 42 and fixed, unweighted logistic settings. Each fold fits its own imputation and scaling. The final test split was not loaded.
+
+The model has 47 transformed inputs with the ratios and 45 without them. Mean average precision is 0.6526 with ratios and 0.6430 without them, an increase of 0.0096. The with-ratios variant has higher average precision in all five folds. Mean ROC-AUC is 0.8257 and 0.8242 respectively; Brier score is 0.1358 and 0.1371.
+
+At the provisional cutoff of 0.5, including both ratios detects 564 defaults and makes 246 false default flags. Removing them detects 558 defaults and makes 256 false flags. These are pooled held-out fold predictions from the training split. Fold differences describe this development comparison; they are not a significance test or an independent final evaluation.
+
+This supports keeping both ratios for further logistic-regression development. The experiment tests them together and does not establish their separate contributions or their value for another model family. The command saves separate reports and predictions without replacing earlier results or saved models. Class weighting, calibration, fairness, explanations and the final model and threshold decisions remain outstanding. The results are in `reports/ratio_ablation.md`; reproduce them with `python -m src.compare_ratios`.
