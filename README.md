@@ -15,7 +15,7 @@ This is my credit default risk project for COM300 Applied Artificial Intelligenc
 
 I'm running the app locally in Gradio because of the Hugging Face issues. Dr Kovvuri approved this and confirmed that it is marked the same as a hosted Space. The three attempts are in `notes/deployment_log.md`.
 
-The preprocessing pipeline, logistic baseline, shallow tree and gradient-boosting benchmark have been evaluated using training-data cross-validation. The local `app.py` still just echoes income. I still need to select the final model and connect predictions, explanations and applicant notices.
+The preprocessing pipeline, logistic baseline, shallow tree, random forest and gradient-boosting benchmark have been evaluated using training-data cross-validation. The local `app.py` still just echoes income. I still need to select the final model and connect predictions, explanations and applicant notices.
 
 ## Setup (macOS)
 
@@ -70,7 +70,7 @@ The saved pipeline is fitted on all training rows for later app integration. The
 OMP_NUM_THREADS=1 python -m src.compare_models
 ```
 
-This compares the dummy, logistic regression, a shallow decision tree and histogram-based gradient boosting on the same five training-data folds. Each fold fits its own imputation. Logistic regression uses scaling; the tree models use the same features and category encoding without numeric scaling. The initial settings are fixed, with no tuning search. The final test split is not used.
+This compares the dummy, logistic regression, a shallow decision tree, random forest and histogram-based gradient boosting on the same five training-data folds. Each fold fits its own imputation. Logistic regression uses scaling; the tree models use the same features and category encoding without numeric scaling. The initial settings are fixed, with no tuning search. The final test split is not used.
 
 The command saves:
 
@@ -82,7 +82,7 @@ The command saves:
 - `reports/decision_tree_rules.txt`: the full refitted tree rules in original numeric units, with imputation details.
 - `models/decision_tree_comparison.joblib`: the refitted comparison tree and its preprocessing.
 
-Average precision is the primary ranking measure for this comparison, alongside ROC-AUC and the error metrics. The earlier "PR-AUC" tolerance has not been applied because its definition still needs clarification. Logistic regression and the shallow tree are eligible candidates under the intrinsic-interpretability constraint; conventional boosting is a performance benchmark. No final model or lending threshold has been selected. The original baseline outputs remain separate.
+Average precision is the primary ranking measure for this comparison, alongside ROC-AUC and the error metrics. The earlier "PR-AUC" tolerance has not been applied because its definition still needs clarification. Logistic regression and the shallow tree are eligible candidates under the intrinsic-interpretability constraint; random forest and conventional boosting are performance benchmarks. No final model or lending threshold has been selected. The original baseline outputs remain separate.
 
 ## Baseline design
 
@@ -90,4 +90,4 @@ For this baseline, I'm leaving out the ID, target and the five attributes marked
 
 `No account` and `No credits taken` stay as separate categories. The reference levels are listed in `src/preprocessing.py` and the metadata. I still need to compare ordinal encoding, class weighting and a version without the two ratios.
 
-Next, I'll add the random-forest benchmark, compare class weighting and the ratio choices, check errors across groups, assess calibration, build the explanations and choose a threshold using development data.
+Next, I'll compare class weighting and the ratio choices, check errors across groups, assess calibration, build the explanations and choose a threshold using development data.

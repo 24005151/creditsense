@@ -1,6 +1,6 @@
 # Decision log
 
-Updated 1 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entry 15 records the initial model-family comparison.
+Updated 2 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entries 15 and 16 record the initial model-family comparisons.
 
 | ID | Date | Topic | Options considered | Choice made | Rationale |
 | --- | --- | --- | --- | --- | --- |
@@ -19,6 +19,7 @@ Updated 1 November 2026. Entry dates show when decisions were first recorded. La
 | 13 | 30 Oct | First model comparison | Dummy classifier; unweighted logistic regression | Compare both on the same five shuffled stratified folds with seed 42 | Logistic regression mean ROC-AUC is 0.8257 and average precision 0.6526, versus 0.5000 and 0.2554 for the dummy. These are development scores, not final test results. |
 | 14 | 30 Oct | Validation and initial threshold | Train-set scoring; held-out fold scoring; threshold selection | Fit all learned preprocessing inside each fold; use provisional threshold 0.5 and retain held-out predictions | Prevents validation leakage and makes later error and fairness analysis possible. The final test split is not loaded by training, and threshold selection remains outstanding. |
 | 15 | 1 Nov | Initial model-family comparison | Logistic regression; shallow decision tree; histogram-based gradient boosting | Compare fixed settings on the same five training-data folds; keep boosting as a benchmark | Mean ROC-AUC is 0.8257 for logistic regression, 0.7802 for the shallow tree and 0.8377 for boosting. These are development comparisons, not final model selection. |
+| 16 | 2 Nov | Random-forest benchmark | Single tree; random forest; gradient boosting | Add a fixed 300-tree forest on the existing folds, without scaling or class weighting | Mean ROC-AUC is 0.8336 and average precision 0.6611. At cutoff 0.5 it detects fewer defaults and makes fewer false flags than logistic regression. It remains a benchmark under the interpretability constraint. |
 
 ### Still to decide
 
@@ -155,3 +156,13 @@ Logistic regression has mean ROC-AUC 0.8257 and average precision 0.6526. The de
 Average precision is the primary ranking measure for this comparison. I have not applied the earlier 0.04 "PR-AUC" tolerance because that note did not specify whether it meant average precision or trapezoidal PR-AUC. The existing tolerance has not been silently reinterpreted or changed after seeing these results.
 
 Logistic regression and a suitably small tree remain candidates under the intrinsic-interpretability constraint. Conventional boosting is the performance benchmark. The saved comparison tree is refitted on all training rows and has eight leaves; the rules include its imputation values and distinguish training leaf probabilities from held-out results. Fairness, calibration, applicant explanations and threshold selection are still outstanding. The random-forest comparison is also still to do. Methods, settings and all scores are in `reports/model_comparison.md` and its supporting CSV and metadata files.
+
+#### Entry 16 (2 Nov): Random-forest benchmark
+
+I added random forest to the existing comparison using the same training data, five stratified folds and seed 42. The starting settings are 300 trees, maximum depth 8, at least 20 rows per leaf, square-root feature sampling, bootstrap sampling and no class weighting. I fixed these before viewing the forest's scores. There was no tuning or threshold search.
+
+The forest uses the same imputation, ratios and category encoding as the other tree models, without numeric scaling. Learned preprocessing is fitted within each training fold. Protected attributes remain outside the prediction inputs and are retained separately for auditing. The command did not load the final test split.
+
+Mean ROC-AUC is 0.8336 and average precision is 0.6611, compared with 0.8257 and 0.6526 for logistic regression. At the provisional cutoff of 0.5, the forest detects 403 defaults and makes 114 false default flags. Logistic regression detects 564 and makes 246 false flags. The forest therefore detects 161 fewer defaults while making 132 fewer false flags. Its Brier score is 0.1390, compared with 0.1358 for logistic regression. Higher ranking scores alone do not establish better probability estimates or a better lending policy.
+
+Random forest joins conventional boosting as a performance benchmark. The final model must still meet the intrinsic-interpretability constraint. The existing four models keep their original settings. Their validation predictions and fold assignments are checked against the previous comparison. The updated report includes all five models and paired ranking-score differences against both ensemble benchmarks. Class weighting, the ratio comparison, calibration, fairness and threshold selection are still outstanding.

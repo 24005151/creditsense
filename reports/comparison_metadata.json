@@ -143,13 +143,35 @@
       "tol": 1e-06,
       "verbose": 0,
       "warm_start": false
+    },
+    "random_forest": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": null,
+      "criterion": "gini",
+      "max_depth": 8,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": null,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 20,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 300,
+      "n_jobs": 1,
+      "oob_score": false,
+      "random_state": 42,
+      "verbose": 0,
+      "warm_start": false
     }
   },
   "numeric_scaling": {
     "decision_tree": false,
     "dummy": true,
     "hist_gradient_boosting": false,
-    "logistic_regression": true
+    "logistic_regression": true,
+    "random_forest": false
   },
   "one_hot_reference_levels": {
     "application_channel": "Online",
@@ -169,7 +191,7 @@
   "primary_metric": "average_precision",
   "random_state": 42,
   "source_sha256": {
-    "compare_models.py": "fa5e3be7027a5a1606a64d2c4e83ad0cb806d4e523e07223a3dedf8a7938a661",
+    "compare_models.py": "8fcecdbf7d5c11a0a74a8f8436e514a1a5b6851988a150ed5277f68f58ecd1e8",
     "config.py": "80a85737ccc802ef87e8f4049307db202f220bdedf6d74d6413317934f9590cd",
     "preprocessing.py": "611d9faa16aec8caadf303d840e306fd20f5f10943ec55115d3d6ee4a34eccd6",
     "train_baseline.py": "ce891ee178e146dff9e5918b4b46978b056dcd9a3311f0e56bfdbf3d3c6b7d8b"

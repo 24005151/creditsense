@@ -20,6 +20,7 @@ from src.preprocessing import ApplicationFeatures, INPUT_COLUMNS, NUMERIC_COLUMN
 
 MODEL_NAMES = {
     "dummy", "logistic_regression", "decision_tree", "hist_gradient_boosting",
+    "random_forest",
 }
 REPORT_FILES = {
     "comparison_cv_folds.csv", "comparison_cv_summary.csv",
@@ -76,6 +77,9 @@ def quick_candidates(monkeypatch):
         candidates["decision_tree"].set_params(model__min_samples_leaf=2)
         candidates["hist_gradient_boosting"].set_params(
             model__max_iter=4, model__min_samples_leaf=2,
+        )
+        candidates["random_forest"].set_params(
+            model__n_estimators=8, model__min_samples_leaf=2, model__max_depth=3,
         )
         return candidates
 
@@ -216,6 +220,9 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
     assert metadata["test_set_used"] is False
     assert metadata["cv_folds"] == 2
     assert set(metadata["model_parameters"]) == MODEL_NAMES
+    assert metadata["model_parameters"]["random_forest"] == (
+        comparison.make_candidates()["random_forest"].named_steps["model"].get_params()
+    )
     assert {ID_COL, TARGET, *PROTECTED} <= set(metadata["excluded_columns"])
     assert metadata["source_sha256"]["compare_models.py"] == hashlib.sha256(
         Path(comparison.__file__).read_bytes()
@@ -228,9 +235,26 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
         excluded in feature for excluded in (ID_COL, TARGET, *PROTECTED) for feature in names
     )
 
+    report = (tmp_path / "first/model_comparison.md").read_text()
+    table_rows = [
+        [cell.strip() for cell in line.strip("|").split("|")]
+        for line in report.splitlines() if line.startswith("|")
+    ]
+    labels = {
+        "Dummy", "Logistic regression", "Shallow decision tree",
+        "Histogram gradient boosting", "Random forest",
+    }
+    metric_header = next(row for row in table_rows if row[0] == "Metric")
+    assert set(metric_header[1:]) == labels
+    error_labels = {
+        row[0] for row in table_rows
+        if len(row) == 5 and all(cell.isdigit() for cell in row[1:])
+    }
+    assert error_labels == labels
 
-@pytest.mark.parametrize("name", ["decision_tree", "hist_gradient_boosting"])
-def test_tree_preprocessing_learns_imputation_from_fit_rows_only(applicants, name):
+
+@pytest.mark.parametrize("name", ["decision_tree", "hist_gradient_boosting", "random_forest"])
+def test_tree_preprocessing_learns_imputation_from_fit_rows_only(applicants, name, quick_candidates):
     fit = applicants.iloc[:10].copy()
     # Two account holders determine the median; structural zeros must not enter it.
     fit["has_savings_account"] = "No"
@@ -239,8 +263,6 @@ def test_tree_preprocessing_learns_imputation_from_fit_rows_only(applicants, nam
     fit.loc[[1, 2, 3], "savings_balance_gbp"] = [100.0, 300.0, np.nan]
     fit["years_at_current_address"] = [1.0, 2.0, np.nan, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
     candidate = clone(comparison.make_candidates()[name])
-    if name == "hist_gradient_boosting":
-        candidate.set_params(model__max_iter=4)
     fitted = candidate.fit(fit, fit[TARGET])
     preprocessor = fitted.named_steps["preprocessing"]
     features = preprocessor.named_steps["features"]

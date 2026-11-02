@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from sklearn.base import clone
 from sklearn.dummy import DummyClassifier
-from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold
 from sklearn.tree import DecisionTreeClassifier
 
@@ -25,7 +25,8 @@ from src.train_baseline import METRICS, THRESHOLD, _fit, calibration_table, eval
 
 LABELS = {
     "dummy": "Dummy", "logistic_regression": "Logistic regression",
-    "decision_tree": "Shallow decision tree", "hist_gradient_boosting": "Histogram gradient boosting",
+    "decision_tree": "Shallow decision tree", "random_forest": "Random forest",
+    "hist_gradient_boosting": "Histogram gradient boosting",
 }
 
 
@@ -37,13 +38,18 @@ def make_candidates():
         "decision_tree": build_model_pipeline(DecisionTreeClassifier(
             max_depth=3, min_samples_leaf=50, random_state=RANDOM_STATE,
         )),
+        "random_forest": build_model_pipeline(RandomForestClassifier(
+            n_estimators=300, max_depth=8, min_samples_leaf=20,
+            max_features="sqrt", bootstrap=True, class_weight=None,
+            n_jobs=1, random_state=RANDOM_STATE,
+        )),
         "hist_gradient_boosting": build_model_pipeline(HistGradientBoostingClassifier(
             max_iter=100, learning_rate=0.1, max_leaf_nodes=15,
             min_samples_leaf=20, l2_regularization=1.0,
             categorical_features=None, early_stopping=False, random_state=RANDOM_STATE,
         )),
     }
-    for name in ["decision_tree", "hist_gradient_boosting"]:
+    for name in ["decision_tree", "random_forest", "hist_gradient_boosting"]:
         candidates[name].set_params(preprocessing__columns__numeric__scaler="passthrough")
     return candidates
 
@@ -104,10 +110,11 @@ def _write_comparison_report(reports_dir, summary, folds, pooled, metadata):
         "accuracy": "Accuracy",
     }
     tree_parameters = metadata["model_parameters"]["decision_tree"]
+    forest_parameters = metadata["model_parameters"]["random_forest"]
     boosting_parameters = metadata["model_parameters"]["hist_gradient_boosting"]
     lines = [
         "# Initial model comparison", "",
-        f"I compared four models using {metadata['training_rows']:,} training applications "
+        f"I compared {len(names)} models using {metadata['training_rows']:,} training applications "
         f"({metadata['default_count']:,} defaults). The final test set was not loaded.", "",
         "## Method", "",
         f"All models use the same {metadata['cv_folds']} shuffled, stratified folds and seed {RANDOM_STATE}. "
@@ -115,12 +122,16 @@ def _write_comparison_report(reports_dir, summary, folds, pooled, metadata):
         "The ID, target and five marked protected attributes are excluded from prediction inputs. "
         "Audit attributes are retained separately in the prediction CSV.", "",
         "The numeric inputs and two ratios are scaled for logistic regression and the dummy. "
-        "The two tree-based models use the same features, imputation and one-hot encoding without numeric scaling. "
+        "The tree-based models use the same features, imputation and one-hot encoding without numeric scaling. "
         "Unsupported categories are rejected.", "",
         "These are fixed initial settings, chosen before inspecting the comparison scores. "
         "There was no hyperparameter or threshold search. Logistic regression keeps the original baseline settings. "
         f"The shallow tree has maximum depth {tree_parameters['max_depth']} and at least "
         f"{tree_parameters['min_samples_leaf']} training rows per leaf. "
+        f"Random forest uses {forest_parameters['n_estimators']} trees, maximum depth "
+        f"{forest_parameters['max_depth']}, minimum leaf size {forest_parameters['min_samples_leaf']}, "
+        f"max_features={forest_parameters['max_features']}, bootstrap={forest_parameters['bootstrap']} "
+        f"and class_weight={forest_parameters['class_weight']}. "
         f"Boosting uses {boosting_parameters['max_iter']} iterations, learning rate "
         f"{boosting_parameters['learning_rate']}, at most {boosting_parameters['max_leaf_nodes']} leaves per tree, "
         f"minimum leaf size {boosting_parameters['min_samples_leaf']} and L2 regularisation "
@@ -152,35 +163,40 @@ def _write_comparison_report(reports_dir, summary, folds, pooled, metadata):
         row = pooled[name]
         lines.append(f"| {LABELS[name]} | {row['tn']} | {row['fp']} | {row['fn']} | {row['tp']} |")
     lines += [
-        "", "## Interpretable candidates against the boosting benchmark", "",
-        "Each difference is candidate minus boosting on the same fold. A negative value means a lower "
+        "", "## Interpretable candidates against the ensemble benchmarks", "",
+        "Each difference is candidate minus the named benchmark on the same fold. A negative value means a lower "
         f"ranking score for the candidate. These are paired descriptive differences across the same {metadata['cv_folds']} folds, "
         "not confidence intervals or a significance test.", "",
-        "| Candidate | ROC-AUC difference | Average-precision difference |",
-        "| --- | --- | --- |",
+        "| Benchmark | Candidate | ROC-AUC difference | Average-precision difference |",
+        "| --- | --- | --- | --- |",
     ]
-    for name in ["logistic_regression", "decision_tree"]:
-        cells = []
-        for metric in ["roc_auc", "average_precision"]:
-            paired = folds.pivot(index="fold", columns="model", values=metric)
-            differences = paired[name] - paired["hist_gradient_boosting"]
-            cells.append(f"{differences.mean():+.4f} ± {differences.std(ddof=1):.4f}")
-        lines.append(f"| {LABELS[name]} | " + " | ".join(cells) + " |")
+    for benchmark in ["random_forest", "hist_gradient_boosting"]:
+        for name in ["logistic_regression", "decision_tree"]:
+            cells = []
+            for metric in ["roc_auc", "average_precision"]:
+                paired = folds.pivot(index="fold", columns="model", values=metric)
+                differences = paired[name] - paired[benchmark]
+                cells.append(f"{differences.mean():+.4f} ± {differences.std(ddof=1):.4f}")
+            lines.append(f"| {LABELS[benchmark]} | {LABELS[name]} | " + " | ".join(cells) + " |")
     logistic = pooled["logistic_regression"]
+    forest = pooled["random_forest"]
     boosting = pooled["hist_gradient_boosting"]
     logistic_ap = indexed.loc[("logistic_regression", "average_precision"), "mean"]
     tree_ap = indexed.loc[("decision_tree", "average_precision"), "mean"]
+    forest_ap = indexed.loc[("random_forest", "average_precision"), "mean"]
     boosting_ap = indexed.loc[("hist_gradient_boosting", "average_precision"), "mean"]
     lines += [
         "", "## What I can conclude at this stage", "",
         f"Mean average precision is {logistic_ap:.4f} for logistic regression, {tree_ap:.4f} "
-        f"for the shallow tree and {boosting_ap:.4f} for boosting. At the provisional cutoff, "
-        f"boosting minus logistic regression gives {boosting['tp'] - logistic['tp']:+d} detected defaults "
+        f"for the shallow tree, {forest_ap:.4f} for random forest and {boosting_ap:.4f} for boosting. "
+        f"At the provisional cutoff, random forest minus logistic regression gives "
+        f"{forest['tp'] - logistic['tp']:+d} detected defaults and {forest['fp'] - logistic['fp']:+d} false default flags. "
+        f"Boosting minus logistic regression gives {boosting['tp'] - logistic['tp']:+d} detected defaults "
         f"and {boosting['fp'] - logistic['fp']:+d} false default flags. "
-        "The extra detected defaults and extra false flags need to be considered together.", "",
+        "Changes in detected defaults and false flags need to be considered together.", "",
         "Logistic regression and the shallow tree are candidates under the intrinsic-interpretability constraint. "
-        "Conventional histogram-based boosting is a performance benchmark. Its ranking scores alone do not "
-        "make it eligible as the final model under that constraint.", "",
+        "Random forest and conventional histogram-based boosting are performance benchmarks. Their ranking scores alone "
+        "do not make them eligible as the final model under that constraint.", "",
         "The comparison shows the starting performance and error trade-offs for these settings. "
         "It does not establish the best possible model in each family. The threshold is provisional, "
         "and fairness, calibration and applicant explanations still need assessment before final selection. "
@@ -190,7 +206,6 @@ def _write_comparison_report(reports_dir, summary, folds, pooled, metadata):
         "Those leaf probabilities describe the training rows in the refitted tree, not its validation performance. "
         "The saved tree is a comparison artifact, not a selected lending model.", "",
         "## Next comparisons and checks", "",
-        "- Add the planned random-forest benchmark.",
         "- Compare class weighting and a version without the two income ratios.",
         "- Use inner cross-validation if tuning settings while estimating performance with outer folds.",
         "- Assess group errors and calibration, build individual explanations and applicant notices, and justify the threshold.",
@@ -200,6 +215,7 @@ def _write_comparison_report(reports_dir, summary, folds, pooled, metadata):
         "the tree rules and a refitted tree pipeline. The original baseline files are kept separately.", "",
         "## Method references", "",
         "- [Decision trees, scikit-learn 1.7](https://scikit-learn.org/1.7/modules/tree.html)",
+        "- [Random forest classifier, scikit-learn 1.7](https://scikit-learn.org/1.7/modules/generated/sklearn.ensemble.RandomForestClassifier.html)",
         "- [Histogram-based gradient boosting, scikit-learn 1.7](https://scikit-learn.org/1.7/modules/ensemble.html#histogram-based-gradient-boosting)", "",
     ]
     (reports_dir / "model_comparison.md").write_text("\n".join(lines), encoding="utf-8")
