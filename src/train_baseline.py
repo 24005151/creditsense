@@ -26,6 +26,7 @@ from src.config import ID_COL, MODELS_DIR, PROCESSED_DIR, PROTECTED, RANDOM_STAT
 from src.preprocessing import CATEGORIES, INPUT_COLUMNS, build_model_pipeline, select_model_inputs
 
 
+# Use one provisional cutoff for the classification scores in each comparison.
 THRESHOLD = 0.5
 METRICS = ["roc_auc", "average_precision", "recall", "precision", "false_positive_rate", "brier_score", "accuracy"]
 
@@ -33,7 +34,9 @@ METRICS = ["roc_auc", "average_precision", "recall", "precision", "false_positiv
 def evaluate_predictions(y_true, probabilities, threshold=THRESHOLD):
     """Calculate probability scores and errors at an explicit threshold."""
     predicted = (np.asarray(probabilities) >= threshold).astype(int)
+    # Fix the label order so all four error counts are available even if no defaults are flagged.
     tn, fp, fn, tp = confusion_matrix(y_true, predicted, labels=[0, 1]).ravel()
+    # Ranking scores and Brier score use the probabilities directly.
     return {
         "roc_auc": roc_auc_score(y_true, probabilities),
         "average_precision": average_precision_score(y_true, probabilities),
@@ -49,8 +52,10 @@ def evaluate_predictions(y_true, probabilities, threshold=THRESHOLD):
 def calibration_table(y_true, probabilities, model_name):
     """Summarise held-out fold predictions in fixed probability bins."""
     probabilities = np.asarray(probabilities)
+    # Use ten equal-width bins and put an exact probability of 1 in the last bin.
     bins = np.minimum((probabilities * 10).astype(int), 9)
     rows = []
+    # Export empty bins as well so the models can be plotted on the same scale.
     for index in range(10):
         selected = bins == index
         rows.append({
@@ -76,6 +81,7 @@ def _write_report(reports_dir, summary, pooled, metadata):
         "false_positive_rate": "False-positive rate", "brier_score": "Brier score",
         "accuracy": "Accuracy",
     }
+    # The report looks up the fold summaries and uses pooled predictions for its error counts.
     indexed = summary.set_index(["model", "metric"])
     lines = [
         "# Baseline validation results", "",
@@ -174,6 +180,7 @@ def _write_report(reports_dir, summary, pooled, metadata):
 
 def run_baseline(train_file, reports_dir, model_path, n_splits=5):
     train_file, reports_dir, model_path = map(Path, (train_file, reports_dir, model_path))
+    # Reject the reserved test file before reading any rows.
     if train_file.name.lower() == "test.csv" or train_file.resolve() == (PROCESSED_DIR / "test.csv").resolve():
         raise ValueError("The final test split cannot be used for baseline development.")
     data = pd.read_csv(train_file)
@@ -181,16 +188,20 @@ def run_baseline(train_file, reports_dir, model_path, n_splits=5):
     missing = sorted(set(required) - set(data.columns))
     if missing:
         raise ValueError(f"Missing label or audit columns: {', '.join(missing)}")
+    # Keep one stable identifier per applicant for the saved audit rows.
     if data[ID_COL].isna().any() or not data[ID_COL].is_unique:
         raise ValueError("Training application IDs must be non-missing and unique.")
     if not data[TARGET].isin([0, 1]).all() or data[TARGET].nunique() != 2:
         raise ValueError("Training labels must contain both 0 and 1, without missing values.")
     y = data[TARGET].astype(int)
+    # Both labels must appear in every validation fold to calculate ROC-AUC.
     if n_splits < 2 or y.value_counts().min() < n_splits:
         raise ValueError("Each class needs at least one applicant per validation fold.")
     X = select_model_inputs(data)
     splitter = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=RANDOM_STATE)
+    # Reuse the same fit and validation rows for both models.
     splits = list(splitter.split(X, y))
+    # The dummy predicts the training fold default rate for every applicant.
     candidates = {
         "dummy": build_model_pipeline(DummyClassifier(strategy="prior")),
         "logistic_regression": build_model_pipeline(),
@@ -201,10 +212,13 @@ def run_baseline(train_file, reports_dir, model_path, n_splits=5):
     fold_rows, calibration_rows = [], []
     pooled = {}
     for name, candidate in candidates.items():
+        # Start with missing scores so the coverage check catches any skipped row.
         probabilities = np.full(len(data), np.nan)
         for fold, (fit_rows, validation_rows) in enumerate(splits, start=1):
+            # Clone the pipeline so imputation and scaling are fitted afresh on the fit rows.
             fitted = _fit(clone(candidate), X.iloc[fit_rows], y.iloc[fit_rows])
             fold_probabilities = fitted.predict_proba(X.iloc[validation_rows])[:, 1]
+            # Write each score back to its original row to keep it aligned with the audit columns.
             probabilities[validation_rows] = fold_probabilities
             out_of_fold.loc[validation_rows, "fold"] = fold
             fold_rows.append({
@@ -220,6 +234,7 @@ def run_baseline(train_file, reports_dir, model_path, n_splits=5):
         pooled[name] = evaluate_predictions(y, probabilities)
         calibration_rows.extend(calibration_table(y, probabilities, name))
     folds = pd.DataFrame(fold_rows)
+    # Report the mean and spread across folds alongside the metrics from all held-out rows.
     summary_rows = []
     for name in candidates:
         for metric in METRICS:
@@ -229,8 +244,10 @@ def run_baseline(train_file, reports_dir, model_path, n_splits=5):
                 "std": values.std(ddof=1), "pooled_oof": pooled[name][metric],
             })
     summary = pd.DataFrame(summary_rows)
+    # Refit the saved logistic pipeline on all training rows after collecting the fold scores.
     final_model = _fit(clone(candidates["logistic_regression"]), X, y)
     feature_names = final_model.named_steps["preprocessing"].get_feature_names_out().tolist()
+    # Record the input file, feature settings, package versions and source files used for this run.
     metadata = {
         "training_file": train_file.name,
         "training_file_sha256": hashlib.sha256(train_file.read_bytes()).hexdigest(),
@@ -260,6 +277,7 @@ def run_baseline(train_file, reports_dir, model_path, n_splits=5):
     (reports_dir / "baseline_metadata.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
     _write_report(reports_dir, summary, pooled, metadata)
     joblib.dump(final_model, model_path, compress=3)
+    # Check that the stored pipeline returns the same scores after loading it back.
     reloaded = joblib.load(model_path)
     np.testing.assert_array_equal(final_model.predict_proba(X.iloc[:10]), reloaded.predict_proba(X.iloc[:10]))
     return summary

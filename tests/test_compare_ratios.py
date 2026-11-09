@@ -29,6 +29,7 @@ REPORT_FILES = {
 
 @pytest.fixture
 def applicants():
+    # Use synthetic records with both target classes and separate audit fields.
     rows = []
     for index in range(20):
         no_account = index % 5 == 0
@@ -56,6 +57,7 @@ def applicants():
 
 
 def prediction_scores(labels, probabilities):
+    # Recalculate the exported scores directly from labels and probabilities.
     predicted = (np.asarray(probabilities) >= 0.5).astype(int)
     tn, fp, fn, tp = confusion_matrix(labels, predicted, labels=[0, 1]).ravel()
     return {
@@ -88,11 +90,13 @@ def test_variants_drop_only_the_two_ratio_features(applicants):
     assert set(names_with) - set(names_without) == RATIO_FEATURES
     assert [name for name in names_with if name not in RATIO_FEATURES] == names_without
     assert len(names_with) == len(names_without) + 2
+    # Matching feature names alone would miss changes to their transformed values.
     common_positions = [names_with.index(name) for name in names_without]
     np.testing.assert_allclose(
         with_preprocessor.transform(applicants)[:, common_positions],
         without_preprocessor.transform(applicants), atol=1e-12, rtol=1e-12,
     )
+    # Both versions build the same raw features. The difference is which columns reach the model.
     pd.testing.assert_frame_equal(
         with_preprocessor.named_steps["features"].transform(applicants),
         without_preprocessor.named_steps["features"].transform(applicants),
@@ -127,8 +131,10 @@ def test_validation_values_do_not_change_imputation_or_scaling(applicants, varia
     savings_position = columns.index("savings_balance_gbp")
     assert features.savings_median_ == 200.0
     assert numeric.named_steps["imputer"].statistics_[address_position] == 6.0
+    # The scaler should learn from the completed training values, including imputed balances.
     assert scaler.mean_[savings_position] == 60.0
     assert scaler.mean_[address_position] == pytest.approx(5.8)
+    # Save the training statistics before scoring validation rows with much larger values.
     expected_mean, expected_scale = scaler.mean_.copy(), scaler.scale_.copy()
     validation = applicants.iloc[10:].copy()
     validation["has_savings_account"] = "Yes"
@@ -163,6 +169,7 @@ def test_final_test_split_is_refused_before_reading(tmp_path, monkeypatch, kind)
         target_dir.mkdir(exist_ok=True)
         final_test = target_dir / "test.csv"
         final_test.write_text("The final split must not be read.\n")
+        # Reject the path if it resolves to the reserved split, regardless of its name.
         supplied = tmp_path / "apparently_training.csv"
         supplied.symlink_to(final_test)
 
@@ -186,6 +193,7 @@ def test_reproducible_paired_oof_results_fit_only_training_folds(tmp_path, monke
         dataset_reads.append(Path(path).resolve())
         return original_read_csv(path, *args, **kwargs)
 
+    # Save which rows reached each real pipeline fit.
     def record_fit(self, records, y=None, **kwargs):
         fitted = original_fit(self, records, y, **kwargs)
         if "preprocessing" in self.named_steps:
@@ -237,6 +245,7 @@ def test_reproducible_paired_oof_results_fit_only_training_folds(tmp_path, monke
             for metric, expected in prediction_scores(oof.loc[held_out, TARGET], probability[held_out]).items():
                 assert row[metric] == pytest.approx(expected, abs=1e-8)
 
+    # The expected training rows are all rows outside the fold being scored.
     expected_groups = {frozenset(oof.index[oof["fold"].ne(fold)]) for fold in (1, 2)}
     assert Counter(frozenset(records.index) for records, _ in first_fits) == Counter(
         {group: len(VARIANTS) for group in expected_groups}
@@ -257,6 +266,7 @@ def test_reproducible_paired_oof_results_fit_only_training_folds(tmp_path, monke
         savings_median = holders.median()
         address_median = records["years_at_current_address"].median()
         assert features.savings_median_ == savings_median
+        # Rebuild the numeric inputs from the observed fit rows to check what the scaler learned.
         expected_numeric = records[NUMERIC_COLUMNS].copy()
         expected_numeric["savings_balance_gbp"] = expected_numeric["savings_balance_gbp"].fillna(savings_median)
         expected_numeric["years_at_current_address"] = expected_numeric["years_at_current_address"].fillna(address_median)
@@ -265,6 +275,7 @@ def test_reproducible_paired_oof_results_fit_only_training_folds(tmp_path, monke
         columns = imputer.feature_names_in_.tolist()
         assert imputer.statistics_[columns.index("years_at_current_address")] == address_median
         np.testing.assert_allclose(scaler.mean_, expected_numeric[columns].mean(), atol=1e-10)
+        # StandardScaler uses population variance.
         np.testing.assert_allclose(scaler.var_, expected_numeric[columns].var(ddof=0), atol=1e-10)
         fold = next(fold for fold in (1, 2) if frozenset(oof.index[oof["fold"].ne(fold)]) == frozenset(records.index))
         row = folds.loc[folds["variant"].eq(variant) & folds["fold"].eq(fold)].iloc[0]
@@ -293,6 +304,7 @@ def test_reproducible_paired_oof_results_fit_only_training_folds(tmp_path, monke
     for filename, digest in metadata["source_sha256"].items():
         assert digest == hashlib.sha256(Path(comparison.__file__).with_name(filename).read_bytes()).hexdigest()
 
+    # Check the differences in the report using scores paired on the same fold.
     report = (tmp_path / "first/ratio_ablation.md").read_text()
     table_rows = [
         [cell.strip() for cell in line.strip("|").split("|")]

@@ -100,6 +100,22 @@ Mean average precision is 0.6526 with both ratios and 0.6430 without them; ROC-A
 
 For this baseline, I'm leaving out the ID, target and the five attributes marked protected in the data dictionary. I keep those attributes separately for the fairness audit. Missing savings use the median among account holders in the training fold, while genuine zeros stay zero. Missing address history uses the training-fold median. The pipeline adds two income ratios, scales numeric features, maps Yes/No to 1/0 and one-hot encodes the other categories. Unsupported categories raise an error.
 
-`No account` and `No credits taken` stay as separate categories. The reference levels are listed in `src/preprocessing.py` and the metadata. The joint ratio comparison is recorded above. Ordinal encoding and class weighting remain to compare.
+`No account` and `No credits taken` stay as separate categories. The reference levels are listed in `src/preprocessing.py` and the metadata. The joint ratio comparison is recorded above. Ordinal encoding remains open.
 
-Next, I'll compare class weighting, check errors across groups, assess calibration, build the explanations and choose a threshold using development data.
+## Compare class weighting and check group errors
+
+```bash
+OMP_NUM_THREADS=1 python -m src.compare_class_weights
+```
+
+This compares unweighted and balanced logistic regression on the same five training-data folds, with both income ratios. The report records ranking scores, probability error and the first fairness check by sex. Unweighted logistic regression is the reference for further calibration and cutoff comparisons. [Class-weighting report](reports/class_weighting.md)
+
+## Review calibration and cutoffs
+
+```bash
+MPLBACKEND=Agg python -m src.review_validation
+```
+
+This reads the saved class-weighting validation predictions and produces a calibration chart, cutoff comparisons at common false-flag budgets and group errors by sex. [Validation review](reports/calibration_and_cutoffs.md)
+
+The fictional applicant example shows how the saved logistic model's transformed inputs add up to its score. It includes a draft notice for the prototype. [Worked applicant example](reports/applicant_example.md)

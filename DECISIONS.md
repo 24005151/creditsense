@@ -1,6 +1,6 @@
 # Decision log
 
-Updated 2 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entries 15 and 16 record the initial model-family comparisons. Entry 17 records the income-ratio comparison.
+Updated 9 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entries 15 and 16 record the initial model-family comparisons. Entry 17 records the income-ratio comparison. Entry 18 covers class weighting and the first fairness check by sex. Entry 19 records the calibration and cutoff review. Entry 20 adds the fairness ranges and cutoff rationale.
 
 | ID | Date | Topic | Options considered | Choice made | Rationale |
 | --- | --- | --- | --- | --- | --- |
@@ -21,6 +21,9 @@ Updated 2 November 2026. Entry dates show when decisions were first recorded. La
 | 15 | 1 Nov | Initial model-family comparison | Logistic regression; shallow decision tree; histogram-based gradient boosting | Compare fixed settings on the same five training-data folds; keep boosting as a benchmark | Mean ROC-AUC is 0.8257 for logistic regression, 0.7802 for the shallow tree and 0.8377 for boosting. These are development comparisons, not final model selection. |
 | 16 | 2 Nov | Random-forest benchmark | Single tree; random forest; gradient boosting | Add a fixed 300-tree forest on the existing folds, without scaling or class weighting | Mean ROC-AUC is 0.8336 and average precision 0.6611. At cutoff 0.5 it detects fewer defaults and makes fewer false flags than logistic regression. It remains a benchmark under the interpretability constraint. |
 | 17 | 2 Nov | Income-ratio comparison | Logistic regression with both ratios; identical model without either | Retain both for further development, pending final model and feature selection | On the same five folds, mean average precision is 0.6526 with ratios and 0.6430 without; ROC-AUC is 0.8257 and 0.8242. This tests the ratios jointly, not their individual effects. |
+| 18 | 9 Nov | Class weighting and group errors | Unweighted and balanced logistic regression | Keep the unweighted model as the reference for calibration and cutoff comparisons | Balanced weighting detected 364 more defaults at 0.5 and produced 675 more false flags. Average precision fell from 0.6526 to 0.6460 and Brier score rose from 0.1358 to 0.1711. |
+| 19 | 9 Nov | Calibration and candidate cutoffs | Compare both logistic variants at three common false-flag budgets | Keep unweighted logistic regression and 0.5 as the development reference | At 246 false flags, unweighted detects 564 defaults and balanced detects 551. The balanced scores exceed observed default rates across all ten calibration bins. |
+| 20 | 9 Nov | Fairness ranges and cutoff rationale | Compare error counts and uncertainty at the three candidate budgets | Keep 0.5 as the development reference and set an acceptable false-flag budget before choosing the prototype cutoff | At 0.5, the unweighted model detects 88 more defaults than the 5% cap and creates 68 more false flags. Moving to the 10% cap detects another 81 defaults and creates 111 more false flags. |
 
 ### Still to decide
 
@@ -29,11 +32,11 @@ Updated 2 November 2026. Entry dates show when decisions were first recorded. La
 * **Final ratio choice:** the joint comparison on 2 November supports retaining both for the current logistic model. Their separate contributions and their value for other model families have not been tested; final feature selection remains open.
 * **Scaling alternatives:** the logistic baseline uses StandardScaler after imputation. A savings transform remains untested; tree models do not need numeric scaling for threshold splits.
 * **Protected attributes in training:** the implemented baseline excludes the five dictionary-marked attributes and keeps separate audit columns. Inclusion remains a possible explicit comparison; exclusion does not eliminate proxy discrimination.
-* **Class imbalance:** with a ~26% default rate, is SMOTE or class weighting worth it?
-* **Fairness fixes:** if I find bias, do I fix it before, during or after training?
+* **Class imbalance:** the common false-flag comparisons support using unweighted logistic regression for the next development checks.
+* **Fairness:** the group tables include uncertainty ranges at all three candidate budgets. Review the size of the group gaps and agree which errors matter for the prototype before deciding on mitigation.
 * **Git LFS for future artifacts:** the 3.5 KB baseline model is stored directly in Git using a file-specific attribute exception. Review the need for LFS if larger models or figures are added.
 * **Binning:** bin continuous variables, or leave them raw?
-* **Decision threshold:** the probability cutoff, trading approval rate against the lender's appetite for risk.
+* **Decision threshold:** agree an acceptable overall false-flag budget and check the group error trade-offs before fixing the prototype cutoff. The 0.5 cutoff is the current development reference.
 * **Precision-recall tolerance:** the new comparison uses average precision. The earlier "PR-AUC" tolerance still needs a defined measure before it can be applied; it has not been treated as an automatic acceptance rule.
 
 ---
@@ -177,3 +180,31 @@ The model has 47 transformed inputs with the ratios and 45 without them. Mean av
 At the provisional cutoff of 0.5, including both ratios detects 564 defaults and makes 246 false default flags. Removing them detects 558 defaults and makes 256 false flags. These are pooled held-out fold predictions from the training split. Fold differences describe this development comparison; they are not a significance test or an independent final evaluation.
 
 This supports keeping both ratios for further logistic-regression development. The experiment tests them together and does not establish their separate contributions or their value for another model family. The command saves separate reports and predictions without replacing earlier results or saved models. Class weighting, calibration, fairness, explanations and the final model and threshold decisions remain outstanding. The results are in `reports/ratio_ablation.md`; reproduce them with `python -m src.compare_ratios`.
+
+#### Entry 18 (9 Nov) Class weighting and first fairness check
+
+The same five stratified folds compare unweighted and balanced logistic regression. Both variants keep the two income ratios and fit preprocessing within each fold. At 0.5, balanced weighting detected 928 defaults and produced 921 false flags. The unweighted model detected 564 defaults and produced 246 false flags.
+
+Mean average precision was 0.6526 for unweighted and 0.6460 for balanced. Mean Brier score rose from 0.1358 to 0.1711 with weighting. The balanced model's mean score was 41.91%, against a 25.54% observed default rate. Keep the unweighted model as the reference for the next calibration and cutoff checks.
+
+In the first fairness table, the unweighted false-positive rate was 8.76% for Female applicants and 5.18% for Male applicants. With balanced weighting the rates were 28.53% and 23.27%. The gap in false-positive rates grew from 3.59 to 5.26 percentage points, calculated before rounding. The gap in missed-default rates narrowed from 1.92 to 0.21 percentage points. Review both error rates, their denominators and uncertainty at candidate cutoffs before selecting a policy. [Class-weighting report](reports/class_weighting.md)
+
+#### Entry 19 (9 Nov) Calibration and candidate cutoffs
+
+The calibration review uses the 4,800 saved validation predictions. The balanced mean score was 41.91% against the 25.54% observed default rate. Its mean score exceeded the observed rate in all ten bins. The unweighted mean score was 25.53%, with deviations within individual bins.
+
+At a common budget of 246 false flags, unweighted logistic regression at 0.5 detected 564 defaults. Balanced logistic regression detected 551 at a cutoff of 0.7380552996. Unweighted also detected more defaults at the 5% and 10% false-flag caps. Keep unweighted and 0.5 as development references while the cutoff and group error trade-offs are reviewed.
+
+The overall false-positive rate was 6.88% for both variants at the reference budget. The rates for Female and Male applicants were 8.76% and 5.18% for unweighted, and 9.00% and 4.96% for balanced. The group tables include the counts used to calculate both error rates. Cutoffs and results come from the same development predictions. [Calibration, cutoffs and fairness](reports/calibration_and_cutoffs.md)
+
+The worked example uses a fictional application and the saved unweighted logistic pipeline. The intercept and contributions reproduce its score of 58.45%. The draft notice illustrates how the prototype might explain a flag at 0.5. [Worked applicant example](reports/applicant_example.md)
+
+#### Entry 20 (9 Nov) Fairness ranges and cutoff rationale
+
+The audit now includes 95% ranges for each group's false-positive and missed-default rates, plus ranges for the Female minus Male gaps. At the unweighted 0.5 cutoff, the false-positive rates are 8.76% and 5.18%. The gap is 3.59 percentage points, with an approximate range of 1.92 to 5.29 points. The missed-default gap is −1.92 points, with a range of −7.47 to +3.65. The ranges describe uncertainty in the development counts with the saved scores and cutoffs held fixed. [Calibration, cutoffs and fairness](reports/calibration_and_cutoffs.md)
+
+At the tighter 5% cap, the unweighted model flags 178 non-defaults and detects 476 defaults. At 0.5, it flags 246 non-defaults and detects 564 defaults. That catches 88 more defaults for 68 extra false flags. Moving from 0.5 to the 10% cap catches another 81 defaults and adds 111 false flags. The 0.5 cutoff provides a reference between the two alternatives for the prototype discussion.
+
+To choose the prototype cutoff, first state how many false flags are acceptable among applicants labelled non-defaulting. Within that budget, look for the cutoff that catches the most defaults. Review the group error rates and their ranges, and check how well the predicted scores match observed default rates. Set the cutoff on development data, then freeze the model and cutoff for the final test evaluation. The observed 6.88% false-positive rate at 0.5 is a comparison point. An acceptable budget still needs to be justified for the prototype.
+
+The revised draft notice groups the related repayment-history terms and describes the overdrawn account and debt relative to income. Each reason can be traced to a positive contribution in the fictional example. [Worked applicant example](reports/applicant_example.md)

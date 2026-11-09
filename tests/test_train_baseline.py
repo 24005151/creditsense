@@ -12,6 +12,7 @@ from src.train_baseline import evaluate_predictions, run_baseline
 
 
 def test_default_label_error_meaning():
+    # At the 0.5 cutoff these scores give one of each outcome in the confusion matrix.
     result = evaluate_predictions([0, 1, 0, 1], [0.1, 0.9, 0.8, 0.2])
     assert (result["tn"], result["fp"], result["fn"], result["tp"]) == (1, 1, 1, 1)
     assert result["false_positive_rate"] == 0.5
@@ -19,6 +20,7 @@ def test_default_label_error_meaning():
 
 
 def test_dummy_accuracy_does_not_imply_default_detection():
+    # Every score is below 0.5, so the dummy gets three non-defaults right and misses the default.
     result = evaluate_predictions([0, 0, 0, 1], [0.25] * 4)
     assert result["accuracy"] == 0.75
     assert result["recall"] == 0
@@ -28,6 +30,7 @@ def test_dummy_accuracy_does_not_imply_default_detection():
 
 
 def test_final_test_split_is_refused_before_reading(tmp_path):
+    # Leave the file absent so the guard has to reject the path before opening it.
     with pytest.raises(ValueError, match="final test split"):
         run_baseline(tmp_path / "test.csv", tmp_path / "reports", tmp_path / "model.joblib")
 
@@ -57,6 +60,7 @@ def test_training_command_outputs_are_reproducible_and_read_only_training_data(t
     pd.DataFrame(rows).to_csv(training, index=False)
     real_read_csv = pd.read_csv
 
+    # Any attempt to read a dataset other than this fixture fails the test.
     def training_only(path, *args, **kwargs):
         assert path == training, "The training command attempted to read another dataset."
         return real_read_csv(path, *args, **kwargs)
@@ -65,9 +69,11 @@ def test_training_command_outputs_are_reproducible_and_read_only_training_data(t
         patch.setattr("src.train_baseline.pd.read_csv", training_only)
         first = run_baseline(training, tmp_path / "first", tmp_path / "first.joblib", n_splits=2)
         second = run_baseline(training, tmp_path / "second", tmp_path / "second.joblib", n_splits=2)
+    # Compare the returned scores and the files that a later analysis would consume.
     pd.testing.assert_frame_equal(first, second)
     for path in (tmp_path / "first").iterdir():
         assert path.read_bytes() == (tmp_path / "second" / path.name).read_bytes()
+    # Keep one prediction per applicant with the audit columns needed for group checks.
     predictions = pd.read_csv(tmp_path / "first/baseline_oof_predictions.csv")
     assert len(predictions) == 12
     assert predictions[ID_COL].is_unique
@@ -79,5 +85,6 @@ def test_training_command_outputs_are_reproducible_and_read_only_training_data(t
     assert metadata["test_set_used"] is False
     assert metadata["training_rows"] == 12
     assert metadata["threshold"] == 0.5
+    # The saved estimator should keep default as class 1 in the second probability column.
     model = joblib.load(tmp_path / "first.joblib")
     assert model.named_steps["model"].classes_.tolist() == [0, 1]

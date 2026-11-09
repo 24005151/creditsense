@@ -59,6 +59,7 @@ def select_model_inputs(records):
     missing = sorted(set(INPUT_COLUMNS) - set(records.columns))
     if missing:
         raise ValueError(f"Missing input columns: {', '.join(missing)}")
+    # Keep the same input order and copy before filling or deriving values.
     return records.loc[:, INPUT_COLUMNS].copy()
 
 
@@ -72,9 +73,11 @@ def _validate_inputs(records):
         observed = frame[column].dropna()
         if not np.isfinite(observed).all() or (observed < 0).any():
             raise ValueError(f"{column} must contain finite, non-negative values.")
+        # These two fields are the ones with a fitted rule for missing values.
         if column not in {"savings_balance_gbp", "years_at_current_address"}:
             if frame[column].isna().any():
                 raise ValueError(f"{column} cannot be missing.")
+    # Both ratios divide by income. The requested amount and term must also be positive.
     for column in ["annual_income_gbp", "loan_amount_gbp", "loan_term_months"]:
         if (frame[column] <= 0).any():
             raise ValueError(f"{column} must be greater than zero.")
@@ -84,6 +87,7 @@ def _validate_inputs(records):
     for column, allowed in CATEGORIES.items():
         if not frame[column].isin(allowed).all():
             raise ValueError(f"{column} contains a missing or unsupported category.")
+    # Preserve the recorded zeros that represent no account or no current job.
     no_savings = frame["has_savings_account"].eq("No")
     if not frame.loc[no_savings, "savings_balance_gbp"].eq(0).all():
         raise ValueError("Applicants without a savings account must have a recorded zero balance.")
@@ -98,11 +102,13 @@ class ApplicationFeatures(TransformerMixin, BaseEstimator):
 
     def fit(self, X, y=None):
         frame = _validate_inputs(X)
+        # Learn from observed balances in this fit, leaving out people with no account.
         account_balances = frame.loc[
             frame["has_savings_account"].eq("Yes"), "savings_balance_gbp"
         ].dropna()
         if account_balances.empty:
             raise ValueError("Training needs an observed savings balance for at least one account holder.")
+        # The numeric imputer needs an observed address tenure to learn its median.
         if frame["years_at_current_address"].isna().all():
             raise ValueError("Training needs at least one observed address-history value.")
         self.savings_median_ = float(account_balances.median())
@@ -113,8 +119,10 @@ class ApplicationFeatures(TransformerMixin, BaseEstimator):
     def transform(self, X):
         check_is_fitted(self, "savings_median_")
         frame = _validate_inputs(X)
+        # Fill missing savings with the fitted median and leave recorded zeros in place.
         frame["savings_balance_gbp"] = frame["savings_balance_gbp"].fillna(self.savings_median_)
         frame["debt_to_annual_income"] = frame["existing_debt_gbp"] / frame["annual_income_gbp"]
+        # Match monthly expenses to monthly income before forming the second ratio.
         frame["expenses_to_monthly_income"] = (
             frame["monthly_expenses_gbp"] / (frame["annual_income_gbp"] / 12)
         )
@@ -131,6 +139,8 @@ class ApplicationFeatures(TransformerMixin, BaseEstimator):
 
 def build_preprocessor():
     """Return fresh preprocessing steps, fitted only when their pipeline fits."""
+    # Savings has its own fill rule. This imputer handles missing address tenure.
+    # Scaling brings numeric inputs and ratios onto a comparable scale.
     numeric = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("scaler", StandardScaler()),
@@ -138,11 +148,13 @@ def build_preprocessor():
     columns = ColumnTransformer([
         ("numeric", numeric, NUMERIC_COLUMNS + RATIO_COLUMNS),
         ("binary", "passthrough", BINARY_COLUMNS),
+        # Fixed categories keep the encoded columns consistent across folds.
         ("categorical", OneHotEncoder(
             categories=[CATEGORIES[column] for column in CATEGORICAL_COLUMNS],
             drop="first", handle_unknown="error", sparse_output=False,
         ), CATEGORICAL_COLUMNS),
     ], remainder="drop", verbose_feature_names_out=True)
+    # Derive ratios before the column transformer selects and scales them.
     return Pipeline([("features", ApplicationFeatures()), ("columns", columns)])
 
 
@@ -153,4 +165,5 @@ def build_model_pipeline(estimator=None):
             C=1.0, solver="lbfgs", max_iter=2000, tol=1e-6,
             class_weight=None, random_state=RANDOM_STATE,
         )
+    # Each fit learns the preprocessing and estimator from the same rows.
     return Pipeline([("preprocessing", build_preprocessor()), ("model", estimator)])

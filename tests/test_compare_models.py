@@ -72,6 +72,7 @@ def quick_candidates(monkeypatch):
     """Keep integration checks small while still exercising nonconstant trees."""
     original = comparison.make_candidates
 
+    # Small leaves let the trees split this fixture. Fewer trees and iterations keep the test quick.
     def make_small_candidates():
         candidates = original()
         candidates["decision_tree"].set_params(model__min_samples_leaf=2)
@@ -100,6 +101,7 @@ def test_final_test_split_is_refused_before_any_csv_read(tmp_path, monkeypatch, 
         target_dir.mkdir(exist_ok=True)
         final_test = target_dir / "test.csv"
         final_test.write_text("This final split must never be read.\n")
+        # A different filename can still point to the reserved test split.
         supplied = tmp_path / "apparently_training.csv"
         supplied.symlink_to(final_test)
 
@@ -132,6 +134,7 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
         dataset_reads.append(Path(path).resolve())
         return real_read_csv(path, *args, **kwargs)
 
+    # Record the real fit rows and the median learned from them.
     def record_feature_fit(self, records, y=None):
         result = original_fit(self, records, y)
         fit_snapshots.append((records.copy(), self.savings_median_))
@@ -147,6 +150,7 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
         second = comparison.run_comparison(
             training, tmp_path / "second", tmp_path / "second.joblib", n_splits=2,
         )
+    # Each run opens the same training file once and writes the same reports.
     assert dataset_reads == [training.resolve(), training.resolve()]
     pd.testing.assert_frame_equal(first, second)
     for filename in REPORT_FILES:
@@ -172,6 +176,7 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
     assert not summary.duplicated(["model", "metric"]).any()
     assert set(summary["model"]) == MODEL_NAMES
     assert np.isfinite(summary[["mean", "std", "pooled_oof"]]).all().all()
+    # Cross-check ROC-AUC and Brier score against the saved validation probabilities.
     indexed = summary.set_index(["model", "metric"])
     for name in MODEL_NAMES:
         probability = oof[f"{name}_probability"]
@@ -203,6 +208,7 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
     expected_fit_groups = {
         frozenset(oof.index[oof["fold"].ne(fold)]) for fold in (1, 2)
     }
+    # The fit on all training rows saves the tree. This check counts only the fold fits.
     fold_fits = [(records, median) for records, median in first_fits if len(records) < len(applicants)]
     counts = Counter(frozenset(records.index) for records, _ in fold_fits)
     assert counts == Counter({group: len(MODEL_NAMES) for group in expected_fit_groups})
@@ -211,6 +217,7 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
         holders = records.loc[records["has_savings_account"].eq("Yes"), "savings_balance_gbp"]
         assert fitted_median == holders.median()
 
+    # Every model's calibration bins should account for all validation predictions.
     calibration = pd.read_csv(tmp_path / "first/comparison_calibration.csv")
     assert set(calibration["model"]) == MODEL_NAMES
     assert calibration.groupby("model")["count"].sum().to_dict() == {
@@ -271,6 +278,7 @@ def test_tree_preprocessing_learns_imputation_from_fit_rows_only(applicants, nam
     assert features.savings_median_ == 200.0
     assert numeric.named_steps["imputer"].statistics_[address_position] == 6.0
 
+    # The large values would shift either median if validation rows leaked into fitting.
     validation = applicants.iloc[10:].copy()
     validation["has_savings_account"] = "Yes"
     validation["savings_balance_gbp"] = 1_000_000.0
@@ -312,6 +320,7 @@ def test_saved_tree_reloads_and_rules_use_gbp_units(
     training = tmp_path / "train.csv"
     records.to_csv(training, index=False)
     saved = tmp_path / "tree.joblib"
+    # Capture the fitted pipeline at save time to check the round trip against it.
     captured = []
     original_dump = joblib.dump
 
@@ -334,6 +343,7 @@ def test_saved_tree_reloads_and_rules_use_gbp_units(
     assert split_nodes.any()
     assert {names[index] for index in tree.tree_.feature[split_nodes]} == {"numeric__annual_income_gbp"}
     np.testing.assert_allclose(tree.tree_.threshold[split_nodes], [19_500.0])
+    # Check both branches in the report against the actual split in pounds.
     written_rules = (tmp_path / "reports/decision_tree_rules.txt").read_text()
     assert re.search(r"numeric__annual_income_gbp <= 19500(?:\.0+)?(?:\s|:)", written_rules)
     assert re.search(r"numeric__annual_income_gbp > 19500(?:\.0+)?(?:\s|\))", written_rules)
@@ -356,6 +366,7 @@ def test_tree_leaf_tie_explanation_uses_the_comparison_probability_cutoff(
     tree_pipeline = joblib.load(saved)
     np.testing.assert_array_equal(tree_pipeline.predict(records), np.zeros(20, dtype=int))
     np.testing.assert_allclose(tree_pipeline.predict_proba(records)[:, 1], 0.5)
+    # The comparison flags scores at or above 0.5, including this tie.
     oof = pd.read_csv(tmp_path / "reports/comparison_oof_predictions.csv")
     np.testing.assert_allclose(oof["decision_tree_probability"], 0.5)
     np.testing.assert_array_equal(oof["decision_tree_prediction"], np.ones(20, dtype=int))

@@ -1,19 +1,20 @@
 """Project paths and settings."""
 from pathlib import Path
 
+# Build paths from the project folder regardless of where the command starts.
 ROOT = Path(__file__).resolve().parent.parent
 
-# Paths
+# Keep the raw data separate from the split files and saved outputs.
 RAW_FILE = ROOT / "data" / "raw" / "creditsense_applications.csv"
 PROCESSED_DIR = ROOT / "data" / "processed"
 MODELS_DIR = ROOT / "models"
 FIGURES_DIR = ROOT / "reports" / "figures"
 
-# Columns
+# Use the default label for training and the ID to match records in reports.
 TARGET = "default_within_24m"  # 1 = defaulted within 24 months
 ID_COL = "application_id"      # not a feature
 
-# Train/test split
+# Reuse the seed when splitting and comparing models.
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
 

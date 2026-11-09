@@ -16,6 +16,7 @@ from src.preprocessing import (
 
 @pytest.fixture
 def applicants():
+    # Include missing savings alongside recorded zeros for applicants without accounts.
     frame = pd.DataFrame({
         "num_dependents": [0, 1, 2, 0, 1, 2, 0, 1],
         "months_in_current_job": [0, 12, 24, 36, 48, 60, 72, 84],
@@ -43,6 +44,7 @@ def applicants():
 
 def test_account_holder_median_preserves_structural_zeros(applicants):
     features = ApplicationFeatures().fit(applicants.iloc[:4])
+    # The two observed account-holder balances give a median of 200.
     assert features.savings_median_ == 200
     transformed = features.transform(applicants.iloc[:4])
     assert transformed.loc[0, "savings_balance_gbp"] == 0
@@ -59,6 +61,7 @@ def test_validation_values_do_not_change_fitted_imputation(applicants):
     address_position = NUMERIC_COLUMNS.index("years_at_current_address")
     assert features.savings_median_ == 200
     assert numeric.named_steps["imputer"].statistics_[address_position] == 2
+    # These large validation values make any change to the fitted medians easier to spot.
     validation = applicants.iloc[4:].copy()
     validation.loc[5, "savings_balance_gbp"] = np.nan
     validation.loc[6:, "savings_balance_gbp"] = 1_000_000
@@ -81,11 +84,13 @@ def test_each_fold_fits_its_own_savings_imputation(applicants):
         assert features.savings_median_ == expected
         assert np.isfinite(fitted.predict_proba(applicants.iloc[validation_rows])).all()
         medians.append(features.savings_median_)
+    # The two training folds have different medians, so a single shared median would fail.
     assert medians[0] != medians[1]
 
 
 def test_income_ratios_use_matching_units(applicants):
     transformed = ApplicationFeatures().fit_transform(applicants)
+    # Compare the debt balance with annual income and expenses with monthly income.
     assert transformed.loc[0, "debt_to_annual_income"] == pytest.approx(0.25)
     assert transformed.loc[0, "expenses_to_monthly_income"] == pytest.approx(0.5)
 
@@ -93,6 +98,7 @@ def test_income_ratios_use_matching_units(applicants):
 @pytest.mark.parametrize("value", [0, -1, np.nan, np.inf, "unknown"])
 def test_invalid_income_is_rejected_before_ratio_division(applicants, value):
     invalid = applicants.copy()
+    # Allow the fixture to store the text case so the pipeline has to reject it.
     invalid["annual_income_gbp"] = invalid["annual_income_gbp"].astype(object)
     invalid.loc[0, "annual_income_gbp"] = value
     with pytest.raises(ValueError, match="annual_income_gbp"):
@@ -127,6 +133,7 @@ def test_id_target_and_protected_attributes_do_not_enter_predictions(applicants)
     assert selected.columns.tolist() == INPUT_COLUMNS
     pipeline = build_model_pipeline().fit(selected, [0, 1] * 4)
     expected = pipeline.predict_proba(records)
+    # Change only excluded fields to check whether they can affect the score.
     for column in [ID_COL, TARGET, *PROTECTED]:
         records[column] = "changed"
     np.testing.assert_array_equal(expected, pipeline.predict_proba(records))
@@ -140,6 +147,7 @@ def test_outside_scale_categories_remain_separate(applicants):
     assert "categorical__credit_history_No credits taken" in names
     columns = pipeline.named_steps["preprocessing"].named_steps["columns"]
     encoder = columns.named_transformers_["categorical"]
+    # The encoder drops No account as its reference and keeps Overdrawn separate.
     assert encoder.categories_[3][encoder.drop_idx_[3]] == "No account"
     assert "categorical__checking_account_status_Overdrawn" in names
 
@@ -149,6 +157,7 @@ def test_saved_pipeline_reproduces_probabilities(applicants, tmp_path):
     path = tmp_path / "baseline.joblib"
     joblib.dump(pipeline, path)
     restored = joblib.load(path)
+    # Reloading must preserve both the fitted transforms and the model's scores.
     np.testing.assert_array_equal(pipeline.predict_proba(applicants), restored.predict_proba(applicants))
 
 

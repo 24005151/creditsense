@@ -1,0 +1,5 @@
+variant,sex,applicants,non_defaults,defaults,false_flags,missed_defaults,detected_defaults,false_positive_rate,false_negative_rate,flag_rate
+unweighted,Female,2335,1700,635,149,337,298,0.0876470588,0.5307086614,0.1914346895
+unweighted,Male,2465,1874,591,97,325,266,0.0517609392,0.5499153976,0.1472616633
+balanced,Female,2335,1700,635,485,155,480,0.2852941176,0.2440944882,0.4132762313
+balanced,Male,2465,1874,591,436,143,448,0.2326574173,0.2419627750,0.3586206897

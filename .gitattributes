@@ -5,3 +5,6 @@
 # The small fitted comparison models are stored directly in Git.
 models/logistic_baseline.joblib -filter -diff -merge -text
 models/decision_tree_comparison.joblib -filter -diff -merge -text
+
+# Store the small validation chart directly in Git.
+reports/figures/validation_calibration.png -filter -diff -merge -text
