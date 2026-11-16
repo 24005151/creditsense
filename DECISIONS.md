@@ -1,6 +1,8 @@
 # Decision log
 
-Updated 9 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entries 15 and 16 record the initial model-family comparisons. Entry 17 records the income-ratio comparison. Entry 18 covers class weighting and the first fairness check by sex. Entry 19 records the calibration and cutoff review. Entry 20 adds the fairness ranges and cutoff rationale.
+Updated 16 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entries 15 and 16 record the initial model-family comparisons. Entry 17 records the income-ratio comparison. Entry 18 covers class weighting and the first fairness check by sex. Entry 19 records the calibration and cutoff review. Entry 20 adds the fairness ranges and cutoff rationale. Entry 21 records the local applicant flow.
+
+Current status on 16 November. The local app uses the saved logistic pipeline and produces a score, provisional flag, technical calculation and draft applicant notice. The model and 50% cutoff remain development references pending tutor feedback on 18 November. Final selection, any further fairness action and the reserved test evaluation remain open.
 
 | ID | Date | Topic | Options considered | Choice made | Rationale |
 | --- | --- | --- | --- | --- | --- |
@@ -24,6 +26,7 @@ Updated 9 November 2026. Entry dates show when decisions were first recorded. La
 | 18 | 9 Nov | Class weighting and group errors | Unweighted and balanced logistic regression | Keep the unweighted model as the reference for calibration and cutoff comparisons | Balanced weighting detected 364 more defaults at 0.5 and produced 675 more false flags. Average precision fell from 0.6526 to 0.6460 and Brier score rose from 0.1358 to 0.1711. |
 | 19 | 9 Nov | Calibration and candidate cutoffs | Compare both logistic variants at three common false-flag budgets | Keep unweighted logistic regression and 0.5 as the development reference | At 246 false flags, unweighted detects 564 defaults and balanced detects 551. The balanced scores exceed observed default rates across all ten calibration bins. |
 | 20 | 9 Nov | Fairness ranges and cutoff rationale | Compare error counts and uncertainty at the three candidate budgets | Keep 0.5 as the development reference and set an acceptable false-flag budget before choosing the prototype cutoff | At 0.5, the unweighted model detects 88 more defaults than the 5% cap and creates 68 more false flags. Moving to the 10% cap detects another 81 defaults and creates 111 more false flags. |
+| 21 | 16 Nov | Local applicant flow | Refit during scoring; reuse the saved pipeline | Load the existing logistic pipeline, use the provisional 0.5 cutoff and explain that record's score | Keeps the fitted preprocessing and prediction together. The technical explanation uses the exact transformed inputs and coefficients, while the notice describes the largest positive reasons. Final policy choices remain open. |
 
 ### Still to decide
 
@@ -208,3 +211,15 @@ At the tighter 5% cap, the unweighted model flags 178 non-defaults and detects 4
 To choose the prototype cutoff, first state how many false flags are acceptable among applicants labelled non-defaulting. Within that budget, look for the cutoff that catches the most defaults. Review the group error rates and their ranges, and check how well the predicted scores match observed default rates. Set the cutoff on development data, then freeze the model and cutoff for the final test evaluation. The observed 6.88% false-positive rate at 0.5 is a comparison point. An acceptable budget still needs to be justified for the prototype.
 
 The revised draft notice groups the related repayment-history terms and describes the overdrawn account and debt relative to income. Each reason can be traced to a positive contribution in the fictional example. [Worked applicant example](reports/applicant_example.md)
+
+#### Entry 21 (16 Nov) Local applicant flow
+
+The local Gradio app now accepts the 20 prediction inputs and loads `models/logistic_baseline.joblib`. The saved object contains the fitted feature preparation, imputation, encoding, scaling and logistic regression. Scoring a new record uses that object without fitting again or loading the data splits.
+
+The app returns the estimated risk of default within 24 months and a flag at the provisional 50% cutoff. The technical view shows all 47 transformed input contributions and the intercept. They add to the log-odds score, which is converted to the displayed probability. The plain-English draft notice selects positive reasons for the same record and groups the related repayment-history terms.
+
+The two fictional examples use the earlier worked application with £19,000 existing debt and a version with £5,000 debt. Their saved-model scores are 58.45% and 43.27%. Changing debt also changes the debt-to-income ratio, so both inputs contribute to the difference.
+
+Blank savings and address tenure use the saved fitted medians, with a note explaining which value was supplied. The form checks required fields and rejects unsupported categories and inconsistent or invalid entries. The scoring code does not save the entered applicant record to project files.
+
+This connects the development model to the approved local demonstration route. Logistic regression and 0.5 remain provisional while I await tutor feedback on 18 November. I still need to justify the final model and cutoff, decide what further fairness work is appropriate, freeze those choices and evaluate the reserved test set. The demonstration also needs a documented example of an applicant the system handles badly.

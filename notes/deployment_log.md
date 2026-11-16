@@ -1,6 +1,6 @@
 # Deployment log
 
-Updated 30 October 2026. These are the three deployment attempts and the local route agreed with Dr Kovvuri. Some attempt dates weren't recorded here.
+Updated 16 November 2026. These are the three deployment attempts and the local route agreed with Dr Kovvuri. Some attempt dates weren't recorded here.
 
 | Attempt | Recorded period | Outcome | Action taken |
 | --- | --- | --- | --- |
@@ -14,13 +14,22 @@ Dr Kovvuri confirmed that I can run locally because of the Hugging Face issues a
 
 Use the project Python 3.12 `.venv`, install the requirements and launch `python app.py`. Open the local address printed by Gradio. The README gives the setup steps.
 
-At the moment, `app.py` just echoes income. I still need to connect the risk model, technical explanation and applicant decline notice.
+## Local applicant flow on 16 November
+
+The app now accepts a complete applicant record and scores it with the saved logistic pipeline. It shows the probability of default within 24 months, a provisional flag, the technical feature contributions and a draft applicant notice. The example applications are fictional. The model and 50% cutoff remain provisional pending tutor feedback on 18 November.
+
+Missing savings for account holders and missing address tenure use the medians already learned by the saved pipeline. The result states when an imputed value was used. Invalid or inconsistent records produce a validation message. Scoring does not retrain the model, read the data splits or write entered applicant records to project files.
+
+## Checks completed on 16 November
+
+The local app was launched from the project environment and checked in Safari. The worked fictional application displayed 58.45%, and reducing its debt to £5,000 displayed 43.27%. Each result had the matching flag and applicant message. The technical view reproduced the score from the 47 contributions and intercept.
+
+Editing an input cleared the earlier result. Zero income produced a visible validation message, and loading the worked example restored a valid result. Leaving savings and address tenure blank displayed the fitted replacement values of £2,670 and 3.7 years. Screenshots of these checks are kept with the project evidence.
+
+All 85 tests passed using `python -B -m pytest -q -p no:cacheprovider`. The added checks cover exact score reconstruction, grouped reasons, substituted values, structural zeros, invalid inputs and clearing stale results. Calculation, input clearing and example loading share one queue.
 
 ## Remaining demonstration checks
 
-- Launch the completed app from the documented environment and load its saved pipeline.
-- Exercise an accepted record, a declined record and a known failure case.
-- Check missing and invalid inputs and confirm that the explanation matches the actual prediction.
+- Select and explain an applicant the system handles badly after fixing the final model and cutoff.
 - Keep a screen recording as a demonstration backup alongside a working local app.
-
-These checks are still to do. I also need to run the starter bundle locally as a separate check.
+- Run the starter bundle locally as a separate check.

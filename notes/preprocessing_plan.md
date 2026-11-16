@@ -1,6 +1,6 @@
 # Preprocessing plan
 
-Updated 2 November 2026. This records preprocessing for the 4,800 training rows and the alternatives still to compare. The original baseline is in `src/preprocessing.py`, `src/train_baseline.py` and `reports/baseline_results.md`. The joint ratio comparison is in `src/compare_ratios.py` and `reports/ratio_ablation.md`.
+Updated 16 November 2026. This records preprocessing for the 4,800 training rows and the alternatives still to compare. The original baseline is in `src/preprocessing.py`, `src/train_baseline.py` and `reports/baseline_results.md`. The joint ratio comparison is in `src/compare_ratios.py` and `reports/ratio_ablation.md`. The local app now reuses the saved fitted transformations.
 
 ## Current choices and what I still need to compare
 
@@ -19,7 +19,7 @@ Updated 2 November 2026. This records preprocessing for the 4,800 training rows 
 | Scaling and skew | StandardScaler for numeric logistic-regression inputs after imputation. A savings `log1p` transform remains untested. | Money features have very different units and ranges. Savings has training skew 7.49. | Logistic regression does not require normally distributed inputs. Scaling does not remove skew; transformations must be reflected in explanations. |
 | Protected attributes in prediction | Exclude all five dictionary-marked attributes from model inputs, while retaining separate audit columns in the held-out prediction file. | `age_years`, `sex`, `marital_status`, `residency_status` and `housing_status` are marked for this assessment. | Exclusion does not remove proxies. Compare inclusion only as an explicit, documented development experiment and justify the final choice. Housing status is treated as protected for this assignment. |
 | Fairness audit attribute | Use `sex` for the primary audit. Retain the other marked attributes for secondary checks where support permits. | Female: 2,335 training applicants; Male: 2,465. Both groups have substantial representation. | Default rates are descriptive rather than fairness results. Report group denominators, uncertainty and the meaning of errors. |
-| Class imbalance | Unweighted logistic regression and a dummy classifier. Class weighting remains a later comparison using the same validation folds. | About 25.5% of the training applicants default. | Accuracy alone is insufficient. Class weighting may change probability calibration. SMOTE is not a default requirement. |
+| Class imbalance | Retain unweighted logistic regression as the development reference after comparing balanced weighting on the same five folds. | At a common allowance of 246 false flags, unweighted catches 564 defaults and balanced catches 551. The calibration review is in `reports/calibration_and_cutoffs.md`. | Final model and cutoff choices remain open. Accuracy alone is insufficient. SMOTE is not a default requirement. |
 
 ## Reproduction and later evaluation
 
@@ -29,7 +29,7 @@ The 2 November comparison uses `python -m src.compare_ratios` to test the same l
 
 Mean average precision is 0.6526 with both ratios and 0.6430 without them; ROC-AUC is 0.8257 and 0.8242. At cutoff 0.5, including the ratios detects six more defaults and makes ten fewer false default flags across the held-out fold predictions. This supports retaining them for further development. It does not separate their individual contributions or establish their value for other models.
 
-The app will need to use these saved transformations. I'll compare models and choose the threshold using development data, then freeze those choices before the final test evaluation.
+The local app uses these saved transformations, including the fitted savings and address medians. It reports when either missing value has been filled. Model and cutoff choices still need to be fixed using development evidence and tutor feedback before the final test evaluation.
 
 ## Verified checks and remaining work
 
@@ -39,11 +39,11 @@ The app will need to use these saved transformations. I'll compare models and ch
 - Invalid ratio denominators are rejected with a clear validation message.
 - Identifier, target and excluded audit columns are absent from model inputs.
 - A saved and reloaded pipeline reproduces a prediction.
-- Validation scores are recorded for the first baseline and the joint ratio comparison. Fairness and threshold selection remain unassessed.
+- Validation scores are recorded for the baseline, model-family comparison, ratio comparison and class weighting. Calibration, candidate cutoffs and the initial fairness audit by sex are recorded separately. Final threshold selection remains open.
 
 The new tests check fold-specific imputation, structural zeros, income ratios, invalid values, excluded columns, save/load behaviour, error meanings and deterministic command outputs. The ratio tests also check identical folds and model settings, exclusion of only the two ratio columns, fold-specific imputation and scaling, refusal of the final test path, metric calculations and reproducible outputs. The existing split tests remain in place.
 
-I still need to connect the app to the saved pipeline. The current checks reject non-finite or negative numbers and require positive income, loan amount and loan term. I'll also need suitable input controls and a clear response when an applicant record isn't supported.
+The app is connected to the saved pipeline. Its numeric and category controls feed the same 20 inputs used by the model. The pipeline rejects non-finite or negative numbers and requires positive income, loan amount and loan term. The form checks whole-number counts and reports unsupported or inconsistent input records. Missing savings and address tenure are the supported missing-value cases.
 
 ## Method references
 

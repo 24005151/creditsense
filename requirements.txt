@@ -15,5 +15,5 @@ scikit-learn==1.7.2
 # Saves and loads trained models
 joblib==1.6.0
 # Retained from the starter bundle for a possible black-box comparison.
-# The current baseline and local smoke-test app do not import SHAP.
+# The current baseline and local app do not import SHAP.
 shap==0.54.1
