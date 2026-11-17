@@ -148,7 +148,7 @@ def _write_report(path, data, bins, cutoffs):
     lines = [
         "# Calibration, cutoffs and fairness",
         "",
-        f"The review pools {len(data):,} held-out fold predictions from the class-weighting comparison. "
+        f"I pooled {len(data):,} held-out fold predictions from the class-weighting comparison. "
         "Each applicant has a score from a model fitted without that applicant. "
         "Both models use the same folds and keep the two income ratios.",
         "",
@@ -156,7 +156,7 @@ def _write_report(path, data, bins, cutoffs):
         "",
         f"The observed default rate is {observed_rate:.2%}. The chart groups scores into ten "
         "equal-width bins and compares each bin's mean prediction with its observed default rate. "
-        "Use the bin counts to judge how much data each point represents.",
+        "The bin counts show how much data each point represents.",
         "",
         "![Calibration of unweighted and balanced logistic regression](figures/validation_calibration.png)",
         "",
@@ -178,7 +178,7 @@ def _write_report(path, data, bins, cutoffs):
         f"{middle.loc['balanced', 'mean_probability']:.2%} with an observed rate of "
         f"{middle.loc['balanced', 'observed_default_rate']:.2%}.",
         "",
-        "## Compare at a common false-flag budget",
+        "## Comparison at a common false-flag budget",
         "",
         f"The reference budget comes from unweighted logistic regression at the provisional {THRESHOLD:g} cutoff. "
         "The 5% and 10% budgets are fractions of the observed non-defaults, rounded down to whole counts. "
@@ -200,7 +200,7 @@ def _write_report(path, data, bins, cutoffs):
         "",
         "## Group errors at the candidate cutoffs",
         "",
-        "Sex is used to group predictions for this audit. Each false-positive rate uses "
+        "I group predictions by sex for this audit. Each false-positive rate uses "
         "the group's observed non-defaults as its denominator. Each false-negative rate uses "
         "the group's observed defaults. The cutoffs apply to all applicants within each variant. "
         "The ranges in parentheses are 95% Wilson intervals. "
@@ -222,7 +222,7 @@ def _write_report(path, data, bins, cutoffs):
         "",
         "## Differences between groups",
         "",
-        "Each gap is the Female rate minus the Male rate in percentage points. "
+        "I calculate each gap as the Female rate minus the Male rate in percentage points. "
         "Positive values show a higher rate for Female applicants. The ranges use Newcombe's "
         "method 10 for differences between two proportions. "
         "[Newcombe (1998)](https://pubmed.ncbi.nlm.nih.gov/9595617/)",
@@ -244,7 +244,7 @@ def _write_report(path, data, bins, cutoffs):
         "validation scores and cutoffs. The folds share training rows, and the candidate cutoffs "
         "were chosen on these predictions. The intervals describe the variation suggested by "
         "the group counts under a binomial approximation. Refit and cutoff-selection uncertainty "
-        "would need a separate evaluation. Keep the final test split reserved until the model and cutoff are fixed.",
+        "would need a separate evaluation. I am keeping the final test split reserved until I have fixed the model and cutoff.",
         "",
         "## Reproduce",
         "",

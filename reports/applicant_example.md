@@ -1,6 +1,6 @@
 # Worked applicant explanation
 
-This fictional application requests £13,000 over 48 months. The applicant has £36,000 annual income, £2,000 monthly expenses, £19,000 existing debt and three late payments recorded in the last 24 months. Their credit history records past delays and their current account is overdrawn. The reproduction code lists all 20 inputs.
+For this worked example, I used a fictional application requesting £13,000 over 48 months. The applicant has £36,000 annual income, £2,000 monthly expenses, £19,000 existing debt and three late payments recorded in the last 24 months. Their credit history records past delays and their current account is overdrawn. The reproduction code lists all 20 inputs.
 
 The saved unweighted logistic model estimates a **58.45% probability of default within 24 months** for this example. The score exceeds the provisional 50% cutoff, so the model flags the application. The draft notice below illustrates a prototype policy that maps a default flag to a decline.
 
@@ -26,7 +26,7 @@ These terms describe how the fitted model adds up its score for this record. The
 
 ## Draft applicant notice
 
-The notice applies the provisional 50% cutoff to the fictional application.
+I used the provisional 50% cutoff for this draft notice.
 
 > The estimated risk of default within two years is above the prototype cutoff, so we would decline this application. These factors raised the estimate the most.
 >
@@ -40,11 +40,13 @@ The notice applies the provisional 50% cutoff to the fictional application.
 | Overdrawn current account | Overdrawn category | +0.508725 |
 | Debt compared with annual income | Debt-to-annual-income ratio | +0.337229 |
 
-The repayment reason groups two related inputs whose underlying events may overlap. The combined contribution is the sum of those two terms for this application.
+I grouped the two related repayment-history inputs into one reason because their underlying events may overlap. The combined contribution is the sum of those two terms for this application.
+
+**Update on 16 November 2026:** the debt reason in this written example uses the ratio-only contribution of +0.337229. In the current app, I group raw existing debt with the debt-to-income ratio, giving a combined contribution of about +0.343876 for the same fictional application. This changes the grouping used to explain the score, not the model’s 58.45% estimate. The current grouping is implemented in [src/predict_applicant.py](../src/predict_applicant.py).
 
 ## Reproduce the calculation
 
-Run this from the project root with the project virtual environment active. The example uses the repository's saved `models/logistic_baseline.joblib` artifact with SHA-256 `6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38`.
+I can reproduce the calculation from the project root with the project virtual environment active. The example uses the repository's saved `models/logistic_baseline.joblib` artifact with SHA-256 `6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38`.
 
 ```bash
 python -B - <<'PY'

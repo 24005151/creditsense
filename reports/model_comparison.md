@@ -30,7 +30,7 @@ Values are means ± sample standard deviations across folds. The spread is descr
 
 These counts pool held-out predictions, counting each training applicant once per model. A false flag concerns an applicant labelled non-defaulting within 24 months; that label does not establish repayment across the whole loan term.
 
-| Model | Correct non-default flags | False default flags | Missed defaults | Detected defaults |
+| Model | Correctly unflagged non-defaults (TN) | False default flags | Missed defaults | Detected defaults |
 | --- | --- | --- | --- | --- |
 | Dummy | 3574 | 0 | 1226 | 0 |
 | Logistic regression | 3328 | 246 | 662 | 564 |
@@ -51,20 +51,22 @@ Each difference is candidate minus the named benchmark on the same fold. A negat
 
 ## What I can conclude at this stage
 
-Mean average precision is 0.6526 for logistic regression, 0.5401 for the shallow tree, 0.6611 for random forest and 0.6767 for boosting. At the provisional cutoff, random forest minus logistic regression gives -161 detected defaults and -132 false default flags. Boosting minus logistic regression gives +82 detected defaults and +28 false default flags. Changes in detected defaults and false flags need to be considered together.
+Mean average precision is 0.6526 for logistic regression, 0.5401 for the shallow tree, 0.6611 for random forest and 0.6767 for boosting. At the provisional cutoff, random forest minus logistic regression gives -161 detected defaults and -132 false default flags. Boosting minus logistic regression gives +82 detected defaults and +28 false default flags. I consider changes in detected defaults and false flags together.
 
 Logistic regression and the shallow tree are candidates under the intrinsic-interpretability constraint. Random forest and conventional histogram-based boosting are performance benchmarks. Their ranking scores alone do not make them eligible as the final model under that constraint.
 
-The comparison shows the starting performance and error trade-offs for these settings. It does not establish the best possible model in each family. The threshold is provisional, and fairness, calibration and applicant explanations still need assessment before final selection. Brier score describes overall probability error; the calibration-bin CSV is also available for inspection.
+The comparison shows the starting performance and error trade-offs for these settings. It does not establish the best possible model in each family. The threshold is provisional. At this stage, I had not assessed fairness, calibration or applicant explanations. Brier score describes overall probability error; the calibration-bin CSV is also available for inspection.
 
 The tree refitted on all training rows has depth 3 and 8 leaves. Its complete rules are in decision_tree_rules.txt. Those leaf probabilities describe the training rows in the refitted tree, not its validation performance. The saved tree is a comparison artifact, not a selected lending model.
 
-## Next comparisons and checks
+## My plan after this comparison
 
-- Compare class weighting and a version without the two income ratios.
-- Use inner cross-validation if tuning settings while estimating performance with outer folds.
-- Assess group errors and calibration, build individual explanations and applicant notices, and justify the threshold.
-- Freeze the final choices before evaluating the reserved test split.
+- I planned to compare class weighting and a version without the two income ratios.
+- If I tune settings while estimating performance with outer folds, I will use inner cross-validation.
+- I planned to assess group errors and calibration, build individual explanations and applicant notices, and justify the threshold.
+- I will freeze the final choices before evaluating the reserved test split.
+
+**Update on 16 November:** I have since completed the [ratio comparison](ratio_ablation.md), [class-weighting comparison](class_weighting.md), [calibration and group-error review](calibration_and_cutoffs.md) and local applicant explanations. The final model, cutoff, fairness response and reserved evaluation remain open.
 
 ## Reproduce
 

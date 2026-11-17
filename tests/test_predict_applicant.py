@@ -96,6 +96,8 @@ def test_missing_optional_values_use_saved_imputation(application):
     ("annual_income_gbp", float("inf")),
     ("loan_amount_gbp", 0),
     ("loan_term_months", 0),
+    ("loan_term_months", 18),
+    ("loan_term_months", 84),
     ("monthly_expenses_gbp", -1),
     ("region", "Unsupported region"),
     ("has_guarantor", "Maybe"),

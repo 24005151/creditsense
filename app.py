@@ -6,7 +6,7 @@ import pandas as pd
 from src.predict_applicant import (
     CONTRIBUTION_COLUMNS, FIELD_LABELS, FICTIONAL_APPLICANTS, assess_applicant,
 )
-from src.preprocessing import CATEGORIES, INPUT_COLUMNS
+from src.preprocessing import CATEGORIES, INPUT_COLUMNS, LOAN_TERMS
 
 
 def check(*values):
@@ -91,8 +91,15 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False) as demo:
             )
         with gr.Column():
             gr.Markdown("## Loan and repayment record")
-            for field in ["loan_amount_gbp", "loan_term_months", "num_late_payments_24m"]:
-                controls[field] = gr.Number(value=starting[field], label=FIELD_LABELS[field])
+            controls["loan_amount_gbp"] = gr.Number(
+                value=starting["loan_amount_gbp"], label=FIELD_LABELS["loan_amount_gbp"],
+            )
+            controls["loan_term_months"] = gr.Dropdown(
+                choices=list(LOAN_TERMS), value=starting["loan_term_months"], label=FIELD_LABELS["loan_term_months"],
+            )
+            controls["num_late_payments_24m"] = gr.Number(
+                value=starting["num_late_payments_24m"], label=FIELD_LABELS["num_late_payments_24m"],
+            )
             for field in ["credit_history", "checking_account_status", "loan_purpose"]:
                 controls[field] = gr.Dropdown(choices=CATEGORIES[field], value=starting[field], label=FIELD_LABELS[field])
             for field in ["has_guarantor", "previous_application_declined"]:

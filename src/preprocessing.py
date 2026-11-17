@@ -48,6 +48,7 @@ CATEGORIES = {
 CATEGORICAL_COLUMNS = list(CATEGORIES)
 RATIO_COLUMNS = ["debt_to_annual_income", "expenses_to_monthly_income"]
 INPUT_COLUMNS = NUMERIC_COLUMNS + BINARY_COLUMNS + CATEGORICAL_COLUMNS
+LOAN_TERMS = (12, 24, 36, 48, 60, 72)
 
 
 def select_model_inputs(records):
@@ -81,6 +82,8 @@ def _validate_inputs(records):
     for column in ["annual_income_gbp", "loan_amount_gbp", "loan_term_months"]:
         if (frame[column] <= 0).any():
             raise ValueError(f"{column} must be greater than zero.")
+    if not frame["loan_term_months"].isin(LOAN_TERMS).all():
+        raise ValueError("loan_term_months must be one of 12, 24, 36, 48, 60 or 72 months.")
     for column in BINARY_COLUMNS:
         if not frame[column].isin(["Yes", "No"]).all():
             raise ValueError(f"{column} must be Yes or No.")

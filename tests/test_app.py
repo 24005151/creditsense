@@ -62,3 +62,19 @@ def test_scoring_editing_and_examples_share_one_queue():
     for name in ["check", "clear_result", "load_example"]:
         assert handlers[name].concurrency_id == "application"
         assert handlers[name].concurrency_limit == 1
+
+
+def test_loan_term_control_offers_only_supported_terms():
+    config = app.controls["loan_term_months"].get_config()
+    assert [value for label, value in config["choices"]] == [12, 24, 36, 48, 60, 72]
+    assert config["allow_custom_value"] is False
+
+
+def test_unsupported_loan_term_returns_a_clear_message_without_a_score():
+    application = deepcopy(FICTIONAL_APPLICANTS["Flagged example"])
+    application["loan_term_months"] = 18
+    risk, decision, technical, terms, notice = app.check(*values_for(application))
+    assert risk == notice == ""
+    assert "Loan term in months" in decision
+    assert "12, 24, 36, 48, 60 or 72" in decision
+    assert terms.empty

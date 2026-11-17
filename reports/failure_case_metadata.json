@@ -1,0 +1,106 @@
+{
+  "application_id": "APP-004069",
+  "label": 0,
+  "selection_rule": "Nearest held-out false flag above the provisional cutoff; ID breaks ties",
+  "fold": 2,
+  "fitting_rows": 3840,
+  "validation_rows": 960,
+  "selected_row_used_for_fold_fit": false,
+  "cutoff": 0.5,
+  "saved_oof_probability": 0.500084775,
+  "reconstructed_oof_probability": 0.5000847750042186,
+  "held_out_intercept": -2.120057047675253,
+  "held_out_log_odds": 0.00033910002012360607,
+  "held_out_contribution_sum": 2.1203961476953768,
+  "saved_app_probability": 0.5101703604432599,
+  "saved_app_fit_includes_selected_record": true,
+  "test_set_used": false,
+  "training_file_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+  "baseline_oof_sha256": "6900f821e44e413236c2eba24ee34c9dc5ae2f486da814d359335e317f48cac8",
+  "saved_app_model_sha256": "6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38",
+  "reconstruction_script_sha256": "cb4b5e9341f282f0442bf62781ca94e7530b67def448e21c8acf5f6f88c43fe2",
+  "package_versions": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.7.2"
+  },
+  "held_out_reason_groups": [
+    {
+      "reason": "Annual income (\u00a3)",
+      "contribution": 1.1035532508758452
+    },
+    {
+      "reason": "Repayment history",
+      "contribution": 0.6377733227568154
+    },
+    {
+      "reason": "Debt compared with income",
+      "contribution": 0.591338339359862
+    },
+    {
+      "reason": "Current account status",
+      "contribution": 0.582182725067794
+    },
+    {
+      "reason": "Loan term in months",
+      "contribution": 0.3392216836594178
+    },
+    {
+      "reason": "Savings balance (\u00a3)",
+      "contribution": 0.08320667721528492
+    },
+    {
+      "reason": "Region",
+      "contribution": 0.05563701602130109
+    },
+    {
+      "reason": "Number of existing credit lines",
+      "contribution": 0.0018763665933362976
+    },
+    {
+      "reason": "Requested loan amount (\u00a3)",
+      "contribution": 0.00037705040282916307
+    },
+    {
+      "reason": "Number of dependants",
+      "contribution": 4.646452262090135e-05
+    },
+    {
+      "reason": "Savings account",
+      "contribution": 0.0
+    },
+    {
+      "reason": "Guarantor",
+      "contribution": 0.0
+    },
+    {
+      "reason": "Previous application declined",
+      "contribution": 0.0
+    },
+    {
+      "reason": "Employment status",
+      "contribution": 0.0
+    },
+    {
+      "reason": "Application channel",
+      "contribution": 0.0
+    },
+    {
+      "reason": "Years at current address",
+      "contribution": -0.03701427088683609
+    },
+    {
+      "reason": "Loan purpose",
+      "contribution": -0.07108781120861304
+    },
+    {
+      "reason": "Months in current job",
+      "contribution": -0.19654879337420958
+    },
+    {
+      "reason": "Expenses compared with income",
+      "contribution": -0.9701658733100718
+    }
+  ]
+}

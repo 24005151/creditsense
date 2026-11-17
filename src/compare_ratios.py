@@ -85,7 +85,7 @@ def _write_report(reports_dir, summary, folds, pooled, metadata):
         "", "## Paired fold differences", "",
         "Each difference is with-ratios minus without-ratios on the same fold. Positive ROC-AUC and "
         "average-precision differences favour including the ratios; negative Brier differences favour them. "
-        "Changes in recall, precision and false flags need to be considered together. The spread across the "
+        "I consider changes in recall, precision and false flags together. The spread across the "
         "paired folds is descriptive and is not a significance test.", "",
         "| Metric | Mean difference | Standard deviation of differences |",
         "| --- | --- | --- |",
@@ -100,7 +100,7 @@ def _write_report(reports_dir, summary, folds, pooled, metadata):
         "These counts pool held-out predictions, with one prediction per training applicant per variant. "
         "A false default flag concerns someone labelled non-defaulting within 24 months, "
         "which does not establish repayment across the full loan term.", "",
-        "| Variant | Correct non-default flags | False default flags | Missed defaults | Detected defaults |",
+        "| Variant | Correctly unflagged non-defaults (TN) | False default flags | Missed defaults | Detected defaults |",
         "| --- | --- | --- | --- | --- |",
     ]
     for name in names:
@@ -123,10 +123,13 @@ def _write_report(reports_dir, summary, folds, pooled, metadata):
         "It does not identify which ratio contributes more, establish their value for another model family, "
         "or show performance on real applicants. It is development evidence from the existing training data, "
         "not an independent final test evaluation.", "",
-        "The cutoff and model settings remain provisional. Fairness, calibration and applicant explanations "
-        "still need assessment before the final choices are frozen. Brier score measures overall probability "
+        "The cutoff and model settings remain provisional. At this stage, I had not assessed fairness, "
+        "calibration or applicant explanations. Brier score measures overall probability "
         "error; the saved calibration-bin CSV supports further inspection. "
         "This command does not replace any saved model or earlier comparison output.", "",
+        "**Update on 16 November:** I have since completed the [class-weighting comparison](class_weighting.md), "
+        "[calibration and group-error review](calibration_and_cutoffs.md) and local applicant explanations. "
+        "The final model, cutoff, fairness response and reserved evaluation remain open.", "",
         "## Reproduce", "", "```bash", "OMP_NUM_THREADS=1 python -m src.compare_ratios", "```", "",
         "The command saves fold scores, score summaries, held-out predictions, calibration bins and metadata. "
         "No full-training refit or saved-model selection is performed by this comparison.", "",

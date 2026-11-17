@@ -1,0 +1,48 @@
+feature,transformed_value,coefficient,contribution
+numeric__num_dependents,0.208792551523,0.000222539177197,4.64645226209e-05
+numeric__months_in_current_job,1.17177619622,-0.167735779245,-0.196548793374
+numeric__annual_income_gbp,-0.47163047399,-2.33986841762,1.10355325088
+numeric__monthly_expenses_gbp,-0.759508298258,1.35392418576,-1.02831665429
+numeric__years_at_current_address,-0.373159185648,0.0991916380742,-0.0370142708868
+numeric__existing_debt_gbp,0.588801494293,0.0166487725597,0.00980282216131
+numeric__num_existing_credit_lines,0.0531172556986,0.0353249912605,0.00187636659334
+numeric__num_late_payments_24m,0.394532907463,0.308426213137,0.121684290607
+numeric__savings_balance_gbp,-0.427053934955,-0.194838802326,0.0832066772153
+numeric__loan_amount_gbp,0.000918589431235,0.410466733024,0.000377050402829
+numeric__loan_term_months,-0.932876861818,-0.363629646681,0.339221683659
+numeric__debt_to_annual_income,1.29590079297,0.448750028054,0.581535517199
+numeric__expenses_to_monthly_income,-0.457900176564,-0.126994449794,0.0581507809834
+binary__has_savings_account,0,-0.0187226111332,-0
+binary__has_guarantor,0,-0.278520973968,-0
+binary__previous_application_declined,0,0.319111734223,0
+categorical__region_Midlands,0,-0.0293733026488,-0
+categorical__region_North East,0,-0.0230186180432,-0
+categorical__region_North West,0,0.132573405571,0
+categorical__region_Northern Ireland,0,0.332852779714,0
+categorical__region_Scotland,0,0.0389472734448,0
+categorical__region_South East,0,-0.162187385177,-0
+categorical__region_South West,0,-0.288197190192,-0
+categorical__region_Wales,0,-0.291206418427,-0
+categorical__region_Yorkshire,1,0.0556370160213,0.0556370160213
+categorical__employment_status_Fixed-term,0,-0.0997180283525,-0
+categorical__employment_status_Self-employed,0,0.00781040120051,0
+categorical__employment_status_Zero-hours,0,0.284768729838,0
+categorical__employment_status_Unemployed,0,0.296798266625,0
+categorical__employment_status_Retired,0,-0.885172680492,-0
+categorical__credit_history_Existing credits paid,0,-0.021105529954,-0
+categorical__credit_history_No credits taken,0,0.273368969792,0
+categorical__credit_history_Past delays,1,0.51608903215,0.51608903215
+categorical__credit_history_Critical account,0,1.07412793098,0
+categorical__checking_account_status_Overdrawn,1,0.582182725068,0.582182725068
+categorical__checking_account_status_0 to 500 GBP,0,0.327779892107,0
+categorical__checking_account_status_500 GBP or more,0,0.317980481782,0
+categorical__loan_purpose_Business,0,0.180777988068,0
+categorical__loan_purpose_Debt consolidation,0,0.228653164,0
+categorical__loan_purpose_Education,0,-0.0800188094791,-0
+categorical__loan_purpose_Holiday,0,-0.35692862947,-0
+categorical__loan_purpose_Home improvement,1,-0.0710878112086,-0.0710878112086
+categorical__loan_purpose_Medical,0,-0.00552390692734,-0
+categorical__loan_purpose_Other,0,-0.0250053816947,-0
+categorical__application_channel_Branch,0,0.0244622733829,0
+categorical__application_channel_Broker,0,0.037144204113,0
+categorical__application_channel_Phone,0,0.151848261417,0

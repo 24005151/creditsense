@@ -89,7 +89,7 @@ def _write_report(path, train_file, folds, predictions, pooled, groups):
         "Counts pool one held-out prediction per training applicant for each variant. "
         "A false flag is an applicant flagged for default whose label records no default within 24 months.",
         "",
-        "| Variant | Correct non-default flags | False default flags | Missed defaults | Detected defaults |",
+        "| Variant | Correctly unflagged non-defaults (TN) | False default flags | Missed defaults | Detected defaults |",
         "| --- | ---: | ---: | ---: | ---: |",
     ]
     for variant, result in pooled.items():
@@ -126,8 +126,12 @@ def _write_report(path, train_file, folds, predictions, pooled, groups):
     lines += [
         "",
         "These rates describe the synthetic development sample at one cutoff. "
-        "The next audit will examine uncertainty and the effect of alternative cutoffs. "
-        "Use the saved scores to check calibration and compare error trade-offs at a common false-positive rate.",
+        "For the next audit, I planned to examine uncertainty and the effect of alternative cutoffs. "
+        "I would use the saved scores to check calibration and compare error trade-offs at a common false-positive rate.",
+        "",
+        "**Update on 16 November:** I have since completed that review in "
+        "[Calibration, cutoffs and fairness](calibration_and_cutoffs.md). "
+        "The final cutoff and the response to the measured group differences remain open.",
         "",
         "## Reproduce",
         "",

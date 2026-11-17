@@ -166,3 +166,22 @@ def test_cannot_fit_without_observed_account_holder_balance(applicants):
     invalid.loc[invalid["has_savings_account"].eq("Yes"), "savings_balance_gbp"] = np.nan
     with pytest.raises(ValueError, match="observed savings balance"):
         ApplicationFeatures().fit(invalid)
+
+
+@pytest.mark.parametrize("term", [12, 24, 36, 48, 60, 72])
+def test_supported_loan_terms_pass_pipeline_validation(applicants, term):
+    pipeline = build_model_pipeline().fit(applicants, [0, 1] * 4)
+    records = applicants.iloc[:1].copy()
+    records["loan_term_months"] = term
+    assert np.isfinite(pipeline.predict_proba(records)).all()
+
+
+@pytest.mark.parametrize("term", [18, 84, 24.5])
+def test_unsupported_loan_terms_are_rejected_during_fit_and_prediction(applicants, term):
+    pipeline = build_model_pipeline().fit(applicants, [0, 1] * 4)
+    records = applicants.copy()
+    records["loan_term_months"] = term
+    with pytest.raises(ValueError, match="loan_term_months.*12, 24, 36, 48, 60 or 72"):
+        ApplicationFeatures().fit(records)
+    with pytest.raises(ValueError, match="loan_term_months.*12, 24, 36, 48, 60 or 72"):
+        pipeline.predict_proba(records)

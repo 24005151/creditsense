@@ -1,10 +1,10 @@
 # Calibration, cutoffs and fairness
 
-The review pools 4,800 held-out fold predictions from the class-weighting comparison. Each applicant has a score from a model fitted without that applicant. Both models use the same folds and keep the two income ratios.
+I pooled 4,800 held-out fold predictions from the class-weighting comparison. Each applicant has a score from a model fitted without that applicant. Both models use the same folds and keep the two income ratios.
 
 ## Calibration
 
-The observed default rate is 25.54%. The chart groups scores into ten equal-width bins and compares each bin's mean prediction with its observed default rate. Use the bin counts to judge how much data each point represents.
+The observed default rate is 25.54%. The chart groups scores into ten equal-width bins and compares each bin's mean prediction with its observed default rate. The bin counts show how much data each point represents.
 
 ![Calibration of unweighted and balanced logistic regression](figures/validation_calibration.png)
 
@@ -15,7 +15,7 @@ The observed default rate is 25.54%. The chart groups scores into ten equal-widt
 
 In the 30–40% bin, the unweighted mean score is 34.79% with an observed default rate of 35.00%. The balanced mean is 34.95% with an observed rate of 14.86%.
 
-## Compare at a common false-flag budget
+## Comparison at a common false-flag budget
 
 The reference budget comes from unweighted logistic regression at the provisional 0.5 cutoff. The 5% and 10% budgets are fractions of the observed non-defaults, rounded down to whole counts. A score at or above its cutoff triggers a default flag. The fitted cutoffs use the lowest observed score above the first excluded non-default score. Scores tied at that excluded value stay together, so an actual count can fall below the cap.
 
@@ -30,7 +30,7 @@ The reference budget comes from unweighted logistic regression at the provisiona
 
 ## Group errors at the candidate cutoffs
 
-Sex is used to group predictions for this audit. Each false-positive rate uses the group's observed non-defaults as its denominator. Each false-negative rate uses the group's observed defaults. The cutoffs apply to all applicants within each variant. The ranges in parentheses are 95% Wilson intervals. [Wilson score method](https://itl.nist.gov/div898/handbook/prc/section2/prc241.htm)
+I group predictions by sex for this audit. Each false-positive rate uses the group's observed non-defaults as its denominator. Each false-negative rate uses the group's observed defaults. The cutoffs apply to all applicants within each variant. The ranges in parentheses are 95% Wilson intervals. [Wilson score method](https://itl.nist.gov/div898/handbook/prc/section2/prc241.htm)
 
 | Scenario | Variant | Sex | Applicants | False flags / non-defaults | FPR (95% interval) | Missed defaults / defaults | FNR (95% interval) |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -49,7 +49,7 @@ Sex is used to group predictions for this audit. Each false-positive rate uses t
 
 ## Differences between groups
 
-Each gap is the Female rate minus the Male rate in percentage points. Positive values show a higher rate for Female applicants. The ranges use Newcombe's method 10 for differences between two proportions. [Newcombe (1998)](https://pubmed.ncbi.nlm.nih.gov/9595617/)
+I calculate each gap as the Female rate minus the Male rate in percentage points. Positive values show a higher rate for Female applicants. The ranges use Newcombe's method 10 for differences between two proportions. [Newcombe (1998)](https://pubmed.ncbi.nlm.nih.gov/9595617/)
 
 | Scenario | Variant | FPR gap (95% interval), pp | FNR gap (95% interval), pp |
 | --- | --- | ---: | ---: |
@@ -60,7 +60,7 @@ Each gap is the Female rate minus the Male rate in percentage points. Positive v
 | 10% cap | Unweighted | +3.95 (+1.97 to +5.95) | -1.61 (-7.18 to +3.97) |
 | 10% cap | Balanced | +4.06 (+2.09 to +6.06) | -0.71 (-6.29 to +4.87) |
 
-These are approximate intervals for individual comparisons, conditional on the saved validation scores and cutoffs. The folds share training rows, and the candidate cutoffs were chosen on these predictions. The intervals describe the variation suggested by the group counts under a binomial approximation. Refit and cutoff-selection uncertainty would need a separate evaluation. Keep the final test split reserved until the model and cutoff are fixed.
+These are approximate intervals for individual comparisons, conditional on the saved validation scores and cutoffs. The folds share training rows, and the candidate cutoffs were chosen on these predictions. The intervals describe the variation suggested by the group counts under a binomial approximation. Refit and cutoff-selection uncertainty would need a separate evaluation. I am keeping the final test split reserved until I have fixed the model and cutoff.
 
 ## Reproduce
 

@@ -85,27 +85,27 @@ def _write_report(reports_dir, summary, pooled, metadata):
     indexed = summary.set_index(["model", "metric"])
     lines = [
         "# Baseline validation results", "",
-        f"For this first comparison, I'm using {metadata['training_rows']:,} training applications "
+        f"For this first comparison, I used {metadata['training_rows']:,} training applications "
         f"({metadata['default_count']:,} defaults, {metadata['default_rate']:.2%}). "
         "The test set was not loaded by the training command.", "",
         "The target is default within 24 months: 1 means default and 0 means "
         "no default recorded in that period. A zero label does not establish "
         "repayment over the full loan term.", "",
         "## Method", "",
-        f"I'm using the same {metadata['cv_folds']} shuffled, stratified folds for both models, "
+        f"I used the same {metadata['cv_folds']} shuffled, stratified folds for both models, "
         f"with random_state={metadata['random_state']}. Each applicant gets a validation "
         "prediction from a model that didn't fit on their row. Each fold also fits "
         "its own savings imputation, address imputation and scaling.", "",
         "The logistic regression baseline uses L2 regularisation, C=1, lbfgs and no class weighting. "
         "The dummy predicts the default proportion in its training fold. "
         "Both use the same preprocessing.", "",
-        "I've left the five attributes marked protected out of prediction inputs. "
+        "I left the five attributes marked protected out of prediction inputs. "
         "They are kept separately with the validation predictions for the fairness audit.", "",
         "The pipeline scales numeric inputs and the two income ratios. Yes/No inputs "
         "map to 1/0, and the other categories use one-hot encoding. No account and "
         "No credits taken stay separate. Unsupported categories raise an error. "
-        "I still need to compare ordinal encoding, missingness indicators, class "
-        "weighting and a version without the two ratios.", "",
+        "At this stage, I had not compared ordinal encoding, missingness indicators, "
+        "class weighting or a version without the two ratios.", "",
         "## Cross-validation scores", "",
         "The table shows the mean ± sample standard deviation across folds. The standard "
         "deviation shows how much the folds vary; it isn't a confidence interval. Higher scores are better "
@@ -128,10 +128,10 @@ def _write_report(reports_dir, summary, pooled, metadata):
         "predicts no defaults.", "",
         "The dummy's pooled ROC-AUC can differ slightly from 0.5 because its "
         "training-fold class proportions vary; its within-fold ROC-AUC is 0.5. "
-        "Use the fold means above for the main model comparison.", "",
+        "I use the fold means above for the main model comparison.", "",
         "## Errors in the validation predictions", "",
         "Each applicant is counted once, using the prediction from their validation fold.", "",
-        "| Model | Correct non-default flags (TN) | False default flags (FP) | Missed defaults (FN) | Detected defaults (TP) |",
+        "| Model | Correctly unflagged non-defaults (TN) | False default flags (FP) | Missed defaults (FN) | Detected defaults (TP) |",
         "| --- | --- | --- | --- | --- |",
     ]
     for name, label in [("dummy", "Dummy"), ("logistic_regression", "Logistic regression")]:
@@ -154,20 +154,25 @@ def _write_report(reports_dir, summary, pooled, metadata):
         "would be rejected despite their non-default labels.", "",
         f"Across all validation predictions, Brier scores are {dummy['brier_score']:.4f} for the dummy and "
         f"{logistic['brier_score']:.4f} for logistic regression. Brier score measures "
-        "overall probability error. I still need to check calibration using "
+        "overall probability error. At this stage, I had not checked calibration using "
         "the counts, predicted probabilities and observed rates in "
         "baseline_calibration.csv.", "",
-        "This is my first baseline on synthetic data. I still need to compare "
-        "models, choose the threshold and run the fairness audit. Leaving protected "
+        "This was my first baseline on synthetic data. At this stage, I had not compared "
+        "other models, chosen the final threshold or run the fairness audit. Leaving protected "
         "attributes out doesn't remove their proxies. These results don't show "
         "how the model would perform on real applicants or whether the system "
         "meets regulatory requirements.", "",
-        "## What I still need to do", "",
-        "- Compare the two ratio features with a baseline without them.",
-        "- Compare class weighting, other category encodings and a small decision tree using the same folds.",
-        "- Check errors across groups, including the uncertainty in those estimates.",
-        "- Build individual explanations and applicant notices.",
-        "- Choose and justify the threshold using development data before the final test evaluation.", "",
+        "## My plan after this baseline", "",
+        "- I planned to compare the two ratio features with a baseline without them.",
+        "- I planned to compare class weighting, other category encodings and a small decision tree using the same folds.",
+        "- I planned to check errors across groups, including the uncertainty in those estimates.",
+        "- I planned to build individual explanations and applicant notices.",
+        "- I planned to choose and justify the threshold using development data before the final test evaluation.", "",
+        "**Update on 16 November:** I have since completed the model-family, ratio and class-weighting "
+        "comparisons, the calibration review, the initial group-error audit and the local explanations. "
+        "These later findings are listed in [the report index](README.md). "
+        "Other category encodings and missingness indicators remain untested. "
+        "The final model, cutoff, fairness response and reserved evaluation remain open.", "",
         "The saved logistic_baseline.joblib is refitted on all training rows for "
         "the app. The scores above come from validation predictions.", "",
         "## Run it again", "", "```bash", "python -m src.train_baseline", "```", "",
