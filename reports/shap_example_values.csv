@@ -1,0 +1,95 @@
+feature,transformed_value,background_mean,shap_value,example
+numeric__num_dependents,0.213161533878,2.79868720791e-16,-0.00231434762414,Flagged example
+numeric__months_in_current_job,-0.933384477576,-5.89921630064e-17,0.157926091489,Flagged example
+numeric__annual_income_gbp,-0.0239753850902,-9.38138455808e-17,0.0580202158847,Flagged example
+numeric__monthly_expenses_gbp,-0.149961262675,2.44249065418e-16,-0.208659414073,Flagged example
+numeric__years_at_current_address,-0.443877460461,1.66764750157e-17,-0.0236975022188,Flagged example
+numeric__existing_debt_gbp,0.604319942437,-9.24260668e-17,0.00664755061703,Flagged example
+numeric__num_existing_credit_lines,0.77113920319,5.47955777974e-17,0.0345902980465,Flagged example
+numeric__num_late_payments_24m,1.15861387964,2.10479781752e-16,0.343823702576,Flagged example
+numeric__savings_balance_gbp,-0.339624916258,-1.31627926151e-16,0.0714170445982,Flagged example
+numeric__loan_amount_gbp,0.135286499178,1.02406509198e-17,0.0592216357969,Flagged example
+numeric__loan_term_months,0.514967655571,4.51028103754e-17,-0.188413624316,Flagged example
+numeric__debt_to_annual_income,0.766406283758,-1.95214215163e-17,0.337228513211,Flagged example
+numeric__expenses_to_monthly_income,-0.33744794715,7.17250333201e-17,0.0447221830195,Flagged example
+binary__has_savings_account,1,0.585833333333,0.00431787545448,Flagged example
+binary__has_guarantor,0,0.095,0.0410439216371,Flagged example
+binary__previous_application_declined,1,0.122708333333,0.287344472952,Flagged example
+categorical__region_Midlands,0,0.142291666667,0.0148249488886,Flagged example
+categorical__region_North East,0,0.058125,0.0024354684534,Flagged example
+categorical__region_North West,0,0.127083333333,0.00418684025598,Flagged example
+categorical__region_Northern Ireland,0,0.0204166666667,-0.0040382438196,Flagged example
+categorical__region_Scotland,0,0.090625,0.00809869405672,Flagged example
+categorical__region_South East,0,0.163333333333,0.0317361378068,Flagged example
+categorical__region_South West,0,0.0885416666667,0.0270501541084,Flagged example
+categorical__region_Wales,0,0.05,0.017193510293,Flagged example
+categorical__region_Yorkshire,0,0.091875,0.00124388944649,Flagged example
+categorical__employment_status_Fixed-term,1,0.102708333333,-0.002017516045,Flagged example
+categorical__employment_status_Self-employed,0,0.11375,0.0029746406593,Flagged example
+categorical__employment_status_Zero-hours,0,0.048125,-0.0154085736036,Flagged example
+categorical__employment_status_Unemployed,0,0.0377083333333,-0.0073020501036,Flagged example
+categorical__employment_status_Retired,0,0.01375,0.00674730001381,Flagged example
+categorical__credit_history_Existing credits paid,0,0.327708333333,-0.00559553997736,Flagged example
+categorical__credit_history_No credits taken,0,0.14375,-0.0500732390997,Flagged example
+categorical__credit_history_Past delays,1,0.223958333333,0.441888549386,Flagged example
+categorical__credit_history_Critical account,0,0.0164583333333,-0.0164280701265,Flagged example
+categorical__checking_account_status_Overdrawn,1,0.209791666667,0.401998664873,Flagged example
+categorical__checking_account_status_0 to 500 GBP,0,0.36375,-0.0926451471845,Flagged example
+categorical__checking_account_status_500 GBP or more,0,0.3275,-0.0802325116069,Flagged example
+categorical__loan_purpose_Business,0,0.0810416666667,-0.00905576321695,Flagged example
+categorical__loan_purpose_Debt consolidation,1,0.208333333333,0.218228464706,Flagged example
+categorical__loan_purpose_Education,0,0.085,0.00660526878748,Flagged example
+categorical__loan_purpose_Holiday,0,0.07125,0.0228883619776,Flagged example
+categorical__loan_purpose_Home improvement,0,0.172708333333,0.00557096298246,Flagged example
+categorical__loan_purpose_Medical,0,0.0591666666667,0.00141465421079,Flagged example
+categorical__loan_purpose_Other,0,0.0883333333333,0.00495862101129,Flagged example
+categorical__application_channel_Branch,0,0.16,0.0164407360805,Flagged example
+categorical__application_channel_Broker,0,0.204375,-0.00910128739957,Flagged example
+categorical__application_channel_Phone,0,0.0897916666667,-0.00745244907236,Flagged example
+numeric__num_dependents,0.213161533878,2.79868720791e-16,-0.00231434762414,Lower-score example
+numeric__months_in_current_job,-0.933384477576,-5.89921630064e-17,0.157926091489,Lower-score example
+numeric__annual_income_gbp,-0.0239753850902,-9.38138455808e-17,0.0580202158847,Lower-score example
+numeric__monthly_expenses_gbp,-0.149961262675,2.44249065418e-16,-0.208659414073,Lower-score example
+numeric__years_at_current_address,-0.443877460461,1.66764750157e-17,-0.0236975022188,Lower-score example
+numeric__existing_debt_gbp,-0.485463783162,-9.24260668e-17,-0.00534012671878,Lower-score example
+numeric__num_existing_credit_lines,0.77113920319,5.47955777974e-17,0.0345902980465,Lower-score example
+numeric__num_late_payments_24m,1.15861387964,2.10479781752e-16,0.343823702576,Lower-score example
+numeric__savings_balance_gbp,-0.339624916258,-1.31627926151e-16,0.0714170445982,Lower-score example
+numeric__loan_amount_gbp,0.135286499178,1.02406509198e-17,0.0592216357969,Lower-score example
+numeric__loan_term_months,0.514967655571,4.51028103754e-17,-0.188413624316,Lower-score example
+numeric__debt_to_annual_income,-0.597737477762,-1.95214215163e-17,-0.263012093178,Lower-score example
+numeric__expenses_to_monthly_income,-0.33744794715,7.17250333201e-17,0.0447221830195,Lower-score example
+binary__has_savings_account,1,0.585833333333,0.00431787545448,Lower-score example
+binary__has_guarantor,0,0.095,0.0410439216371,Lower-score example
+binary__previous_application_declined,1,0.122708333333,0.287344472952,Lower-score example
+categorical__region_Midlands,0,0.142291666667,0.0148249488886,Lower-score example
+categorical__region_North East,0,0.058125,0.0024354684534,Lower-score example
+categorical__region_North West,0,0.127083333333,0.00418684025598,Lower-score example
+categorical__region_Northern Ireland,0,0.0204166666667,-0.0040382438196,Lower-score example
+categorical__region_Scotland,0,0.090625,0.00809869405672,Lower-score example
+categorical__region_South East,0,0.163333333333,0.0317361378068,Lower-score example
+categorical__region_South West,0,0.0885416666667,0.0270501541084,Lower-score example
+categorical__region_Wales,0,0.05,0.017193510293,Lower-score example
+categorical__region_Yorkshire,0,0.091875,0.00124388944649,Lower-score example
+categorical__employment_status_Fixed-term,1,0.102708333333,-0.002017516045,Lower-score example
+categorical__employment_status_Self-employed,0,0.11375,0.0029746406593,Lower-score example
+categorical__employment_status_Zero-hours,0,0.048125,-0.0154085736036,Lower-score example
+categorical__employment_status_Unemployed,0,0.0377083333333,-0.0073020501036,Lower-score example
+categorical__employment_status_Retired,0,0.01375,0.00674730001381,Lower-score example
+categorical__credit_history_Existing credits paid,0,0.327708333333,-0.00559553997736,Lower-score example
+categorical__credit_history_No credits taken,0,0.14375,-0.0500732390997,Lower-score example
+categorical__credit_history_Past delays,1,0.223958333333,0.441888549386,Lower-score example
+categorical__credit_history_Critical account,0,0.0164583333333,-0.0164280701265,Lower-score example
+categorical__checking_account_status_Overdrawn,1,0.209791666667,0.401998664873,Lower-score example
+categorical__checking_account_status_0 to 500 GBP,0,0.36375,-0.0926451471845,Lower-score example
+categorical__checking_account_status_500 GBP or more,0,0.3275,-0.0802325116069,Lower-score example
+categorical__loan_purpose_Business,0,0.0810416666667,-0.00905576321695,Lower-score example
+categorical__loan_purpose_Debt consolidation,1,0.208333333333,0.218228464706,Lower-score example
+categorical__loan_purpose_Education,0,0.085,0.00660526878748,Lower-score example
+categorical__loan_purpose_Holiday,0,0.07125,0.0228883619776,Lower-score example
+categorical__loan_purpose_Home improvement,0,0.172708333333,0.00557096298246,Lower-score example
+categorical__loan_purpose_Medical,0,0.0591666666667,0.00141465421079,Lower-score example
+categorical__loan_purpose_Other,0,0.0883333333333,0.00495862101129,Lower-score example
+categorical__application_channel_Branch,0,0.16,0.0164407360805,Lower-score example
+categorical__application_channel_Broker,0,0.204375,-0.00910128739957,Lower-score example
+categorical__application_channel_Phone,0,0.0897916666667,-0.00745244907236,Lower-score example

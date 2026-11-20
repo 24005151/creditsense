@@ -1,0 +1,156 @@
+{
+  "completed_outer_folds": 5,
+  "default_count": 1226,
+  "final_test_used": false,
+  "inner_fit_count": 90,
+  "inner_splits": 3,
+  "input_columns": [
+    "num_dependents",
+    "months_in_current_job",
+    "annual_income_gbp",
+    "monthly_expenses_gbp",
+    "years_at_current_address",
+    "existing_debt_gbp",
+    "num_existing_credit_lines",
+    "num_late_payments_24m",
+    "savings_balance_gbp",
+    "loan_amount_gbp",
+    "loan_term_months",
+    "has_savings_account",
+    "has_guarantor",
+    "previous_application_declined",
+    "region",
+    "employment_status",
+    "credit_history",
+    "checking_account_status",
+    "loan_purpose",
+    "application_channel"
+  ],
+  "live_app_changed": false,
+  "outer_fit_count": 10,
+  "outer_splits": 5,
+  "output_sha256": {
+    "tuning_calibration.csv": "183bcee6329fa71868bec0e98780e59b9bd53dad6579bf1605988b45941c09d6",
+    "tuning_cv_folds.csv": "5dfb097de2536d5ac4b5e518f0cb52606dae15c9e769e30e13f3beb9638f42be",
+    "tuning_group_errors.csv": "6f16502c63bd8610fa4f1970c3d102e4df15566ec59965d7b97f20501aef6fee",
+    "tuning_inner_candidates.csv": "4173ecd9891415bc6658db54cfc88e6fc327b70d807ee3f1fd5314607fae3f4b",
+    "tuning_oof_predictions.csv": "10bdda9549e4f33c5b1da360993321a3a36a860f92f8f43993a73abd7970f74b"
+  },
+  "pooled_outer_results": {
+    "baseline": {
+      "average_precision": 0.6498252013674718,
+      "brier_score": 0.13582643341385398,
+      "false_positive_rate": 0.04896474538332401,
+      "fn": 752,
+      "fp": 175,
+      "precision": 0.7303543913713405,
+      "recall": 0.3866231647634584,
+      "roc_auc": 0.8250179609669619,
+      "tn": 3399,
+      "tp": 474
+    },
+    "selected": {
+      "average_precision": 0.6504004291112271,
+      "brier_score": 0.1358298132237819,
+      "false_positive_rate": 0.049244543928371576,
+      "fn": 751,
+      "fp": 176,
+      "precision": 0.7296466973886329,
+      "recall": 0.38743882544861336,
+      "roc_auc": 0.8248718997362682,
+      "tn": 3398,
+      "tp": 475
+    }
+  },
+  "protected_excluded": [
+    "age_years",
+    "sex",
+    "marital_status",
+    "residency_status",
+    "housing_status"
+  ],
+  "protocol": {
+    "baseline_comparator": "C=1.0, original ratios; its cutoff chosen on the same inner folds using the same 5% prototype cap",
+    "date": "2026-11-20",
+    "false_positive_rate_cap": 0.05,
+    "feature_justification": "Two log1p ratio terms allow a diminishing relationship with log-odds while retaining the original ratios and an additive interpretable logistic model.",
+    "feature_variants": [
+      "original_ratios",
+      "original_ratios_plus_log1p_ratios"
+    ],
+    "final_model_refit": false,
+    "fixed_cutoffs": [
+      0.5,
+      0.557535462,
+      0.6,
+      0.65,
+      0.7,
+      0.8
+    ],
+    "inner_cv": {
+      "n_splits": 3,
+      "random_state_rule": "42 + outer fold number",
+      "shuffle": true
+    },
+    "inner_objective": "Maximise detected defaults subject to <= floor(0.05 * inner nondefaults) false flags on pooled inner held-out predictions; choose cutoff with ties intact.",
+    "limitations": [
+      "The 5% cap remains a prototype target, not an agreed business cost or guarantee.",
+      "Earlier exploration used this development sample, so outer results are further development evidence, not a pristine final test.",
+      "Any human review route is a proposal, with no measured reviewer outcomes."
+    ],
+    "live_app_changed": false,
+    "logistic_C_grid": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "matched_model_false_positive_rate_cap": 0.05,
+    "outer_cv": {
+      "n_splits": 5,
+      "random_state": 42,
+      "shuffle": true
+    },
+    "outer_evaluation": "Apply selected settings and inner cutoff to untouched outer fold; do not retune on outer labels.",
+    "selection_ties": "fewer false flags, higher average precision, original feature variant, stronger regularisation (smaller C)",
+    "status": "exploratory development study, specified before new fits",
+    "test_set_used": false
+  },
+  "protocol_reference_file": "reports/false_flag_study_protocol.json",
+  "protocol_reference_sha256": "c0f70e042863e8ec872e6ab5d7357ce2f52283473bdc04b76a18a0f66b999570",
+  "protocol_sha256": "13142a98411519bb2c1f344ed9de8d9cd16c0760b3cd6296f1ef85b35709a42a",
+  "review_date": "2026-11-20",
+  "selected_model_saved": false,
+  "selection_counts": [
+    {
+      "C": 1.0,
+      "feature_variant": "original_ratios",
+      "folds": 2
+    },
+    {
+      "C": 10.0,
+      "feature_variant": "original_ratios",
+      "folds": 2
+    },
+    {
+      "C": 1.0,
+      "feature_variant": "original_ratios_plus_log1p_ratios",
+      "folds": 1
+    }
+  ],
+  "source_sha256": {
+    "config.py": "7baf265e35c8d6bf264152fbfddef9f75bbe36a20edf2a33dcd285095567f0c3",
+    "preprocessing.py": "63c16d718e1e7753bf354ba7f635ed3397d5e347be559a0a73334e1fd57af641",
+    "review_validation.py": "89180442d223b31373db3e0177cb483373bbb40f15fc8305c240b592e2f99322",
+    "train_baseline.py": "9eb81c35d6a9bf7be14a000bcba559a08aa641120bd414e150727e9c42fc3790",
+    "tune_logistic_policy.py": "f8c8032cd623812a2ca52d34337dc70f0d59764392a2ff067c9ecd621d67e594"
+  },
+  "status": "complete",
+  "training_file": "data/processed/train.csv",
+  "training_rows": 4800,
+  "training_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.7.2"
+  }
+}

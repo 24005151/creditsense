@@ -1,0 +1,31 @@
+example,first_seed,second_seed,shared_positive_groups,positive_group_union,positive_top_jaccard
+Flagged example,42,43,2,4,0.5
+Flagged example,42,44,3,3,1
+Flagged example,42,45,2,4,0.5
+Flagged example,42,46,3,3,1
+Flagged example,43,44,2,4,0.5
+Flagged example,43,45,3,3,1
+Flagged example,43,46,2,4,0.5
+Flagged example,44,45,2,4,0.5
+Flagged example,44,46,3,3,1
+Flagged example,45,46,2,4,0.5
+Lower-score example,42,43,2,4,0.5
+Lower-score example,42,44,3,3,1
+Lower-score example,42,45,3,3,1
+Lower-score example,42,46,3,3,1
+Lower-score example,43,44,2,4,0.5
+Lower-score example,43,45,2,4,0.5
+Lower-score example,43,46,2,4,0.5
+Lower-score example,44,45,3,3,1
+Lower-score example,44,46,3,3,1
+Lower-score example,45,46,3,3,1
+Development illustration APP-004069,42,43,3,3,1
+Development illustration APP-004069,42,44,3,3,1
+Development illustration APP-004069,42,45,3,3,1
+Development illustration APP-004069,42,46,3,3,1
+Development illustration APP-004069,43,44,3,3,1
+Development illustration APP-004069,43,45,3,3,1
+Development illustration APP-004069,43,46,3,3,1
+Development illustration APP-004069,44,45,3,3,1
+Development illustration APP-004069,44,46,3,3,1
+Development illustration APP-004069,45,46,3,3,1

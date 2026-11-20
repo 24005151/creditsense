@@ -15,7 +15,7 @@ This is my credit default risk project for COM300 Applied Artificial Intelligenc
 
 I'm running the app locally in Gradio because of the Hugging Face issues. Dr Kovvuri approved this and confirmed that it is marked the same as a hosted Space. The three attempts are in `notes/deployment_log.md`.
 
-I have compared the logistic baseline, shallow tree, random forest and gradient-boosting benchmark using training-data cross-validation, with data preparation fitted inside each fold. The local app now uses the saved logistic pipeline to score an applicant and show the technical calculation and a draft applicant notice. Logistic regression and the 50% cutoff remain development choices while I await tutor feedback on 18 November. Final model and cutoff selection are still open.
+I have compared the logistic baseline, shallow tree, random forest and gradient-boosting benchmark using training-data cross-validation, with data preparation fitted inside each fold. The local app uses the saved logistic pipeline to score an applicant, show its exact calculation and SHAP explanation, and produce a draft applicant notice. On 20 November I selected SHAP for the app after comparing it with LIME. I have kept the LIME experiment and results as separate comparison evidence. Formal feedback is on Monday 23 November. Logistic regression, the cutoff and the proposed decline policy remain provisional. [Explanation choice](reports/explanation_selection.md)
 
 ## Setup (macOS)
 
@@ -29,15 +29,21 @@ Open the repository folder in VS Code and run these steps from its integrated te
 
 ## Local application
 
-Enter the 20 applicant inputs or load one of the fictional examples. The app loads `models/logistic_baseline.joblib`, which includes the fitted data preparation and logistic regression. Scoring an applicant uses that saved pipeline and does not fit a new model or read either data split.
+Enter the 20 applicant inputs or load one of the fictional examples. The app loads `models/logistic_baseline.joblib`, which includes the fitted data preparation and logistic regression, and the matching saved SHAP reference. Scoring and explanation use these artifacts without fitting or reading either data split.
 
-The result shows the estimated risk of default within 24 months and whether it meets the provisional 50% cutoff. The technical explanation includes all 47 transformed feature contributions, their total and the intercept. Contributions add to the log-odds score before it is converted to a probability. The applicant notice uses the positive contributions for that record to describe the main reasons for a flag.
+The result shows the estimated risk of default within 24 months and whether it meets the selected provisional cutoff. The app starts with the lower-false-flag candidate of approximately 55.75%; the original 50% reference remains selectable. The exact candidate cutoff is 0.5575354620, loaded from `reports/false_flag_policy.json` and checked against the saved model. Choosing a cutoff changes the flag, not the estimated probability.
+
+The technical calculation retains all 47 transformed values multiplied by their fitted coefficients. These contributions plus the intercept reproduce the model's log-odds score. A separate SHAP view explains the same score relative to a development reference. Its baseline plus all 47 SHAP values also reconstructs that score. The SHAP values are measured in log-odds, not percentage points.
+
+The SHAP reference contains the means of the 47 transformed columns across the 4,800 development records, with feature names and model provenance. It contains no individual applicant records. I use `shap.LinearExplainer` with an independent reference assumption. I group related transformed terms into 19 reason groups for readability; these are grouped transformed-feature explanations, rather than a claim to have calculated SHAP values for the original 20 inputs. The independent assumption does not account for dependencies between inputs, including income and its derived ratios. Neither explanation establishes causation. [SHAP method and limitations](reports/shap_explanations.md)
+
+I selected SHAP because its reference and all contributions reconstruct this logistic model's log-odds exactly. In the five-seed comparison, the fictional flagged application's actual risk was 58.4521%, while LIME's local probability approximation ranged from 52.0078% to 55.3975%. Its leading positive reason groups also varied. The output scales and baselines differ, so this comparison supports my choice for this model and setup rather than a claim that SHAP is always better. The app now presents SHAP and uses its grouped reasons for the applicant notice. [Explanation choice](reports/explanation_selection.md) · [SHAP and LIME comparison](reports/explanation_comparison.md)
 
 The fictional flagged example scores 58.45%. Changing its existing debt from £19,000 to £5,000 gives 43.27%, with all other entered details unchanged. Both are demonstrations using the saved development model.
 
 Leave savings blank only for an account holder whose balance is unknown. Blank savings and address tenure use the medians already fitted in the saved pipeline, and the result explains when those values were used. Applicants without a savings account need a recorded zero balance, and unemployed applicants need zero current-job tenure. Required fields, unsupported categories and invalid numeric entries produce a validation message. Loan terms are restricted to the dictionary values of 12, 24, 36, 48, 60 or 72 months in both the form and pipeline validation.
 
-The scoring code does not write applicant records to project files. Use fictional records for this local coursework prototype. The final model, cutoff and decline policy still need justification before the reserved test evaluation.
+The scoring code does not write applicant records to project files. Use fictional records for this local coursework prototype. The live SHAP explanation uses its saved reference without reading training or test CSVs or fitting a local surrogate. The final model, cutoff and decline policy still need justification before the reserved test evaluation.
 
 ## EDA in VS Code
 
@@ -90,6 +96,8 @@ The command saves:
 - `reports/baseline_calibration.csv`: fixed probability bins for a later calibration assessment.
 - `reports/baseline_metadata.json`: settings, input and source hashes, package versions and fitted feature names.
 - `models/logistic_baseline.joblib`: the preprocessing and logistic model refitted on all training rows. This small baseline artifact is stored directly in Git and can be regenerated by the training command.
+- `models/logistic_baseline_shap_reference.json`: transformed development means and provenance for the live SHAP explanation, generated after the fitted model is saved.
+- `models/logistic_baseline_lime_reference.json`: transformed development statistics and provenance for reproducing the offline LIME comparison.
 
 The saved pipeline is fitted on all training rows and is used by the local app. The reported validation scores use held-out fold predictions. I keep the final test split out of preprocessing, model and threshold selection.
 
@@ -112,6 +120,27 @@ The command saves:
 - `models/decision_tree_comparison.joblib`: the refitted comparison tree and its preprocessing.
 
 Average precision is the primary ranking measure for this comparison, alongside ROC-AUC and the error metrics. The earlier "PR-AUC" tolerance has not been applied because its definition still needs clarification. Logistic regression and the shallow tree are eligible candidates under the intrinsic-interpretability constraint; random forest and conventional boosting are performance benchmarks. No final model or lending threshold has been selected. The original baseline outputs remain separate.
+
+## Live SHAP reference
+
+The saved reference can be rebuilt from the existing development model without retraining it:
+
+```bash
+python -m src.explain_shap --train-file data/processed/train.csv --model-path models/logistic_baseline.joblib --reference-path models/logistic_baseline_shap_reference.json
+```
+
+This command reads development data only. The app loads the resulting reference and checks its model hash and feature order before explaining a score. A missing or mismatched reference needs rebuilding for the matching saved model. The exact coefficient calculation and SHAP calculation use different starting points and are labelled separately. [SHAP explanation report](reports/shap_explanations.md)
+
+## Offline LIME comparison
+
+```bash
+python -m src.explain_lime
+python -m src.compare_explanations
+```
+
+I have retained these commands, the LIME reference, tests and saved results so the explanation choice can be reviewed and reproduced. LIME runs through this separate experiment rather than during ordinary app scoring. The first command rebuilds its aggregate reference from the saved model and development split without refitting the predictor. The comparison uses the same saved logistic model, applicant inputs and 47 transformed features for both methods. It checks LIME's local approximation error, agreement on the main positive reason groups and variation across seeds 42 to 46, with an additional check on fresh mathematical neighbours. Five seeds on three selected examples are a sensitivity check, not a guarantee of explanation stability across all applicants. The reserved test split is not used. [Comparison methods, results and limitations](reports/explanation_comparison.md)
+
+LIME fits a local linear surrogate to class-1 probabilities using 5,000 synthetic neighbours per run. Its weighted fitting-neighbourhood score measures fit to those generated points, not held-out credit-risk accuracy. SHAP values use log-odds, while LIME contributions use probability units and a different starting point. I compare reason groups and directions without treating their numerical sizes as interchangeable. Independent perturbations can break one-hot category and income-ratio relationships; the generated vectors are not necessarily valid loan applications or causal interventions.
 
 ## Income ratio comparison
 
@@ -147,9 +176,46 @@ MPLBACKEND=Agg python -m src.review_validation
 
 This reads the saved class-weighting validation predictions and produces a calibration chart, cutoff comparisons at common false-flag budgets and group errors by sex. [Validation review](reports/calibration_and_cutoffs.md)
 
+## Lower-false-flag candidate
+
+```bash
+python -m src.review_false_flags
+```
+
+I compared the 50% reference with a candidate limiting false flags to no more than 5% of the development applicants labelled non-defaulting. This 5% allowance is an exploratory policy choice for discussion, not a requirement supplied by the tutor. The command uses saved held-out fold predictions and writes `reports/false_flag_review.md` and `reports/false_flag_policy.json` without loading the reserved test split.
+
+At approximately 55.75%, false flags fall from 246 to 178, while detected defaults fall from 564 to 476 and missed defaults rise from 662 to 750. The overall false-positive rate falls from 6.88% to 4.98%, but the Female minus Male false-positive-rate gap rises from 3.59 to 3.85 percentage points. This is a cutoff trade-off, not a predictive improvement or an improvement in the measured fairness gap. The cutoff was selected and assessed on the same development predictions, so these are not independent final results. [False-flag review](reports/false_flag_review.md)
+
 The fictional applicant example shows how the saved logistic model's transformed inputs add up to its score. It includes a draft notice for the prototype. [Worked applicant example](reports/applicant_example.md)
 
 The model-comparison and experiment reports record the stage at which each comparison was run. The ratio comparison, class weighting, calibration review and initial fairness audit have since been completed. The final model and cutoff, any further fairness action and the reserved test evaluation remain open. Current development decisions are in `DECISIONS.md`.
+
+## Further false-flag experiments
+
+```bash
+MPLBACKEND=Agg python -m src.review_threshold_options
+OMP_NUM_THREADS=1 python -m src.tune_logistic_policy --review-date 2026-11-20
+```
+
+I compared the current cutoff with 60%, 65%, 70% and 80%, recording false flags, missed defaults and errors across the five audit attributes. I also compared the saved model scores at a common false-flag budget. Those cutoffs were selected and described on the same development predictions, so this is exploratory evidence. The proposed review bands describe workload and recorded outcomes; they do not establish that human review would correct the errors. [Cutoff options and proposed review route](reports/threshold_options.md)
+
+I tested a small logistic-regression search with five outer folds and three inner folds. The six candidates combine C values of 0.1, 1 and 10 with either the existing features or two additional log-transformed income ratios. Settings and a cutoff targeting a 5% inner false-positive rate are chosen using only each outer fold's training rows. The outer assessment applies that cutoff without retuning it on the outer outcomes. The comparator uses the original C=1 model and its own inner-selected cutoff. [Nested logistic study](reports/tuning_logistic_policy.md)
+
+The plan is recorded in [the study protocol](reports/false_flag_study_protocol.json). The 5% target remains a discussion allowance. Earlier exploration used the same development sample, and the transferred cutoff does not guarantee a 5% error rate on the outer folds or future records. These experiments leave the saved live model, its SHAP reference and the provisional app cutoff unchanged. I will settle the error allowance, model and review route before evaluating the reserved test split.
+
+## Savings and missing-value experiments
+
+```bash
+OMP_NUM_THREADS=1 python -m src.compare_savings_features
+```
+
+I compared four logistic versions with C fixed at 1: the existing features, a log-transformed savings term, two missing-value flags, and both changes together. The log version replaces the numeric savings term after the account-holder median has filled missing balances in GBP. The flags record missing savings and address history before imputation. Recorded zeros and the account-presence input retain their existing meanings.
+
+Each version uses the same five outer folds and three inner folds. Inner held-out predictions set cutoffs for the 5% discussion allowance and a stricter 2.5% illustration. Each outer fit then applies those cutoffs without using its validation outcomes to change them. I assess all four declared versions; the outer results do not select and independently validate a final winner. [Savings and missing-value comparison](reports/savings_feature_comparison.md) · [Study protocol](reports/savings_study_protocol.json)
+
+At the primary allowance, log savings produced 169 false flags and detected 473 defaults, compared with 175 and 474 for the baseline. Missingness flags detected one extra default with the same false-flag count. At the stricter allowance, none of the changes improved on the baseline's false flags and default detection. All alternatives had lower pooled average precision and higher Brier scores. I retained the current model rather than treating the small primary differences as a consistent improvement.
+
+The reports retain errors, calibration, paired fold differences and results across all five audit attributes. Both allowances remain exploratory, and their rates can be exceeded on the outer folds or future applications. These experiments do not replace the saved live model, its SHAP reference or the app policy.
 
 ## Development failure example
 
@@ -157,4 +223,4 @@ The model-comparison and experiment reports record the stage at which each compa
 OMP_NUM_THREADS=1 python -m src.review_failure_case
 ```
 
-This reconstructs the validation-fold model for the false flag closest to the provisional 50% cutoff. It reads development data, saved baseline outputs and the saved app model. It does not load the reserved test split. The report separates the held-out prediction from the current app score, whose fitted model includes this record. It saves the selected inputs, all 47 contributions and reconstruction metadata without replacing the saved model. [Development failure example](reports/failure_case.md)
+This reconstructs the validation-fold model for the false flag closest to the provisional 50% cutoff. It reads development data, saved baseline outputs and the saved app model. It does not load the reserved test split. The report separates the held-out prediction from the current app score, whose fitted model includes this record. It saves the selected inputs, all 47 contributions and reconstruction metadata without replacing the saved model. APP-004069 is below the new 55.75% candidate in both views, so I select the 50% reference when demonstrating this historical false flag. [Development failure example](reports/failure_case.md)

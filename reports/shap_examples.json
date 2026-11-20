@@ -1,0 +1,26 @@
+[
+  {
+    "example": "Flagged example",
+    "probability": 0.5845211987073047,
+    "log_odds": 0.341361455118224,
+    "intercept": -2.0386590992804576,
+    "base_value": -1.6189926386741784,
+    "shap_sum": 1.960354093792402,
+    "model_sha256": "6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38",
+    "background_file_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+    "background_rows": 4800,
+    "test_set_used": false
+  },
+  {
+    "example": "Lower-score example",
+    "probability": 0.4326943022643438,
+    "log_odds": -0.27086682860645617,
+    "intercept": -2.0386590992804576,
+    "base_value": -1.6189926386741784,
+    "shap_sum": 1.3481258100677223,
+    "model_sha256": "6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38",
+    "background_file_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+    "background_rows": 4800,
+    "test_set_used": false
+  }
+]

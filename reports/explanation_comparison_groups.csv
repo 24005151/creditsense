@@ -1,0 +1,286 @@
+example,seed,reason,shap_log_odds,lime_probability_contribution
+Flagged example,42,Annual income (£),0.0580202158847,0.00647889050402
+Flagged example,42,Application channel,-0.000113000391463,-0.00298909585619
+Flagged example,42,Current account status,0.229121006081,-0.00494755770481
+Flagged example,42,Debt compared with income,0.343876063828,0.0403114817596
+Flagged example,42,Employment status,-0.0150061990791,0.00326334459074
+Flagged example,42,Expenses compared with income,-0.163937231054,-0.0197636525745
+Flagged example,42,Guarantor,0.0410439216371,0.0417282430335
+Flagged example,42,Loan purpose,0.250610570459,0.0557254493323
+Flagged example,42,Loan term in months,-0.188413624316,-0.0216148017519
+Flagged example,42,Months in current job,0.157926091489,0.0157422047066
+Flagged example,42,Number of dependants,-0.00231434762414,-0.000174041098992
+Flagged example,42,Number of existing credit lines,0.0345902980465,0.00206017091742
+Flagged example,42,Previous application declined,0.287344472952,0.0248592087307
+Flagged example,42,Region,0.10273139949,0.115566856666
+Flagged example,42,Repayment history,0.713615402758,-0.0530075546994
+Flagged example,42,Requested loan amount (£),0.0592216357969,0.00695670594785
+Flagged example,42,Savings account,0.00431787545448,0.000354552609543
+Flagged example,42,Savings balance (£),0.0714170445982,0.00773650278756
+Flagged example,42,Years at current address,-0.0236975022188,-0.00207348184816
+Flagged example,43,Annual income (£),0.0580202158847,0.00661806186356
+Flagged example,43,Application channel,-0.000113000391463,0.0104694816601
+Flagged example,43,Current account status,0.229121006081,-0.000150615970303
+Flagged example,43,Debt compared with income,0.343876063828,0.0376462386364
+Flagged example,43,Employment status,-0.0150061990791,0.00480001072414
+Flagged example,43,Expenses compared with income,-0.163937231054,-0.01771039296
+Flagged example,43,Guarantor,0.0410439216371,0.0387753129572
+Flagged example,43,Loan purpose,0.250610570459,0.0596166418487
+Flagged example,43,Loan term in months,-0.188413624316,-0.021521853952
+Flagged example,43,Months in current job,0.157926091489,0.0163309168274
+Flagged example,43,Number of dependants,-0.00231434762414,-0.000182070172528
+Flagged example,43,Number of existing credit lines,0.0345902980465,0.00670390557782
+Flagged example,43,Previous application declined,0.287344472952,0.0428719491392
+Flagged example,43,Region,0.10273139949,0.107438431695
+Flagged example,43,Repayment history,0.713615402758,-0.0756043765447
+Flagged example,43,Requested loan amount (£),0.0592216357969,0.00660482883584
+Flagged example,43,Savings account,0.00431787545448,0.00643729545583
+Flagged example,43,Savings balance (£),0.0714170445982,0.00721811170611
+Flagged example,43,Years at current address,-0.0236975022188,-0.000844978988811
+Flagged example,44,Annual income (£),0.0580202158847,0.00659071575336
+Flagged example,44,Application channel,-0.000113000391463,-0.00533689011296
+Flagged example,44,Current account status,0.229121006081,-0.00347232733609
+Flagged example,44,Debt compared with income,0.343876063828,0.0419100959807
+Flagged example,44,Employment status,-0.0150061990791,0.0283435868628
+Flagged example,44,Expenses compared with income,-0.163937231054,-0.0180346546414
+Flagged example,44,Guarantor,0.0410439216371,0.0550348019308
+Flagged example,44,Loan purpose,0.250610570459,0.0772004161203
+Flagged example,44,Loan term in months,-0.188413624316,-0.0207907313736
+Flagged example,44,Months in current job,0.157926091489,0.0172973588854
+Flagged example,44,Number of dependants,-0.00231434762414,0.000295810558185
+Flagged example,44,Number of existing credit lines,0.0345902980465,0.00512213219967
+Flagged example,44,Previous application declined,0.287344472952,0.0358682647333
+Flagged example,44,Region,0.10273139949,0.122769807176
+Flagged example,44,Repayment history,0.713615402758,-0.0437835581669
+Flagged example,44,Requested loan amount (£),0.0592216357969,0.00662853047253
+Flagged example,44,Savings account,0.00431787545448,0.00501889466204
+Flagged example,44,Savings balance (£),0.0714170445982,0.00761003245042
+Flagged example,44,Years at current address,-0.0236975022188,-0.00249121868172
+Flagged example,45,Annual income (£),0.0580202158847,0.00665804822867
+Flagged example,45,Application channel,-0.000113000391463,0.00106255276133
+Flagged example,45,Current account status,0.229121006081,0.00578831453075
+Flagged example,45,Debt compared with income,0.343876063828,0.0413195411632
+Flagged example,45,Employment status,-0.0150061990791,0.00643238127453
+Flagged example,45,Expenses compared with income,-0.163937231054,-0.0188973546175
+Flagged example,45,Guarantor,0.0410439216371,0.0447843209734
+Flagged example,45,Loan purpose,0.250610570459,0.0659737734558
+Flagged example,45,Loan term in months,-0.188413624316,-0.0202931489005
+Flagged example,45,Months in current job,0.157926091489,0.018548271824
+Flagged example,45,Number of dependants,-0.00231434762414,-0.0014647639774
+Flagged example,45,Number of existing credit lines,0.0345902980465,0.00500200530311
+Flagged example,45,Previous application declined,0.287344472952,0.0480871987976
+Flagged example,45,Region,0.10273139949,0.0998605272471
+Flagged example,45,Repayment history,0.713615402758,-0.0811420668933
+Flagged example,45,Requested loan amount (£),0.0592216357969,0.00716779871124
+Flagged example,45,Savings account,0.00431787545448,0.00884383432845
+Flagged example,45,Savings balance (£),0.0714170445982,0.00744625327745
+Flagged example,45,Years at current address,-0.0236975022188,-0.00187793327526
+Flagged example,46,Annual income (£),0.0580202158847,0.00657511871966
+Flagged example,46,Application channel,-0.000113000391463,0.00582380760834
+Flagged example,46,Current account status,0.229121006081,0.00835919248922
+Flagged example,46,Debt compared with income,0.343876063828,0.0370149553515
+Flagged example,46,Employment status,-0.0150061990791,-0.00976690777373
+Flagged example,46,Expenses compared with income,-0.163937231054,-0.0191759219729
+Flagged example,46,Guarantor,0.0410439216371,0.0503371575941
+Flagged example,46,Loan purpose,0.250610570459,0.053213870857
+Flagged example,46,Loan term in months,-0.188413624316,-0.0190099857487
+Flagged example,46,Months in current job,0.157926091489,0.0176956925386
+Flagged example,46,Number of dependants,-0.00231434762414,0.000337090817192
+Flagged example,46,Number of existing credit lines,0.0345902980465,0.00485339523349
+Flagged example,46,Previous application declined,0.287344472952,0.0445987300094
+Flagged example,46,Region,0.10273139949,0.131828243279
+Flagged example,46,Repayment history,0.713615402758,-0.046242288941
+Flagged example,46,Requested loan amount (£),0.0592216357969,0.00679987416681
+Flagged example,46,Savings account,0.00431787545448,-0.00219116401142
+Flagged example,46,Savings balance (£),0.0714170445982,0.00829135129201
+Flagged example,46,Years at current address,-0.0236975022188,-0.00315406324029
+Lower-score example,42,Annual income (£),0.0580202158847,0.0060806628197
+Lower-score example,42,Application channel,-0.000113000391463,-0.00399154034352
+Lower-score example,42,Current account status,0.229121006081,-0.0050712126
+Lower-score example,42,Debt compared with income,-0.268352219897,-0.0297762953434
+Lower-score example,42,Employment status,-0.0150061990791,0.0127378742473
+Lower-score example,42,Expenses compared with income,-0.163937231054,-0.0177819908653
+Lower-score example,42,Guarantor,0.0410439216371,0.038333980517
+Lower-score example,42,Loan purpose,0.250610570459,0.0510884465257
+Lower-score example,42,Loan term in months,-0.188413624316,-0.0199466770446
+Lower-score example,42,Months in current job,0.157926091489,0.015519693533
+Lower-score example,42,Number of dependants,-0.00231434762414,-0.000346516859605
+Lower-score example,42,Number of existing credit lines,0.0345902980465,0.00215105794581
+Lower-score example,42,Previous application declined,0.287344472952,0.0193879401414
+Lower-score example,42,Region,0.10273139949,0.10993312883
+Lower-score example,42,Repayment history,0.713615402758,-0.0496218446886
+Lower-score example,42,Requested loan amount (£),0.0592216357969,0.00655480458263
+Lower-score example,42,Savings account,0.00431787545448,-0.0012825314914
+Lower-score example,42,Savings balance (£),0.0714170445982,0.00740291762671
+Lower-score example,42,Years at current address,-0.0236975022188,-0.00173637026092
+Lower-score example,43,Annual income (£),0.0580202158847,0.00618282822824
+Lower-score example,43,Application channel,-0.000113000391463,0.0168114928387
+Lower-score example,43,Current account status,0.229121006081,-0.00206862819215
+Lower-score example,43,Debt compared with income,-0.268352219897,-0.0275516707885
+Lower-score example,43,Employment status,-0.0150061990791,-0.00283461378734
+Lower-score example,43,Expenses compared with income,-0.163937231054,-0.0163429692055
+Lower-score example,43,Guarantor,0.0410439216371,0.0359583938726
+Lower-score example,43,Loan purpose,0.250610570459,0.0500552600416
+Lower-score example,43,Loan term in months,-0.188413624316,-0.0197265487608
+Lower-score example,43,Months in current job,0.157926091489,0.0149940679838
+Lower-score example,43,Number of dependants,-0.00231434762414,-0.00020520656257
+Lower-score example,43,Number of existing credit lines,0.0345902980465,0.00536470342716
+Lower-score example,43,Previous application declined,0.287344472952,0.04173454663
+Lower-score example,43,Region,0.10273139949,0.0904538245053
+Lower-score example,43,Repayment history,0.713615402758,-0.0673979555147
+Lower-score example,43,Requested loan amount (£),0.0592216357969,0.0062221873874
+Lower-score example,43,Savings account,0.00431787545448,0.00647823038307
+Lower-score example,43,Savings balance (£),0.0714170445982,0.00625659312045
+Lower-score example,43,Years at current address,-0.0236975022188,-0.00050787743552
+Lower-score example,44,Annual income (£),0.0580202158847,0.0061555253418
+Lower-score example,44,Application channel,-0.000113000391463,-0.0036097434415
+Lower-score example,44,Current account status,0.229121006081,-0.00137360087932
+Lower-score example,44,Debt compared with income,-0.268352219897,-0.0307745942214
+Lower-score example,44,Employment status,-0.0150061990791,0.0358336833566
+Lower-score example,44,Expenses compared with income,-0.163937231054,-0.016663509804
+Lower-score example,44,Guarantor,0.0410439216371,0.0499186724842
+Lower-score example,44,Loan purpose,0.250610570459,0.0607982612216
+Lower-score example,44,Loan term in months,-0.188413624316,-0.0186553936322
+Lower-score example,44,Months in current job,0.157926091489,0.0154848766514
+Lower-score example,44,Number of dependants,-0.00231434762414,0.00052915843121
+Lower-score example,44,Number of existing credit lines,0.0345902980465,0.0052639285043
+Lower-score example,44,Previous application declined,0.287344472952,0.0330126417926
+Lower-score example,44,Region,0.10273139949,0.104308416572
+Lower-score example,44,Repayment history,0.713615402758,-0.0404253685822
+Lower-score example,44,Requested loan amount (£),0.0592216357969,0.00622276827092
+Lower-score example,44,Savings account,0.00431787545448,0.00618216696828
+Lower-score example,44,Savings balance (£),0.0714170445982,0.00699611056175
+Lower-score example,44,Years at current address,-0.0236975022188,-0.0025436572671
+Lower-score example,45,Annual income (£),0.0580202158847,0.00619421872377
+Lower-score example,45,Application channel,-0.000113000391463,0.00565724474252
+Lower-score example,45,Current account status,0.229121006081,0.00749145665959
+Lower-score example,45,Debt compared with income,-0.268352219897,-0.0308504264181
+Lower-score example,45,Employment status,-0.0150061990791,0.00543670311443
+Lower-score example,45,Expenses compared with income,-0.163937231054,-0.0177790656899
+Lower-score example,45,Guarantor,0.0410439216371,0.0442658502358
+Lower-score example,45,Loan purpose,0.250610570459,0.0491185802795
+Lower-score example,45,Loan term in months,-0.188413624316,-0.0191754604063
+Lower-score example,45,Months in current job,0.157926091489,0.0172227525899
+Lower-score example,45,Number of dependants,-0.00231434762414,-0.00142124837719
+Lower-score example,45,Number of existing credit lines,0.0345902980465,0.00436122891377
+Lower-score example,45,Previous application declined,0.287344472952,0.0441492106699
+Lower-score example,45,Region,0.10273139949,0.0930557961962
+Lower-score example,45,Repayment history,0.713615402758,-0.0770768940376
+Lower-score example,45,Requested loan amount (£),0.0592216357969,0.00659601811869
+Lower-score example,45,Savings account,0.00431787545448,0.00973407613216
+Lower-score example,45,Savings balance (£),0.0714170445982,0.00715519203622
+Lower-score example,45,Years at current address,-0.0236975022188,-0.00192998920634
+Lower-score example,46,Annual income (£),0.0580202158847,0.00616051556746
+Lower-score example,46,Application channel,-0.000113000391463,0.00861020803087
+Lower-score example,46,Current account status,0.229121006081,0.00893906134123
+Lower-score example,46,Debt compared with income,-0.268352219897,-0.026241770875
+Lower-score example,46,Employment status,-0.0150061990791,-0.013850336897
+Lower-score example,46,Expenses compared with income,-0.163937231054,-0.0179298762057
+Lower-score example,46,Guarantor,0.0410439216371,0.0444299987052
+Lower-score example,46,Loan purpose,0.250610570459,0.0449027473685
+Lower-score example,46,Loan term in months,-0.188413624316,-0.01803727217
+Lower-score example,46,Months in current job,0.157926091489,0.0167272513346
+Lower-score example,46,Number of dependants,-0.00231434762414,0.000330194379308
+Lower-score example,46,Number of existing credit lines,0.0345902980465,0.00430405408833
+Lower-score example,46,Previous application declined,0.287344472952,0.0432291010814
+Lower-score example,46,Region,0.10273139949,0.121842265855
+Lower-score example,46,Repayment history,0.713615402758,-0.0525922218819
+Lower-score example,46,Requested loan amount (£),0.0592216357969,0.00615233403274
+Lower-score example,46,Savings account,0.00431787545448,-0.000923254163061
+Lower-score example,46,Savings balance (£),0.0714170445982,0.00782368659107
+Lower-score example,46,Years at current address,-0.0236975022188,-0.00329503333122
+Development illustration APP-004069,42,Annual income (£),1.14779749168,0.130947605628
+Development illustration APP-004069,42,Application channel,-0.000113000391463,-0.00272981136352
+Development illustration APP-004069,42,Current account status,0.229121006081,-0.00424408186899
+Development illustration APP-004069,42,Debt compared with income,0.580804139165,0.067294063971
+Development illustration APP-004069,42,Employment status,-0.0127577484136,-0.0148993309235
+Development illustration APP-004069,42,Expenses compared with income,-1.00609780736,-0.118622506661
+Development illustration APP-004069,42,Guarantor,0.0410439216371,0.0433966470819
+Development illustration APP-004069,42,Loan purpose,-0.0573029180685,0.0118723970986
+Development illustration APP-004069,42,Loan term in months,0.340931062085,0.0404307395539
+Development illustration APP-004069,42,Months in current job,-0.2016888475,-0.0200330794491
+Development illustration APP-004069,42,Number of dependants,-0.00231434762414,-8.62550022653e-05
+Development illustration APP-004069,42,Number of existing credit lines,0.00228807418984,0.000140435587568
+Development illustration APP-004069,42,Previous application declined,-0.0401913784301,-0.0280134988226
+Development illustration APP-004069,42,Region,0.0891924667389,0.117377829043
+Development illustration APP-004069,42,Repayment history,0.49020213995,-0.0802822311792
+Development illustration APP-004069,42,Requested loan amount (£),-0.00378332684314,-0.000451950400645
+Development illustration APP-004069,42,Savings account,-0.00610757835915,-0.001380024698
+Development illustration APP-004069,42,Savings balance (£),0.087985642924,0.00962195817112
+Development illustration APP-004069,42,Years at current address,-0.0193292990448,-0.00187121761127
+Development illustration APP-004069,43,Annual income (£),1.14779749168,0.134071314017
+Development illustration APP-004069,43,Application channel,-0.000113000391463,0.00621725084183
+Development illustration APP-004069,43,Current account status,0.229121006081,0.000871826904553
+Development illustration APP-004069,43,Debt compared with income,0.580804139165,0.0648775593661
+Development illustration APP-004069,43,Employment status,-0.0127577484136,0.0161141878153
+Development illustration APP-004069,43,Expenses compared with income,-1.00609780736,-0.113121472599
+Development illustration APP-004069,43,Guarantor,0.0410439216371,0.0403809327014
+Development illustration APP-004069,43,Loan purpose,-0.0573029180685,0.0175019542622
+Development illustration APP-004069,43,Loan term in months,0.340931062085,0.0401690792918
+Development illustration APP-004069,43,Months in current job,-0.2016888475,-0.0216872491654
+Development illustration APP-004069,43,Number of dependants,-0.00231434762414,-0.000191342909984
+Development illustration APP-004069,43,Number of existing credit lines,0.00228807418984,0.000476640274529
+Development illustration APP-004069,43,Previous application declined,-0.0401913784301,-0.0425469077018
+Development illustration APP-004069,43,Region,0.0891924667389,0.115039446216
+Development illustration APP-004069,43,Repayment history,0.49020213995,-0.102869410039
+Development illustration APP-004069,43,Requested loan amount (£),-0.00378332684314,-0.000430904181417
+Development illustration APP-004069,43,Savings account,-0.00610757835915,-0.00607976892253
+Development illustration APP-004069,43,Savings balance (£),0.087985642924,0.00946124961506
+Development illustration APP-004069,43,Years at current address,-0.0193292990448,-0.000937476530277
+Development illustration APP-004069,44,Annual income (£),1.14779749168,0.133600004713
+Development illustration APP-004069,44,Application channel,-0.000113000391463,-0.00663997900183
+Development illustration APP-004069,44,Current account status,0.229121006081,-0.00449296816127
+Development illustration APP-004069,44,Debt compared with income,0.580804139165,0.0714877457821
+Development illustration APP-004069,44,Employment status,-0.0127577484136,-0.00529384013985
+Development illustration APP-004069,44,Expenses compared with income,-1.00609780736,-0.114795494905
+Development illustration APP-004069,44,Guarantor,0.0410439216371,0.0569245253474
+Development illustration APP-004069,44,Loan purpose,-0.0573029180685,0.021447775556
+Development illustration APP-004069,44,Loan term in months,0.340931062085,0.0394719966126
+Development illustration APP-004069,44,Months in current job,-0.2016888475,-0.0230967493286
+Development illustration APP-004069,44,Number of dependants,-0.00231434762414,0.000128275296083
+Development illustration APP-004069,44,Number of existing credit lines,0.00228807418984,0.000329120094863
+Development illustration APP-004069,44,Previous application declined,-0.0401913784301,-0.0367213465473
+Development illustration APP-004069,44,Region,0.0891924667389,0.10960908962
+Development illustration APP-004069,44,Repayment history,0.49020213995,-0.0720997452497
+Development illustration APP-004069,44,Requested loan amount (£),-0.00378332684314,-0.000432935347723
+Development illustration APP-004069,44,Savings account,-0.00610757835915,-0.00378375983307
+Development illustration APP-004069,44,Savings balance (£),0.087985642924,0.00971513811984
+Development illustration APP-004069,44,Years at current address,-0.0193292990448,-0.00205263927282
+Development illustration APP-004069,45,Annual income (£),1.14779749168,0.135197425218
+Development illustration APP-004069,45,Application channel,-0.000113000391463,-0.00196635623876
+Development illustration APP-004069,45,Current account status,0.229121006081,0.00397400637985
+Development illustration APP-004069,45,Debt compared with income,0.580804139165,0.0697416853224
+Development illustration APP-004069,45,Employment status,-0.0127577484136,-0.0026769390031
+Development illustration APP-004069,45,Expenses compared with income,-1.00609780736,-0.117525530584
+Development illustration APP-004069,45,Guarantor,0.0410439216371,0.044740239395
+Development illustration APP-004069,45,Loan purpose,-0.0573029180685,0.0189140929373
+Development illustration APP-004069,45,Loan term in months,0.340931062085,0.0375356898274
+Development illustration APP-004069,45,Months in current job,-0.2016888475,-0.0244199821359
+Development illustration APP-004069,45,Number of dependants,-0.00231434762414,-0.001388864541
+Development illustration APP-004069,45,Number of existing credit lines,0.00228807418984,0.000346333551221
+Development illustration APP-004069,45,Previous application declined,-0.0401913784301,-0.0486465816486
+Development illustration APP-004069,45,Region,0.0891924667389,0.0986931466439
+Development illustration APP-004069,45,Repayment history,0.49020213995,-0.107168609929
+Development illustration APP-004069,45,Requested loan amount (£),-0.00378332684314,-0.000473907247025
+Development illustration APP-004069,45,Savings account,-0.00610757835915,-0.00779697413058
+Development illustration APP-004069,45,Savings balance (£),0.087985642924,0.00927715849576
+Development illustration APP-004069,45,Years at current address,-0.0193292990448,-0.00146455499378
+Development illustration APP-004069,46,Annual income (£),1.14779749168,0.133100094025
+Development illustration APP-004069,46,Application channel,-0.000113000391463,0.00386271891201
+Development illustration APP-004069,46,Current account status,0.229121006081,0.00744258039647
+Development illustration APP-004069,46,Debt compared with income,0.580804139165,0.0643343345554
+Development illustration APP-004069,46,Employment status,-0.0127577484136,-0.0202616032032
+Development illustration APP-004069,46,Expenses compared with income,-1.00609780736,-0.117197445562
+Development illustration APP-004069,46,Guarantor,0.0410439216371,0.0533398646928
+Development illustration APP-004069,46,Loan purpose,-0.0573029180685,-0.0163312507685
+Development illustration APP-004069,46,Loan term in months,0.340931062085,0.0352718100659
+Development illustration APP-004069,46,Months in current job,-0.2016888475,-0.0229088822498
+Development illustration APP-004069,46,Number of dependants,-0.00231434762414,0.000299227172437
+Development illustration APP-004069,46,Number of existing credit lines,0.00228807418984,0.00033499817877
+Development illustration APP-004069,46,Previous application declined,-0.0401913784301,-0.0452230682822
+Development illustration APP-004069,46,Region,0.0891924667389,0.119003055132
+Development illustration APP-004069,46,Repayment history,0.49020213995,-0.0676453355611
+Development illustration APP-004069,46,Requested loan amount (£),-0.00378332684314,-0.00045350220689
+Development illustration APP-004069,46,Savings account,-0.00610757835915,0.00275595184228
+Development illustration APP-004069,46,Savings balance (£),0.087985642924,0.0103763168678
+Development illustration APP-004069,46,Years at current address,-0.0193292990448,-0.00242276972054

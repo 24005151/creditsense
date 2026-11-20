@@ -2,7 +2,13 @@
 
 For this worked example, I used a fictional application requesting £13,000 over 48 months. The applicant has £36,000 annual income, £2,000 monthly expenses, £19,000 existing debt and three late payments recorded in the last 24 months. Their credit history records past delays and their current account is overdrawn. The reproduction code lists all 20 inputs.
 
-The saved unweighted logistic model estimates a **58.45% probability of default within 24 months** for this example. The score exceeds the provisional 50% cutoff, so the model flags the application. The draft notice below illustrates a prototype policy that maps a default flag to a decline.
+The saved unweighted logistic model estimates a **58.45% probability of default within 24 months** for this example. The original worked notice below uses the 50% reference cutoff. The application is also flagged under the provisional 55.75% candidate added on 19 November. Both notices illustrate a prototype policy that maps a default flag to a decline.
+
+## Live app update on 19 November
+
+I added a separate SHAP explanation and now select the live notice reasons from its largest positive groups. For this example, the SHAP reference is −1.61899264 log-odds and its values sum to +1.96035409, giving the same +0.34136146 application score and 58.45% risk. The three largest positive groups are repayment history (+0.71361540), debt compared with income (+0.34387606), and previous application declined (+0.28734447). The full saved values and interpretation limits are in the [SHAP explanation report](shap_explanations.md).
+
+These reference-centred values differ from the raw coefficient terms in the original calculation below. The model and its predicted probability are unchanged. The app retains both explanations and offers the 50% reference alongside its provisional 55.75% default. The [false-flag review](false_flag_review.md) records why the higher cutoff is being considered and how many additional defaults it misses.
 
 ## Technical explanation
 
@@ -24,7 +30,7 @@ Rounded table entries can differ slightly from the total calculated with full pr
 
 These terms describe how the fitted model adds up its score for this record. The credit-history category and late-payment count can reflect related information. Changing income or debt can also change several transformed inputs at once, so the effect of an edit to the application would need to be calculated by scoring the edited record.
 
-## Draft applicant notice
+## Original draft applicant notice at 50%
 
 I used the provisional 50% cutoff for this draft notice.
 

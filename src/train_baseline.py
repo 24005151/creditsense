@@ -285,6 +285,17 @@ def run_baseline(train_file, reports_dir, model_path, n_splits=5):
     # Check that the stored pipeline returns the same scores after loading it back.
     reloaded = joblib.load(model_path)
     np.testing.assert_array_equal(final_model.predict_proba(X.iloc[:10]), reloaded.predict_proba(X.iloc[:10]))
+    # Save a development-only SHAP reference for this exact fitted artifact.
+    from src.explain_shap import write_reference
+    write_reference(
+        reloaded, X, model_path.with_name(model_path.stem + "_shap_reference.json"),
+        model_path=model_path, development_path=train_file,
+    )
+    from src.explain_lime import write_reference as write_lime_reference
+    write_lime_reference(
+        reloaded, X, model_path.with_name(model_path.stem + "_lime_reference.json"),
+        model_path=model_path, development_path=train_file,
+    )
     return summary
 
 

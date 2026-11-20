@@ -1,0 +1,39 @@
+reason,shap_value,example
+Repayment history,0.713615402758,Flagged example
+Debt compared with income,0.343876063828,Flagged example
+Previous application declined,0.287344472952,Flagged example
+Loan purpose,0.250610570459,Flagged example
+Current account status,0.229121006081,Flagged example
+Months in current job,0.157926091489,Flagged example
+Region,0.10273139949,Flagged example
+Savings balance (£),0.0714170445982,Flagged example
+Requested loan amount (£),0.0592216357969,Flagged example
+Annual income (£),0.0580202158847,Flagged example
+Guarantor,0.0410439216371,Flagged example
+Number of existing credit lines,0.0345902980465,Flagged example
+Savings account,0.00431787545448,Flagged example
+Application channel,-0.000113000391463,Flagged example
+Number of dependants,-0.00231434762414,Flagged example
+Employment status,-0.0150061990791,Flagged example
+Years at current address,-0.0236975022188,Flagged example
+Expenses compared with income,-0.163937231054,Flagged example
+Loan term in months,-0.188413624316,Flagged example
+Repayment history,0.713615402758,Lower-score example
+Previous application declined,0.287344472952,Lower-score example
+Loan purpose,0.250610570459,Lower-score example
+Current account status,0.229121006081,Lower-score example
+Months in current job,0.157926091489,Lower-score example
+Region,0.10273139949,Lower-score example
+Savings balance (£),0.0714170445982,Lower-score example
+Requested loan amount (£),0.0592216357969,Lower-score example
+Annual income (£),0.0580202158847,Lower-score example
+Guarantor,0.0410439216371,Lower-score example
+Number of existing credit lines,0.0345902980465,Lower-score example
+Savings account,0.00431787545448,Lower-score example
+Application channel,-0.000113000391463,Lower-score example
+Number of dependants,-0.00231434762414,Lower-score example
+Employment status,-0.0150061990791,Lower-score example
+Years at current address,-0.0236975022188,Lower-score example
+Expenses compared with income,-0.163937231054,Lower-score example
+Loan term in months,-0.188413624316,Lower-score example
+Debt compared with income,-0.268352219897,Lower-score example

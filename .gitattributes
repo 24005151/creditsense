@@ -8,3 +8,7 @@ models/decision_tree_comparison.joblib -filter -diff -merge -text
 
 # Store the small validation chart directly in Git.
 reports/figures/validation_calibration.png -filter -diff -merge -text
+
+# Store the small experiment charts directly in Git.
+reports/figures/threshold_tradeoff.png -filter -diff -merge -text
+reports/figures/savings_tradeoff.png -filter -diff -merge -text

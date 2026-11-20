@@ -1,0 +1,58 @@
+{
+  "candidate_cutoff": 0.557535462,
+  "comparison_scope": "three documented illustrations; not a representative evaluation",
+  "credit_model_refitted": false,
+  "failure_inputs_sha256": "a0c1279829d60691de39fd3474004f087301118cc74a6bad711730914c922278",
+  "fresh_fidelity_scope": "new mathematical neighbors, same sampler and kernel; not real-applicant or outcome validation",
+  "lime_fit_metric": "weighted training-neighborhood R2; not held-out fidelity",
+  "lime_reference_sha256": "b6ee001e17af3a5ebc201b6d4d190abeae578e553594f10fc323f24e32a3709b",
+  "lime_settings": {
+    "discretize_continuous": false,
+    "distance_metric": "euclidean",
+    "explained_class": 1,
+    "feature_selection": "none",
+    "kernel_width": 5.1417409503007825,
+    "mode": "classification",
+    "num_samples": 5000,
+    "output_units": "default_probability",
+    "ridge_alpha": 1.0,
+    "sample_around_instance": true
+  },
+  "lime_units": "probability",
+  "live_explanation_selection": {
+    "date": "2026-11-20",
+    "lime_role": "offline comparison",
+    "method": "SHAP"
+  },
+  "model_file": "models/logistic_baseline.joblib",
+  "model_sha256": "6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38",
+  "neighborhood_check_samples": 1000,
+  "num_samples": 5000,
+  "package_versions": {
+    "lime": "0.2.0.1",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.7.2",
+    "shap": "0.54.1"
+  },
+  "reason_groups": 19,
+  "review_date": "2026-11-19",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "shap_reference_sha256": "9de3ad6890de92b204b96030f3fd4777265c92c10d2014c1ec0c6c8e039e67ab",
+  "shap_units": "log_odds",
+  "source_sha256": {
+    "compare_explanations.py": "778afbe02c8ef1727b4bec528128051a62077fe1bdfa65b44ae1e4c190d68609",
+    "explain_lime.py": "b512ac812df97f912d22f58bef1b32453278b23c217ac8e78f1e60d3cc9414d1",
+    "explain_shap.py": "82bf4dc6007872193deda5dcecdb3e9ec7c683b591712cf969ee8895fbb883ec",
+    "predict_applicant.py": "66a7ab748a8c0559104c3dcee5e58dcb0ffc128527e859146aea7727257c6ebb"
+  },
+  "test_set_used": false,
+  "transformed_features": 47,
+  "zero_tolerance": 1e-08
+}

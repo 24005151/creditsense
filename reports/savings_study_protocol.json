@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-20",
+  "status": "plan fixed before new savings-feature fits",
+  "variants": [
+    "baseline",
+    "log_savings",
+    "missing_flags",
+    "log_savings_and_missing_flags"
+  ],
+  "logistic_C": 1.0,
+  "class_weight": null,
+  "outer_cv": {
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "inner_cv": {
+    "n_splits": 3,
+    "shuffle": true,
+    "random_state_rule": "42 + outer fold number"
+  },
+  "primary_fpr_cap": 0.05,
+  "secondary_fpr_cap": 0.025,
+  "cap_status": "Both caps are exploratory development allowances, not agreed policy requirements or guarantees.",
+  "savings_transform": "Replace the raw numeric savings term by log1p of the savings balance after account-holder median imputation in original GBP units. Keep genuine zeros and the account-presence input.",
+  "missingness_flags": "Capture missing savings and missing address tenure from validated raw values before imputation; append two 0/1 model inputs. A recorded structural zero is not missing.",
+  "validation": "For each variant and outer fold, obtain pooled inner held-out probabilities; select cutoffs for each cap with ties kept together; refit on outer training only and apply cutoffs unchanged to outer validation.",
+  "variant_selection": "None within this study. Assess all four prespecified variants; do not choose based on outer labels and then call that selection independently validated.",
+  "interpretation": "Seek fewer false flags without losing default detection, or more detected defaults at a comparable allowance; report precision, recall, FPR, calibration, paired fold differences and group errors together.",
+  "final_model_refit": false,
+  "live_app_changed": false,
+  "test_set_used": false,
+  "limitations": [
+    "Prior development exploration informed these candidates; this is further development evidence.",
+    "Inner caps need not hold on outer predictions or future records.",
+    "The two allowances and all variant comparisons are exploratory; do not claim a proven best model from small numerical differences.",
+    "A future model replacement needs a matching SHAP reference, applicant reasons and policy justification."
+  ]
+}

@@ -163,12 +163,19 @@ def review_failure_case(output_dir):
         "the development predictions before final selection.", "",
         "## Demonstration and feedback", "",
         "For the demonstration, I'll enter this application's 20 inputs from "
-        "`failure_case_inputs.csv` into the app. I'll explain why its score differs from the "
+        "`failure_case_inputs.csv` into the app and select the earlier 50% reference cutoff. "
+        "I'll explain why its score differs from the "
         "held-out prediction before showing the draft notice. The two fictional examples "
         "will let me show how changing debt changes the risk estimate. At the feedback "
         "session, I want to ask my tutor how I should justify the number of false flags, "
         "whether the notice is clear, and whether flagged applications should be declined "
         "or reviewed.", "",
+        "**19 November update:** the app now starts with the provisional 55.75% lower-false-flag "
+        "candidate. Both scores for this record are below that candidate. This report preserves "
+        "the historical error at 50%; it does not describe a false flag at the new default. "
+        "The [false-flag review](false_flag_review.md) records the population-level trade-off. "
+        "Changing the cutoff does not change either predicted probability. I will review the "
+        "failure demonstration again when I fix the final model and cutoff.", "",
         "I can reproduce the report and fold explanation by running this command from the "
         "project root.", "", "```bash",
         "python -m src.review_failure_case", "```", "",

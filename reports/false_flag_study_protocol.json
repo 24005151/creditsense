@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-20",
+  "status": "exploratory development study, specified before new fits",
+  "live_app_changed": false,
+  "test_set_used": false,
+  "fixed_cutoffs": [
+    0.5,
+    0.557535462,
+    0.6,
+    0.65,
+    0.7,
+    0.8
+  ],
+  "matched_model_false_positive_rate_cap": 0.05,
+  "outer_cv": {
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "inner_cv": {
+    "n_splits": 3,
+    "shuffle": true,
+    "random_state_rule": "42 + outer fold number"
+  },
+  "logistic_C_grid": [
+    0.1,
+    1.0,
+    10.0
+  ],
+  "feature_variants": [
+    "original_ratios",
+    "original_ratios_plus_log1p_ratios"
+  ],
+  "feature_justification": "Two log1p ratio terms allow a diminishing relationship with log-odds while retaining the original ratios and an additive interpretable logistic model.",
+  "inner_objective": "Maximise detected defaults subject to <= floor(0.05 * inner nondefaults) false flags on pooled inner held-out predictions; choose cutoff with ties intact.",
+  "selection_ties": "fewer false flags, higher average precision, original feature variant, stronger regularisation (smaller C)",
+  "baseline_comparator": "C=1.0, original ratios; its cutoff chosen on the same inner folds using the same 5% prototype cap",
+  "outer_evaluation": "Apply selected settings and inner cutoff to untouched outer fold; do not retune on outer labels.",
+  "final_model_refit": false,
+  "limitations": [
+    "The 5% cap remains a prototype target, not an agreed business cost or guarantee.",
+    "Earlier exploration used this development sample, so outer results are further development evidence, not a pristine final test.",
+    "Any human review route is a proposal, with no measured reviewer outcomes."
+  ]
+}

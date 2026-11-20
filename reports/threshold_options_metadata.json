@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "study_date": "2026-11-20",
+  "status": "exploratory_development_study",
+  "test_set_used": false,
+  "fitted_models": false,
+  "live_app_changed": false,
+  "policy_changed": false,
+  "development_rows": 4800,
+  "default_count": 1226,
+  "fixed_cutoffs": [
+    0.5,
+    0.557535462,
+    0.6,
+    0.65,
+    0.7,
+    0.8
+  ],
+  "matched_false_flag_budget": 178,
+  "score_rule": "probability >= cutoff; tied scores remain together",
+  "audit_attributes": [
+    "age_years",
+    "sex",
+    "marital_status",
+    "residency_status",
+    "housing_status"
+  ],
+  "age_bands": "[-inf,25), [25,35), [35,45), [45,55), [55,65), [65,inf); Missing separately",
+  "group_results": "descriptive; no uncertainty intervals or multiple-comparison adjustment in this study",
+  "review_route": "illustrative workload only; no measured reviewer outcomes or live decision changes",
+  "source_sha256": {
+    "development": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+    "class_weight_predictions": "e3a7c27b4e1e5b92b4175ceef4cd93939ae229494ba438aecc4649a7656c6f1a",
+    "model_predictions": "8e69806464a70da34f646897d0075b0a92f619429353de3e72041ce9aa866211",
+    "ratio_predictions": "bf36c21c3dc91eb6303c8d778b8c2665ea149e7f7efe91a9b47a97cd97c3577c",
+    "policy": "88452bfadd2302415dff6f69cd6c5a3a739b6dd48264babb56efe19a6caf24cd",
+    "saved_model": "6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38"
+  },
+  "source_files": {
+    "development": "data/processed/train.csv",
+    "class_weight_predictions": "reports/class_weight_oof_predictions.csv",
+    "model_predictions": "reports/comparison_oof_predictions.csv",
+    "ratio_predictions": "reports/ratio_oof_predictions.csv",
+    "policy": "reports/false_flag_policy.json",
+    "saved_model": "models/logistic_baseline.joblib"
+  },
+  "protocol_file": "reports/false_flag_study_protocol.json",
+  "protocol_sha256": "c0f70e042863e8ec872e6ab5d7357ce2f52283473bdc04b76a18a0f66b999570",
+  "protocol": {
+    "date": "2026-11-20",
+    "status": "exploratory development study, specified before new fits",
+    "live_app_changed": false,
+    "test_set_used": false,
+    "fixed_cutoffs": [
+      0.5,
+      0.557535462,
+      0.6,
+      0.65,
+      0.7,
+      0.8
+    ],
+    "matched_model_false_positive_rate_cap": 0.05,
+    "outer_cv": {
+      "n_splits": 5,
+      "shuffle": true,
+      "random_state": 42
+    },
+    "inner_cv": {
+      "n_splits": 3,
+      "shuffle": true,
+      "random_state_rule": "42 + outer fold number"
+    },
+    "logistic_C_grid": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "feature_variants": [
+      "original_ratios",
+      "original_ratios_plus_log1p_ratios"
+    ],
+    "feature_justification": "Two log1p ratio terms allow a diminishing relationship with log-odds while retaining the original ratios and an additive interpretable logistic model.",
+    "inner_objective": "Maximise detected defaults subject to <= floor(0.05 * inner nondefaults) false flags on pooled inner held-out predictions; choose cutoff with ties intact.",
+    "selection_ties": "fewer false flags, higher average precision, original feature variant, stronger regularisation (smaller C)",
+    "baseline_comparator": "C=1.0, original ratios; its cutoff chosen on the same inner folds using the same 5% prototype cap",
+    "outer_evaluation": "Apply selected settings and inner cutoff to untouched outer fold; do not retune on outer labels.",
+    "final_model_refit": false,
+    "limitations": [
+      "The 5% cap remains a prototype target, not an agreed business cost or guarantee.",
+      "Earlier exploration used this development sample, so outer results are further development evidence, not a pristine final test.",
+      "Any human review route is a proposal, with no measured reviewer outcomes."
+    ]
+  },
+  "code_sha256": {
+    "src/review_threshold_options.py": "9d4c304406125d84bdfa3494664fc4bdb08b2462d7ca69c614ce377d82ec92fb",
+    "src/review_false_flags.py": "0a9509dee61014631fa9d33bd1351b1d44ffeaa720a1f1dd9cc2490ec55ceb80",
+    "src/review_validation.py": "89180442d223b31373db3e0177cb483373bbb40f15fc8305c240b592e2f99322",
+    "src/config.py": "7baf265e35c8d6bf264152fbfddef9f75bbe36a20edf2a33dcd285095567f0c3"
+  },
+  "versions": {
+    "python": "3.12.2",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.7.2",
+    "matplotlib": "3.11.2"
+  },
+  "limitations": [
+    "Fixed-cutoff and matched-budget counts reuse development predictions explored earlier.",
+    "Matched cutoffs are selected and described on the same development scores.",
+    "Five per cent remains an unapproved prototype target, not a future error guarantee.",
+    "The all-development app refit can score an applicant differently from its held-out fold model.",
+    "Human review benefits cannot be measured without reviewer outcomes."
+  ],
+  "outputs_sha256": {
+    "threshold_options.md": "e9613922140899bc73ff21c60168403658405881a519366838cc1719f0ce823d",
+    "threshold_options.csv": "e221324699789887c4fed8635afc1ae8b8e4f1b63534e74432e8ce2c3f0b9b25",
+    "threshold_model_budgets.csv": "23852d607efefd4d1b4a080105140a93b3f43a2edc40e6dfca88589dce531502",
+    "threshold_groups.csv": "25dcf598b83a4f7c929204d83566942b7f3a37f915d8c74af1b49c7dd80957e2",
+    "threshold_review_route.csv": "3ce9d963823638847a4a574b9f003d65d96834123d1546f275ee85449fda0b8b",
+    "figures/threshold_tradeoff.png": "b312e7772e77d17a2da8a41f2e634eef0d069b54011b03f7204c275f1fff5b92"
+  }
+}

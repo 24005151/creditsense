@@ -1,8 +1,8 @@
 # Decision log
 
-Updated 16 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entries 15 and 16 record the initial model-family comparisons. Entry 17 records the income-ratio comparison. Entry 18 covers class weighting and the first fairness check by sex. Entry 19 records the calibration and cutoff review. Entry 20 adds the fairness ranges and cutoff rationale. Entry 21 records the local applicant flow. Entries 22 and 23 record the supported loan terms and the held-out failure example.
+Updated 20 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entries 15 and 16 record the initial model-family comparisons. Entry 17 records the income-ratio comparison. Entry 18 covers class weighting and the first fairness check by sex. Entry 19 records the calibration and cutoff review. Entry 20 adds the fairness ranges and cutoff rationale. Entry 21 records the local applicant flow. Entries 22 and 23 record the supported loan terms and the held-out failure example. Entries 24 and 25 record the live SHAP requirement and the lower-false-flag cutoff candidate. Entry 26 adds LIME and the explanation comparison. Entry 27 explains why I started with 0.5 and what still needs justifying. Entry 28 records my selection of SHAP for the app.
 
-Current status on 16 November. The local app uses the saved logistic pipeline and produces a score, provisional flag, technical calculation and draft applicant notice. The model and 50% cutoff remain development references pending tutor feedback on 18 November. Final selection, any further fairness action and the reserved test evaluation remain open.
+Current status on 20 November. I have selected SHAP as the app's explanation method. The local app uses the saved logistic pipeline with an exact technical calculation, SHAP values and a SHAP-based applicant notice. I have retained the LIME experiment, reference and results for offline comparison. The app's default is the provisional lower-false-flag candidate of approximately 55.75%, with the original 50% reference selectable. Informal feedback required SHAP or LIME in the live app, fewer false flags and stronger justification. Formal feedback is on Monday 23 November. Final model and cutoff selection, any further fairness action and the reserved test evaluation remain open.
 
 | ID | Date | Topic | Options considered | Choice made | Rationale |
 | --- | --- | --- | --- | --- | --- |
@@ -29,6 +29,11 @@ Current status on 16 November. The local app uses the saved logistic pipeline an
 | 21 | 16 Nov | Local applicant flow | Refit during scoring; reuse the saved pipeline | I reuse the existing logistic pipeline with the provisional 0.5 cutoff and explain that record's score | Keeps the fitted preprocessing and prediction together. The technical explanation uses the exact transformed inputs and coefficients, while the notice describes the largest positive reasons. Final policy choices remain open. |
 | 22 | 16 Nov | Supported loan terms | Any positive whole-number term; the six terms in the dictionary | I offer 12, 24, 36, 48, 60 and 72 months and reject other terms in preprocessing | Keeps form and direct scoring within the supplied input domain. The saved artifact is unchanged, and all 4,800 development probabilities match before and after this restriction. |
 | 23 | 16 Nov | Development failure example | Fictional illustration; a recorded held-out false flag | I reconstructed the validation-fold model for APP-004069 and explained its error at 0.5 | Its label is 0 and held-out risk is 50.008478%. The app shows 51.017036%, but its all-development fit includes the record. The held-out result supplies the error evidence. |
+| 24 | 19 Nov | Live SHAP explanation | Existing exact calculation alone; SHAP; LIME | I added SHAP alongside the exact logistic calculation following the live-app requirement in informal feedback | LinearExplainer explains the saved linear model relative to transformed development means. This supersedes the earlier no-live-SHAP plan while retaining intrinsic interpretability. |
+| 25 | 19 Nov | Lower-false-flag candidate | Original 50% reference; candidate with a 5% overall false-flag allowance | I added approximately 55.75% as the app's provisional default and kept 50% selectable | False flags fall by 68 but missed defaults rise by 88. The Female minus Male FPR gap rises slightly, so the policy needs justification rather than a claim of model or fairness improvement. |
+| 26 | 19 Nov | LIME and explanation comparison | SHAP alone; LIME alongside SHAP | I added LIME for the same saved logistic model and compare approximation error, reason groups and sensitivity to random seed | LIME fits a local probability surrogate, while linear SHAP reconstructs log-odds. I keep the units, reference assumptions and approximation limits separate. |
+| 27 | 20 Nov | Why I started with 0.5 | Common starting cutoff; cutoff selected using an agreed error allowance or costs | I clarified that 0.5 was my initial comparison reference and that the final cutoff still needs justification | At 0.5, estimated risk of 50% or more triggers a flag. I had not calculated lending costs or established it as the best cutoff. The higher candidate reduces false flags but adds missed defaults and slightly increases the FPR gap. |
+| 28 | 20 Nov | Explanation method for the app | SHAP; LIME; both in the live interface | I selected SHAP for live explanations and kept LIME as an offline comparison | Linear SHAP reconstructs this logistic model's log-odds from an explicit reference. LIME's local probability approximation differs from the actual risk and its leading reasons vary across the selected seeds. The comparison has different units and baselines, so the conclusion is specific to this setup. |
 
 ### Still to decide
 
@@ -41,7 +46,7 @@ Current status on 16 November. The local app uses the saved logistic pipeline an
 * **Fairness:** the group tables include uncertainty ranges at all three candidate budgets. I'll review the size of the group gaps and discuss which errors matter for the prototype before deciding on mitigation.
 * **Git LFS for future artifacts:** the 3.5 KB baseline model is stored directly in Git using a file-specific attribute exception. I'll review the need for LFS if I add larger models or figures.
 * **Binning:** I still need to decide whether to bin continuous variables or leave them raw.
-* **Decision threshold:** I'll justify an acceptable overall false-flag budget and check the group error trade-offs before fixing the prototype cutoff. The 0.5 cutoff is the current development reference.
+* **Decision threshold:** I added approximately 55.75% as a lower-false-flag candidate, with 0.5 retained as the comparison reference. I still need to justify an acceptable false-flag allowance and the resulting missed-default and group error trade-offs before fixing the final cutoff.
 * **Precision-recall tolerance:** the new comparison uses average precision. The earlier "PR-AUC" tolerance still needs a defined measure before it can be applied; it has not been treated as an automatic acceptance rule.
 
 ---
@@ -91,6 +96,8 @@ The deployment route changed after three attempts: the standard Gradio SDK appea
 The README gives local setup and launch instructions. I need to retain my tutor's original confirmation with the assessment evidence and prepare a screen recording as a demonstration backup.
 
 *Viva note:* the final model must explain its decisions intrinsically, without live SHAP. SHAP for a separate black-box comparison remains optional and is not a reason to revisit hosting.
+
+**19 November update:** this was my earlier explanation plan. Informal feedback now requires SHAP or LIME in the live app, so I have added SHAP to the existing logistic model. This supersedes the no-live-SHAP part of the note. The intrinsic-interpretability constraint and agreed local deployment route remain in place. Entry 24 records the method and limitations.
 
 ---
 
@@ -235,3 +242,87 @@ The data dictionary lists 12, 24, 36, 48, 60 and 72 months. The form now offers 
 APP-004069 is the held-out false flag closest to 0.5, selected by score with ID breaking ties. Its recorded outcome is no default within 24 months. Reconstructing fold 2 fits on the other 3,840 records and reproduces its saved risk of 50.008478%. Its intercept and 47 contributions reproduce that score. This deliberately chosen boundary error is not a representative sample.
 
 The saved app model scores it at 51.017036%, but that model was fitted on all development rows, including this record. The report keeps the app illustration separate from the held-out error evidence. The reproduction command reads development data and existing outputs without loading the reserved test split or replacing the saved model. Final cutoff, fairness response and model selection remain open for feedback on 18 November. See `reports/failure_case.md`.
+
+
+---
+
+#### Entry 24 (19 Nov): SHAP in the live app
+
+My informal feedback asked for LIME or SHAP values in the live app. I chose SHAP because its LinearExplainer supports the existing logistic model. I kept the exact coefficient calculation alongside it so I can distinguish how the score is calculated from how its difference from a reference is attributed. Adding SHAP does not require a different model or change the saved model's probabilities.
+
+I built the reference from the means of all 47 transformed columns across the 4,800 development records. The saved JSON contains those means, feature names and model provenance, rather than applicant rows. Scoring uses this saved reference without reading either data split or fitting a model. The reference is checked against the saved model and feature order.
+
+Each SHAP value is a contribution relative to that reference. Its baseline plus all values reconstructs the log-odds score; the units are not percentage points. The baseline is expected log-odds, so converting it to a probability does not generally give the average predicted probability. The existing intercept plus coefficient terms reconstructs the same score from a different starting point.
+
+I use the independent-feature assumption and show its limitation: inputs and derived ratios can be dependent. Combining terms into 19 reason groups preserves their total, but does not establish original-input SHAP values or causal effects. The background and interpretation need to remain explicit in the report and demonstration. [SHAP documentation](https://shap.readthedocs.io/en/stable/generated/shap.LinearExplainer.html) · [Project explanation report](reports/shap_explanations.md)
+
+#### Entry 25 (19 Nov): Lower-false-flag candidate
+
+I used the existing held-out development predictions to compare the 50% reference against a candidate with at most a 5% false-positive rate among applicants labelled non-defaulting. I chose this allowance for an initial discussion of the feedback; it has not been specified or endorsed by my tutor. The resulting exact cutoff is 0.5575354620, displayed as approximately 55.75% in the app.
+
+At this candidate, false flags fall from 246 to 178, detected defaults fall from 564 to 476, and missed defaults rise from 662 to 750. Overall FPR falls from 6.88% to 4.98% and default recall falls from 46.00% to 38.83%. The Female minus Male FPR gap rises from 3.59 to 3.85 percentage points. Both fewer false flags and more missed defaults need to be considered; this change does not improve the underlying probabilities or establish a fairer policy.
+
+The app uses this candidate by default and retains the 50% reference for comparison. The policy JSON records its exact cutoff, development evidence and saved-model hash. The scoring helper retains its explicit 0.5 reference default for existing analyses; the app passes the selected cutoff. APP-004069 is no longer flagged under the higher candidate, so I keep its historical error demonstration at 50% rather than presenting it as an error under the new default.
+
+The cutoff was selected and measured on the same development predictions. I have not used the reserved test split to choose it. I will discuss the acceptable false-flag allowance, missed defaults, group errors and proposed review route during formal feedback on Monday 23 November before fixing the final policy. [False-flag review](reports/false_flag_review.md)
+
+
+#### Entry 26 (19 Nov): LIME alongside SHAP
+
+I added LIME to compare a different explanation method for the same saved logistic model and applicant inputs. It fits a local linear surrogate to class-1 probabilities on synthetic perturbations of the same 47 transformed inputs used by SHAP. I keep all 47 surrogate terms before grouping them into the same 19 reason groups. The live view uses seed 42 and 5,000 neighbours. The saved comparison examines seeds 42 to 46 for the selected examples.
+
+The LIME reference holds aggregate statistics from all 4,800 transformed development records, with feature names and model provenance. The live app validates it against the saved model. It does not read training or test CSVs or refit the credit predictor or preprocessing. LIME does fit a separate explanatory surrogate for the application; that fit does not change the saved logistic model.
+
+LIME weights are surrogate coefficients. I multiply them by the application's interpretable feature values to obtain the contributions that sum with the surrogate intercept to its local estimate. That estimate may differ from the credit model's actual risk, so I show its approximation error. The weighted neighbourhood R² is measured on the same synthetic points used to fit the surrogate, not on an independent set of applicants.
+
+The existing SHAP explanation reconstructs log-odds relative to a fixed reference. LIME approximates probability in a local synthetic neighbourhood. I compare their main positive reason groups, directions and sensitivity to seed, rather than comparing their numeric magnitudes directly. Their different reference points can produce different rankings without either changing the credit model's prediction.
+
+Independent sampling can violate the relationships among one-hot columns or between ratios and the raw inputs used to construct them. The perturbations are a way to inspect the transformed model, not valid loan applications or causal interventions. I retain SHAP for the applicant notice and show LIME separately for comparison. The five-seed check on selected examples does not establish stability for every applicant. [LIME documentation](https://lime-ml.readthedocs.io/en/latest/lime.html) · [Explanation comparison](reports/explanation_comparison.md)
+
+#### Entry 27 (20 Nov): Why I started with a 0.5 cutoff
+
+My tutor asked why I used 0.5. I started there so I could compare the models using the same initial decision rule. In my code, a predicted default risk of 50% or more triggers a flag. The 50% refers to that application's estimated risk, not the model's accuracy. It is a standard starting cutoff for binary classification. [Scikit-learn threshold guidance](https://scikit-learn.org/stable/modules/classification_threshold.html)
+
+I had not calculated the costs of false flags and missed defaults when I chose the starting cutoff. I kept it provisional while I examined the held-out development predictions. A common starting rule gave me a reference, but I had not shown that it was the best cutoff for the lending scenario.
+
+I later tried a 5% false-positive allowance among observed non-defaults. This gave a candidate cutoff of about 55.75%, with 178 false flags and 750 missed defaults, compared with 246 and 662 at 50%. The reduction of 68 false flags therefore comes with 88 additional missed defaults. The Female minus Male FPR gap also rises from 3.59 to 3.85 percentage points.
+
+The app currently starts with that higher candidate and keeps 50% available for comparison. The 5% allowance is still a discussion target, rather than a tutor-specified limit or one derived from a lending-cost calculation. At the formal feedback session on Monday 23 November, I will discuss the acceptable error balance and whether flags should lead to review or decline. I will fix the model and cutoff before evaluating the reserved test set. The explanation and error counts are in the [false-flag review](reports/false_flag_review.md).
+
+#### Entry 28 (20 Nov): Selecting SHAP for the app
+
+I compared SHAP and LIME before choosing the explanation method for the app. For the saved logistic model, SHAP's reference value plus all 47 transformed-feature values reconstructs the log-odds score exactly, within numerical precision. I can trace the applicant notice to its largest positive grouped SHAP values while keeping the complete calculation available in the technical view.
+
+For the fictional flagged example, the actual model risk is 58.4521%. LIME's local probability approximation ranges from 52.0078% to 55.3975% across seeds 42 to 46, and its leading positive reason groups vary. The three deliberately chosen examples do not establish how every application will behave. SHAP explains log-odds relative to a fixed reference, while this LIME setup approximates probability using a fitted local surrogate. The numerical contributions therefore have different units and starting points. I have treated the comparison as evidence for this model and setup, rather than proof that one method is always better.
+
+I selected SHAP for the live interface and applicant notice. The app no longer runs LIME or displays its local approximation. I kept the LIME source, saved reference, tests, report, supporting CSVs and earlier screenshots so the comparison can still be inspected and reproduced. Ordinary app scoring uses the saved model and SHAP reference without fitting a local surrogate or reading either data split. [Explanation choice](reports/explanation_selection.md) · [Comparison evidence](reports/explanation_comparison.md)
+
+Selecting SHAP does not improve the model's predicted probabilities or resolve its false flags and group errors. The independent-feature and reason-grouping limitations still apply. The model and cutoff remain provisional pending their separate justification and feedback, and I have not used the reserved test split to make this explanation choice.
+
+#### Entry 29 (20 Nov): Further cutoff and review options
+
+I compared higher cutoffs using the saved development predictions. At the current 55.75% candidate there are 178 false flags and 750 missed defaults. At 60%, those counts become 123 and 802; at 65%, they become 84 and 879. Raising the cutoff therefore reduces false flags while missing more observed defaults. I have not chosen a final cutoff just to minimise one error count. [Cutoff options](reports/threshold_options.md)
+
+I compared model-specific cutoffs at the same development allowance of 178 false flags. Logistic regression detects 476 defaults, random forest 483 and histogram gradient boosting 546. This makes boosting useful comparison evidence, but it remains a benchmark under the intrinsic-interpretability constraint. The cutoffs were selected and counted on the same development predictions, so these results are exploratory rather than independent final estimates.
+
+I retained group results for all five audit attributes and described possible review bands. The bands show retrospective workload and recorded outcomes. They do not show how a reviewer would decide a case or establish that review would correct the model's errors. I will discuss the acceptable false-flag allowance, extra missed defaults, group differences and review route at formal feedback on Monday 23 November. The existing app policy stays provisional.
+
+#### Entry 30 (20 Nov): Nested logistic study
+
+Before the new fits, I recorded a six-candidate search: C values of 0.1, 1 and 10, each with either the existing features or two additional log1p income-ratio terms. The added terms allow a diminishing relationship with log-odds while retaining the original inputs and an additive logistic model. I used five outer folds and three inner folds. Each fit learned its own imputation and scaling. The inner comparison chose settings and a cutoff using the existing 5% prototype allowance; the outer fold assessed them without changing the cutoff using its outcomes. [Study protocol](reports/false_flag_study_protocol.json)
+
+The fixed C=1 comparator with inner-selected cutoffs produced 175 false flags, detected 474 defaults and missed 752. The selected-settings strategy produced 176 false flags, detected 475 defaults and missed 751. One extra detected default came with one extra false flag, giving little reason to replace the current model from this experiment. These counts use fold-specific inner-selected cutoffs, not one new universal app cutoff. [Nested logistic study](reports/tuning_logistic_policy.md)
+
+An inner allowance did not guarantee the same rate on the outer fold: both strategies exceeded 5% FPR in folds 1 and 5. Earlier exploration used the same development sample, so I treat this as further development evidence. I have not saved a tuned replacement model or changed the live cutoff or SHAP reference. The final model, error allowance and common cutoff still need justification before the reserved test evaluation.
+
+#### Entry 31 (20 Nov): Savings transformation and missing-value flags
+
+I tested four declared logistic versions with C fixed at 1: the baseline, log-transformed savings, two missing-value flags, and both changes together. The log version replaces the raw numeric savings term after account-holder median imputation in GBP. The flags record missing savings and address history before filling values, so genuine zeros remain distinct from missing data. All other inputs and the protected-attribute exclusions stay the same. [Protocol](reports/savings_study_protocol.json)
+
+I used the same five outer folds and three inner folds as the preceding study. Each variant's inner scores set cutoffs for a primary 5% false-positive allowance and a stricter 2.5% illustration. I fitted each outer variant once and applied both cutoffs unchanged to its validation scores. All four versions are reported; this study does not choose a winner using outer outcomes and then claim that choice was independently validated.
+
+At the primary allowance, the baseline produced 175 false flags and detected 474 defaults. Log savings produced 169 false flags and detected 473 defaults: six fewer false flags, with one extra missed default. Missingness flags produced 175 false flags and detected 475 defaults. Combining the changes produced 170 false flags and detected 469 defaults. These results use fold-specific inner-selected cutoffs, not the app's single 55.75% candidate. [Full comparison](reports/savings_feature_comparison.md)
+
+At the stricter allowance, the baseline produced 83 false flags and detected 340 defaults. Every changed version had at least as many false flags and detected no more defaults. All three alternatives had lower pooled average precision and higher Brier scores than the baseline. The small primary changes therefore do not establish a consistent improvement across the two allowances and probability metrics. I kept the existing live model, app cutoff and SHAP reference.
+
+I retained paired fold differences, calibration and results across all five audit attributes. The allowances remain discussion targets, and inner error caps do not guarantee outer or future rates. This is further development work informed by earlier exploration of the same sample. The final model, acceptable error balance and common cutoff remain open before the reserved test evaluation.

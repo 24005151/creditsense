@@ -1,0 +1,5 @@
+score_band,lower_inclusive,upper_exclusive,applicants,observed_defaults,observed_non_defaults,share_of_development,proposal,measured_reviewer_outcomes
+Below the current 55.75% candidate,0,0.557535462,4146,750,3396,0.86375,Existing below-cutoff band; no approval conclusion,False
+55.75% to below 60%,0.557535462,0.6,107,52,55,0.0222916666667,Proposed human review before any adverse decision,False
+60% to below 65%,0.6,0.65,116,77,39,0.0241666666667,Proposed human review before any adverse decision,False
+65% and above,0.65,,431,347,84,0.0897916666667,Proposed human review before any adverse decision,False

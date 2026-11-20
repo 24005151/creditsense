@@ -135,7 +135,7 @@ def _reason_descriptions(row):
     }
 
 
-def assess_applicant(record, cutoff=DEFAULT_CUTOFF, pipeline=None):
+def assess_applicant(record, cutoff=DEFAULT_CUTOFF, pipeline=None, shap_reference=None):
     """Return the prediction, exact score terms and a draft applicant notice."""
     try:
         cutoff = float(cutoff)
@@ -167,6 +167,22 @@ def assess_applicant(record, cutoff=DEFAULT_CUTOFF, pipeline=None):
     reasons = reasons.groupby("reason", sort=False, as_index=False)["contribution"].sum()
     reasons = reasons.sort_values("contribution", ascending=False, kind="stable").reset_index(drop=True)
 
+    # The exact coefficient calculation and SHAP have different reference points.
+    shap_explanation = None
+    notice_reasons = reasons
+    if shap_reference is not None:
+        from src.explain_shap import explain_application
+
+        shap_explanation = explain_application(pipeline, frame, shap_reference)
+        shap_reasons = shap_explanation["values"].assign(
+            reason=shap_explanation["values"]["feature"].map(_group_name),
+        ).groupby("reason", sort=False, as_index=False)["shap_value"].sum()
+        shap_reasons = shap_reasons.sort_values(
+            "shap_value", ascending=False, kind="stable",
+        ).reset_index(drop=True)
+        shap_explanation["reasons"] = shap_reasons
+        notice_reasons = shap_reasons.rename(columns={"shap_value": "contribution"})
+
     # Show the values actually substituted by the fitted pipeline for this application.
     prepared = preprocessor.named_steps["features"].transform(frame)
     address_imputer = preprocessor.named_steps["columns"].named_transformers_["numeric"].named_steps["imputer"]
@@ -191,23 +207,25 @@ def assess_applicant(record, cutoff=DEFAULT_CUTOFF, pipeline=None):
     if flagged:
         notice_lines = [
             f"In this prototype, we would decline this application because its estimated risk of "
-            f"default within two years is {probability:.2%}, at or above the provisional {cutoff:.0%} cutoff.",
+            f"default within two years is {probability:.2%}, at or above the provisional {cutoff:.2%} cutoff.",
         ]
-        positive = reasons.loc[reasons["contribution"] > 1e-12].head(3)
+        positive = notice_reasons.loc[notice_reasons["contribution"] > 1e-12].head(3)
         if not positive.empty:
-            notice_lines.extend(["", "These entries in your application raised the estimate the most."])
+            comparison = " compared with the development reference" if shap_explanation is not None else ""
+            notice_lines.extend(["", f"These entries in your application raised the model score the most{comparison}."])
         else:
             notice_lines.extend(["", "The estimate comes from the model's starting score and the combined application entries."])
         notice_lines.extend(f"- {descriptions[name]}" for name in positive["reason"])
     else:
         notice_lines = [
             f"The estimated risk of default within two years is {probability:.2%}, below the "
-            f"provisional {cutoff:.0%} cutoff. This application passes the prototype's risk cutoff."
+            f"provisional {cutoff:.2%} cutoff. This application passes the prototype's risk cutoff."
         ]
     notice_lines.extend(["", *imputation_notes])
     return {
         "probability": probability, "flagged": flagged, "cutoff": float(cutoff),
         "log_odds": log_odds, "intercept": intercept,
         "contributions": contributions, "reasons": reasons,
+        "shap": shap_explanation, "notice_reasons": notice_reasons,
         "notice": "\n".join(notice_lines).rstrip(), "imputation_notes": imputation_notes,
     }

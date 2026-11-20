@@ -14,6 +14,7 @@ numpy==2.5.4
 scikit-learn==1.7.2
 # Saves and loads trained models
 joblib==1.6.0
-# Retained from the starter bundle for a possible black-box comparison.
-# The current baseline and local app do not import SHAP.
+# Reference-based explanation of the saved logistic model in the local app.
 shap==0.54.1
+# Retained for the offline LIME comparison; the app uses SHAP.
+lime==0.2.0.1
