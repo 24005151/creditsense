@@ -65,6 +65,7 @@ The workspace settings point Python at `.venv/bin/python`; an existing notebook 
 | `data/raw/` | Supplied synthetic applications and data dictionary |
 | `data/processed/` | Reproducible training and reserved test splits |
 | `models/` | Saved fitted pipelines used for predictions and comparisons |
+| `experiments/` | Separate offline benchmarks and their own results |
 | `reports/` | Results, supporting CSVs, metadata and figures |
 | `notes/` | Preprocessing and deployment records |
 | `DECISIONS.md` | Dated decisions and current open choices |
@@ -216,6 +217,27 @@ Each version uses the same five outer folds and three inner folds. Inner held-ou
 At the primary allowance, log savings produced 169 false flags and detected 473 defaults, compared with 175 and 474 for the baseline. Missingness flags detected one extra default with the same false-flag count. At the stricter allowance, none of the changes improved on the baseline's false flags and default detection. All alternatives had lower pooled average precision and higher Brier scores. I retained the current model rather than treating the small primary differences as a consistent improvement.
 
 The reports retain errors, calibration, paired fold differences and results across all five audit attributes. Both allowances remain exploratory, and their rates can be exceeded on the outer folds or future applications. These experiments do not replace the saved live model, its SHAP reference or the app policy.
+
+## Separate neural network benchmark
+
+```bash
+OMP_NUM_THREADS=1 MPLBACKEND=Agg python -m experiments.neural_network.run
+```
+
+I compare a small, fixed neural network at three training seeds with the original logistic and gradient-boosting settings. All series use the same nested development folds and inner-selected false-positive allowances. The experiment has its own source, protocol and results folder and does not replace the live model or SHAP explanation. A conventional neural network remains a benchmark under the intrinsic-interpretability constraint. [Experiment and results](experiments/neural_network/README.md)
+
+All 100 planned fits completed. At the primary allowance the network detected 250–286 defaults across the seeds, compared with 474 for logistic regression and 505 for boosting. It made fewer false flags but missed substantially more defaults, and its ranking and probability-error metrics were worse. I retained it as separate comparison evidence for this fixed configuration.
+
+## Neural tuning, calibration and additive EBM
+
+```bash
+python -m pip install -r requirements-experiments.txt
+OMP_NUM_THREADS=1 LOKY_MAX_CPU_COUNT=2 MPLBACKEND=Agg python -m experiments.neural_followup.run --output-dir /tmp/creditsense-followup-reproduction
+```
+
+I completed a four-configuration neural search, separate sigmoid calibration of the original fixed network, an additive EBM comparison and fixed-model learning curves. All 570 base-model fits completed. The same five outer and three inner folds kept settings, preprocessing and cutoff selection within the fitting partitions. Every fold selected four hidden units with alpha=10 across the three training seeds. [Method and reproduction](experiments/neural_followup/README.md) · [Results](experiments/neural_followup/results/report.md)
+
+At the primary allowance, the tuned network detected 510–525 defaults with 167–177 false flags across seeds, compared with 474 and 175 for logistic regression. The EBM detected 524 defaults with 179 false flags. Calibration improved the original network's mean Brier score from 0.1680 to 0.1543, but remained weaker than the tuned network. The original network's learning curves showed a substantial training–validation gap. These are further development findings, not final-test results or an automatic change to the app.
 
 ## Development failure example
 

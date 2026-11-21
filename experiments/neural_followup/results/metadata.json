@@ -1,0 +1,178 @@
+{
+  "actual_base_model_fits": 570,
+  "actual_preprocessing_fits": 570,
+  "completed_outer_folds": 5,
+  "default_count": 1226,
+  "elapsed_seconds": 144.41488075000234,
+  "ensemble_created": false,
+  "final_test_used": false,
+  "fitting_source_sha256": {
+    "experiments/neural_followup/learning.py": "5051bbef70a8a489eaea492cbd7c0466202ce3055a7c398674d7911d74c5ae8a",
+    "experiments/neural_followup/reporting.py": "9f340df63b65db06863f5f2a1bd9782f79422e6fef46042819a73c95512c8638",
+    "experiments/neural_followup/run.py": "853dca8194fdddbd0e0850f204288089b3688272d3a4697a9543024725854aca",
+    "experiments/neural_network/run.py": "11ca1971579d6f3c68847388c52fefedd9eb71af350aab6cfb11ab37fdd2c3fd",
+    "src/compare_models.py": "e994868f46c6c1d92eb50894d3830bfe37d2f5ae6768baff09b651a65fb2c841",
+    "src/config.py": "7baf265e35c8d6bf264152fbfddef9f75bbe36a20edf2a33dcd285095567f0c3",
+    "src/preprocessing.py": "63c16d718e1e7753bf354ba7f635ed3397d5e347be559a0a73334e1fd57af641",
+    "src/review_validation.py": "89180442d223b31373db3e0177cb483373bbb40f15fc8305c240b592e2f99322",
+    "src/train_baseline.py": "9eb81c35d6a9bf7be14a000bcba559a08aa641120bd414e150727e9c42fc3790",
+    "src/tune_logistic_policy.py": "f8c8032cd623812a2ca52d34337dc70f0d59764392a2ff067c9ecd621d67e594"
+  },
+  "include_learning": true,
+  "inner_splits": 3,
+  "live_app_changed": false,
+  "model_saved": false,
+  "outer_splits": 5,
+  "output_sha256": {
+    "calibration.csv": "9603d6068786517b1313d48da0cf333c59c262256a5483b6ea317819253e4878",
+    "calibration.png": "dade797f30dc024eb309142ad606a85b46d0e0118f0701a250242aacef8c33dc",
+    "cv_folds.csv": "fd8d5269bca817c159500e7f48df38eef5a74e5e6fe12128494cf65ffd114551",
+    "ebm_terms.csv": "b95ff3f4e36cea6fddc091b455b75547de20ae05804179c3753633d9f42753ed",
+    "fit_events.csv": "6e93fd25123481ecaead5e1ec6204d6e2edaadbf82a3f7f1de4fb308cc967a88",
+    "group_errors.csv": "7bc129688170df3e880fa064df327b8d5175013309d07f89ddaa5f00f2fbebc1",
+    "inner_results.csv": "fa69babacdb96fa1319990d2fb1647860b1c8c35de6f2129b372760136118f6e",
+    "learning_curves.csv": "0af3b41ac613a938be70e0120742a6d6c228812b7092ec5e324822e77a73fcfd",
+    "learning_curves.png": "d92acf218788ee9f58bce8f5b29611fde2aab982e918cf52a7cda9da4493dd15",
+    "oof_predictions.csv": "d7f2414c82b479bc63f660dc580ae68c799af5815abd22a600dc823411318052",
+    "paired_fold_differences.csv": "83670528a43fd3ed520ffcb5027b2fbed46437a7f2d61c08796d8a131e409d8a",
+    "report.md": "74cd2af9e9b259cec6a08f7e30e2a837941db4dc6befa3b2b20a4f123dee5b74",
+    "seed_summary.csv": "1f074169a3043b1a1d7e8aabab5456e3fcee1669cac3b12c88d1af840815fbfd",
+    "selection.csv": "9cf20a422176f82a2d7dd73dfd281fdcbb251bbbbbeeac449b72be6f991cd2ef",
+    "summary.csv": "05fb681742019be60473cc155c70c864f10fa83ba0680277daa048a6f45e7de7",
+    "tradeoff.png": "82060b06f2a9bce6f0dfdde80573b8eaaae8fc855d25cf7fdc5e6e9b3e9945ab"
+  },
+  "presentation_revision": "After fitting: moved plot labels for legibility and described the observed fixed-model learning-curve gap. No predictions, settings, cutoffs or model-fitting logic changed.",
+  "protocol": {
+    "calibration": {
+      "cv_splits": 3,
+      "ensemble": false,
+      "inner_calibration_seed_rule": "2000 + 100 * outer fold + inner fold",
+      "method": "sigmoid",
+      "model": "h8_a1",
+      "outer_calibration_seed_rule": "3000 + outer fold",
+      "procedure": "CalibratedClassifierCV wraps the entire input pipeline inside every inner fitting partition. The calibrated comparator uses the fixed original architecture separately from raw configuration tuning."
+    },
+    "caps": [
+      0.05,
+      0.025
+    ],
+    "comparators": [
+      "logistic_regression",
+      "hist_gradient_boosting",
+      "ebm_additive",
+      "fixed MLP each seed",
+      "inner-tuned MLP each seed",
+      "calibrated fixed MLP each seed"
+    ],
+    "configs": {
+      "h4_a1": [
+        4,
+        1.0
+      ],
+      "h4_a10": [
+        4,
+        10.0
+      ],
+      "h8_a1": [
+        8,
+        1.0
+      ],
+      "h8_a10": [
+        8,
+        10.0
+      ]
+    },
+    "cutoffs": "Separate seed/model cutoffs from inner held-out scores; floor nondefault count budgets and preserve ties; transfer unchanged after outer refit. No guarantee of outer or future FPR.",
+    "dataset": "data/processed/train.csv",
+    "date": "2026-11-21",
+    "ebm_inputs": "Same imputation, ratios and 47 one-hot/numeric transformed inputs, without scaling. Additive in transformed inputs, not necessarily in the original raw fields. No interaction terms.",
+    "ebm_parameters": {
+      "early_stopping_rounds": 50,
+      "inner_bags": 0,
+      "interactions": 0,
+      "learning_rate": 0.02,
+      "max_rounds": 5000,
+      "n_jobs": 1,
+      "outer_bags": 8,
+      "random_state": 42
+    },
+    "final_test_used": false,
+    "inner_seed_rule": "42 + outer fold",
+    "inner_splits": 3,
+    "learning_curves": {
+      "fractions": [
+        0.25,
+        0.5,
+        1.0
+      ],
+      "metrics": [
+        "average_precision",
+        "brier_score",
+        "log_loss",
+        "roc_auc"
+      ],
+      "models": [
+        "logistic_regression",
+        "h8_a1_seed_42",
+        "h8_a1_seed_43",
+        "h8_a1_seed_44"
+      ],
+      "subsets": "Deterministic per-class permutations using seed 1000 + outer fold. Nested per-class prefixes, rounded up, shared across models. Fixed outer validation. Diagnostic only; no further settings selected from curves."
+    },
+    "limitations": [
+      "Further development study on a repeatedly explored sample; outer folds are not a pristine final evaluation.",
+      "Several methods are compared. Small numerical differences are descriptive, not proof of superiority.",
+      "No protected-attribute-specific decision cutoffs.",
+      "Full-development refit, final cutoff choice, final test evaluation and deployment require separate decisions."
+    ],
+    "live_app_changed": false,
+    "mlp_parameters": {
+      "activation": "tanh",
+      "early_stopping": false,
+      "max_fun": 100000,
+      "max_iter": 5000,
+      "solver": "lbfgs",
+      "tol": 1e-05
+    },
+    "no_neural_or_ebm_live_shap": true,
+    "no_saved_model": true,
+    "numerical_limits": "Higher stopping limits allow smaller calibration and learning-curve subsets to converge. They are fixed before fitting and are not a proposal that more iterations alone improve generalisation. Convergence warnings stop the study.",
+    "outer_seed": 42,
+    "outer_splits": 5,
+    "preprocessing": "Every learned preprocessing transform is fitted inside the corresponding fitting partition, including calibration subfolds. ID, target and all five protected audit attributes excluded from prediction.",
+    "review_date": "2026-11-21",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "selection": "Select one common configuration per outer fold by mean inner detected-default count across all three seeds under the primary 5% allowance. Break ties by fewer mean false flags, higher mean AP, smaller width, then larger alpha. Never select a winning seed. Keep the primary-selected configuration for the secondary allowance.",
+    "status": "Declared before fitting the follow-up study; informed by the previous development benchmark"
+  },
+  "protocol_sha256": "7ea61dd485d95137d9a807efbed1113c2236052cd33e7b573f337e20875c9765",
+  "review_date": "2026-11-21",
+  "selected_seed": null,
+  "source_sha256": {
+    "experiments/neural_followup/learning.py": "5051bbef70a8a489eaea492cbd7c0466202ce3055a7c398674d7911d74c5ae8a",
+    "experiments/neural_followup/reporting.py": "cd142a7ac24c8ad8f2bef771729133b67b288b9f61300beb9dd41bcc40e2ffca",
+    "experiments/neural_followup/run.py": "853dca8194fdddbd0e0850f204288089b3688272d3a4697a9543024725854aca",
+    "experiments/neural_network/run.py": "11ca1971579d6f3c68847388c52fefedd9eb71af350aab6cfb11ab37fdd2c3fd",
+    "src/compare_models.py": "e994868f46c6c1d92eb50894d3830bfe37d2f5ae6768baff09b651a65fb2c841",
+    "src/config.py": "7baf265e35c8d6bf264152fbfddef9f75bbe36a20edf2a33dcd285095567f0c3",
+    "src/preprocessing.py": "63c16d718e1e7753bf354ba7f635ed3397d5e347be559a0a73334e1fd57af641",
+    "src/review_validation.py": "89180442d223b31373db3e0177cb483373bbb40f15fc8305c240b592e2f99322",
+    "src/train_baseline.py": "9eb81c35d6a9bf7be14a000bcba559a08aa641120bd414e150727e9c42fc3790",
+    "src/tune_logistic_policy.py": "f8c8032cd623812a2ca52d34337dc70f0d59764392a2ff067c9ecd621d67e594"
+  },
+  "status": "complete",
+  "training_file": "data/processed/train.csv",
+  "training_rows": 4800,
+  "training_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+  "versions": {
+    "interpret-core": "0.7.8",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.7.2"
+  }
+}

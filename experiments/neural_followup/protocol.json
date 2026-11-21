@@ -1,0 +1,106 @@
+{
+  "date": "2026-11-21",
+  "status": "Declared before fitting the follow-up study; informed by the previous development benchmark",
+  "dataset": "data/processed/train.csv",
+  "final_test_used": false,
+  "live_app_changed": false,
+  "outer_splits": 5,
+  "outer_seed": 42,
+  "inner_splits": 3,
+  "inner_seed_rule": "42 + outer fold",
+  "configs": {
+    "h4_a1": [
+      4,
+      1.0
+    ],
+    "h4_a10": [
+      4,
+      10.0
+    ],
+    "h8_a1": [
+      8,
+      1.0
+    ],
+    "h8_a10": [
+      8,
+      10.0
+    ]
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "mlp_parameters": {
+    "activation": "tanh",
+    "solver": "lbfgs",
+    "max_iter": 5000,
+    "max_fun": 100000,
+    "tol": 1e-05,
+    "early_stopping": false
+  },
+  "numerical_limits": "Higher stopping limits allow smaller calibration and learning-curve subsets to converge. They are fixed before fitting and are not a proposal that more iterations alone improve generalisation. Convergence warnings stop the study.",
+  "selection": "Select one common configuration per outer fold by mean inner detected-default count across all three seeds under the primary 5% allowance. Break ties by fewer mean false flags, higher mean AP, smaller width, then larger alpha. Never select a winning seed. Keep the primary-selected configuration for the secondary allowance.",
+  "caps": [
+    0.05,
+    0.025
+  ],
+  "cutoffs": "Separate seed/model cutoffs from inner held-out scores; floor nondefault count budgets and preserve ties; transfer unchanged after outer refit. No guarantee of outer or future FPR.",
+  "calibration": {
+    "model": "h8_a1",
+    "method": "sigmoid",
+    "ensemble": false,
+    "cv_splits": 3,
+    "inner_calibration_seed_rule": "2000 + 100 * outer fold + inner fold",
+    "outer_calibration_seed_rule": "3000 + outer fold",
+    "procedure": "CalibratedClassifierCV wraps the entire input pipeline inside every inner fitting partition. The calibrated comparator uses the fixed original architecture separately from raw configuration tuning."
+  },
+  "ebm_parameters": {
+    "interactions": 0,
+    "outer_bags": 8,
+    "inner_bags": 0,
+    "learning_rate": 0.02,
+    "max_rounds": 5000,
+    "early_stopping_rounds": 50,
+    "n_jobs": 1,
+    "random_state": 42
+  },
+  "ebm_inputs": "Same imputation, ratios and 47 one-hot/numeric transformed inputs, without scaling. Additive in transformed inputs, not necessarily in the original raw fields. No interaction terms.",
+  "learning_curves": {
+    "fractions": [
+      0.25,
+      0.5,
+      1.0
+    ],
+    "models": [
+      "logistic_regression",
+      "h8_a1_seed_42",
+      "h8_a1_seed_43",
+      "h8_a1_seed_44"
+    ],
+    "subsets": "Deterministic per-class permutations using seed 1000 + outer fold. Nested per-class prefixes, rounded up, shared across models. Fixed outer validation. Diagnostic only; no further settings selected from curves.",
+    "metrics": [
+      "average_precision",
+      "brier_score",
+      "log_loss",
+      "roc_auc"
+    ]
+  },
+  "preprocessing": "Every learned preprocessing transform is fitted inside the corresponding fitting partition, including calibration subfolds. ID, target and all five protected audit attributes excluded from prediction.",
+  "comparators": [
+    "logistic_regression",
+    "hist_gradient_boosting",
+    "ebm_additive",
+    "fixed MLP each seed",
+    "inner-tuned MLP each seed",
+    "calibrated fixed MLP each seed"
+  ],
+  "no_saved_model": true,
+  "no_neural_or_ebm_live_shap": true,
+  "limitations": [
+    "Further development study on a repeatedly explored sample; outer folds are not a pristine final evaluation.",
+    "Several methods are compared. Small numerical differences are descriptive, not proof of superiority.",
+    "No protected-attribute-specific decision cutoffs.",
+    "Full-development refit, final cutoff choice, final test evaluation and deployment require separate decisions."
+  ]
+}

@@ -1,0 +1,3 @@
+# Optional offline experiments; the live app does not import InterpretML.
+-r requirements-dev.txt
+interpret-core==0.7.8

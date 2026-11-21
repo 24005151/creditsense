@@ -12,6 +12,8 @@ My model comparison, calibration and cutoff review, and worked applicant explana
 | [Further cutoff options](threshold_options.md) | Higher cutoffs, all five audit attributes, common model budgets and a proposed human-review route |
 | [Nested logistic study](tuning_logistic_policy.md) | A small regularisation and feature search with separate inner selection and outer assessment |
 | [Savings and missing-value comparison](savings_feature_comparison.md) | Four fixed logistic variants with inner-selected cutoffs at two exploratory allowances |
+| [Separate neural network benchmark](../experiments/neural_network/README.md) | One small architecture at three seeds, with logistic and boosting comparators on identical nested folds |
+| [Neural tuning, calibration and additive EBM](../experiments/neural_followup/results/report.md) | Four neural configurations, nested sigmoid calibration, additive boosting and fixed-model learning curves |
 | [Live SHAP explanations](shap_explanations.md) | Reference-based SHAP values alongside the exact logistic calculation |
 | [SHAP and LIME comparison](explanation_comparison.md) | Local approximation error, reason agreement and sensitivity to sampling seed |
 | [Explanation choice](explanation_selection.md) | Why I selected SHAP for the app and retained LIME as comparison evidence |
@@ -49,6 +51,10 @@ The further cutoff and nested logistic studies were added on 20 November. They s
 
 The same day's savings study compares four fixed feature treatments at two inner false-positive allowances. Its small changes are mixed across allowances and probability metrics, so the saved live model remains the existing baseline. All four variants, including those that performed worse, remain in the report and supporting outputs.
 
+The separate neural-network benchmark ran on 20 November and was reviewed on 21 November. Its three seeds use the same 4,800 applicants separately. The network made fewer false flags but detected substantially fewer defaults than the logistic and boosting comparators, with worse average precision and Brier scores. It remains a separate experiment with no selected replacement or change to the live app.
+
 `failure_case_inputs.csv` holds the selected record’s 20 prediction inputs. `failure_case_contributions.csv` and `failure_case_metadata.json` retain the held-out calculation and reconstruction checks. Reproduce them with `python -m src.review_failure_case`.
 
 The failure example records an error at the original 50% reference. Its held-out and app scores are below the new 55.75% candidate; I select the reference cutoff when demonstrating that historical error. The app uses `models/logistic_baseline_shap_reference.json`. The separate `models/logistic_baseline_lime_reference.json` supports the retained offline comparison. LIME's weighted neighbourhood fit score describes its fitted synthetic sample; it is not the credit model's accuracy on real or reserved test applicants.
+
+The 21 November follow-up completed 570 base-model fits. Smaller, more strongly regularised networks improved the neural benchmark; all seeds and the separate calibration and additive EBM results remain available. The live model, cutoff and SHAP route remain unchanged pending their final justification.

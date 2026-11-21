@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-20",
+  "status": "separate offline benchmark; plan fixed before fitting",
+  "dataset": "data/processed/train.csv",
+  "test_set_used": false,
+  "live_app_changed": false,
+  "outer_cv": {
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "inner_cv": {
+    "n_splits": 3,
+    "shuffle": true,
+    "random_state_rule": "42 + outer fold number"
+  },
+  "caps": [
+    0.05,
+    0.025
+  ],
+  "models": [
+    "logistic_regression",
+    "hist_gradient_boosting",
+    "mlp_seed_42",
+    "mlp_seed_43",
+    "mlp_seed_44"
+  ],
+  "mlp": {
+    "hidden_layer_sizes": [
+      8
+    ],
+    "activation": "tanh",
+    "solver": "lbfgs",
+    "alpha": 1.0,
+    "max_iter": 3000,
+    "max_fun": 50000,
+    "tol": 1e-05,
+    "early_stopping": false,
+    "random_states": [
+      42,
+      43,
+      44
+    ]
+  },
+  "architecture_rationale": "One hidden layer with eight units is a deliberately small nonlinear benchmark (393 parameters for 47 transformed inputs), not a claim of an optimal neural architecture.",
+  "comparators": "Use fixed original logistic C=1 and the existing histogram-gradient-boosting settings from src.compare_models.make_candidates, refitted on exactly the same inner/outer partitions.",
+  "preprocessing": "Existing validation, account-holder savings median, address median, both ratios, numeric scaling for logistic/MLP, one-hot categories. Boosting keeps existing no-scaling setup. Every learned transform is fitted within the relevant fitting fold.",
+  "thresholds": "For each model/seed use pooled inner held-out probabilities to choose the lowest observed cutoff within floor(cap*inner nondefaults), keeping ties together. Apply unchanged after outer refit.",
+  "seed_handling": "Treat each MLP seed as a separate repeated benchmark on the same applicants. Report all three and descriptive between-seed variation. Do not select the best seed, average probabilities into an ensemble, or triple the sample count.",
+  "hyperparameter_search": false,
+  "model_selection": false,
+  "saved_replacement_model": false,
+  "convergence": "Treat convergence warnings as errors. Record the failed fitting context and stop the study as incomplete rather than silently reporting unconverged models or changing settings after outcome inspection.",
+  "metrics": [
+    "tp",
+    "fp",
+    "fn",
+    "tn",
+    "precision",
+    "recall",
+    "false_positive_rate",
+    "false_negative_rate",
+    "average_precision",
+    "roc_auc",
+    "brier_score"
+  ],
+  "audit_attributes": [
+    "age_years",
+    "sex",
+    "marital_status",
+    "residency_status",
+    "housing_status"
+  ],
+  "constraint": "A conventional MLP is a benchmark under the current intrinsic-interpretability design constraint. This experiment does not change that constraint or the live SHAP implementation.",
+  "limitations": [
+    "Prior exploration used this development sample; these are further development results, not a pristine final evaluation.",
+    "The 5% and 2.5% allowances are discussion targets; inner caps do not guarantee outer or future error rates.",
+    "Three training seeds are a limited sensitivity check, not independent applicant samples or proof of stability.",
+    "No trained model, cutoff or neural SHAP explanation is deployed by this experiment."
+  ]
+}

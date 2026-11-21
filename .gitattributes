@@ -12,3 +12,9 @@ reports/figures/validation_calibration.png -filter -diff -merge -text
 # Store the small experiment charts directly in Git.
 reports/figures/threshold_tradeoff.png -filter -diff -merge -text
 reports/figures/savings_tradeoff.png -filter -diff -merge -text
+
+# Store the small neural-network experiment chart directly in Git.
+experiments/neural_network/results/tradeoff.png -filter -diff -merge -text
+
+# Store the small follow-up experiment charts directly in Git.
+experiments/neural_followup/results/*.png -filter -diff -merge -text
