@@ -11,9 +11,9 @@ import pytest
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
-from src import compare_savings_features as comparison
-from src.config import ID_COL, PROTECTED, RANDOM_STATE, TARGET
-from src.preprocessing import INPUT_COLUMNS
+from src.studies import compare_savings_features as comparison
+from src.core.config import ID_COL, PROTECTED, RANDOM_STATE, TARGET
+from src.core.preprocessing import INPUT_COLUMNS
 
 
 VARIANTS = ("baseline", "log_savings", "missing_flags", "log_savings_and_missing_flags")
@@ -299,4 +299,4 @@ def test_reproducible_nested_exports_exclude_outer_and_inner_validation_rows(tmp
     assert metadata["status"] == "complete"
     assert metadata["final_test_used"] is False and metadata["live_app_changed"] is False
     for filename, digest in metadata["source_sha256"].items():
-        assert hashlib.sha256(Path(comparison.__file__).with_name(filename).read_bytes()).hexdigest() == digest
+        assert hashlib.sha256((Path(comparison.__file__).parents[1] / filename).read_bytes()).hexdigest() == digest

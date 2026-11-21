@@ -7,9 +7,9 @@ import pandas as pd
 import pytest
 from sklearn.model_selection import StratifiedKFold
 
-from src import tune_logistic_policy as study
-from src.config import ID_COL, PROTECTED, TARGET
-from src.preprocessing import INPUT_COLUMNS
+from src.studies import tune_logistic_policy as study
+from src.core.config import ID_COL, PROTECTED, TARGET
+from src.core.preprocessing import INPUT_COLUMNS
 
 
 @pytest.fixture

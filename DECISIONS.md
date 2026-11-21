@@ -1,6 +1,6 @@
 # Decision log
 
-Updated 21 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entries 15 and 16 record the initial model-family comparisons. Entry 17 records the income-ratio comparison. Entry 18 covers class weighting and the first fairness check by sex. Entry 19 records the calibration and cutoff review. Entry 20 adds the fairness ranges and cutoff rationale. Entry 21 records the local applicant flow. Entries 22 and 23 record the supported loan terms and the held-out failure example. Entries 24 and 25 record the live SHAP requirement and the lower-false-flag cutoff candidate. Entry 26 adds LIME and the explanation comparison. Entry 27 explains why I started with 0.5 and what still needs justifying. Entry 28 records my selection of SHAP for the app. Entries 29 to 31 record the further cutoff, nested logistic and savings-feature studies. Entry 32 records the separate neural-network benchmark.
+Updated 21 November 2026. Entry dates show when decisions were first recorded. Later status notes are dated separately. Entries 12 to 14 cover the first baseline; Entries 15 and 16 record the initial model-family comparisons. Entry 17 records the income-ratio comparison. Entry 18 covers class weighting and the first fairness check by sex. Entry 19 records the calibration and cutoff review. Entry 20 adds the fairness ranges and cutoff rationale. Entry 21 records the local applicant flow. Entries 22 and 23 record the supported loan terms and the held-out failure example. Entries 24 and 25 record the live SHAP requirement and the lower-false-flag cutoff candidate. Entry 26 adds LIME and the explanation comparison. Entry 27 explains why I started with 0.5 and what still needs justifying. Entry 28 records my selection of SHAP for the app. Entries 29 to 31 record the further cutoff, nested logistic and savings-feature studies. Entry 32 records the separate neural-network benchmark. Entry 33 records the neural tuning, calibration and additive EBM study. Entry 34 records the folder reorganisation.
 
 Current status on 21 November. I have selected SHAP as the app's explanation method. The local app uses the saved logistic pipeline with an exact technical calculation, SHAP values and a SHAP-based applicant notice. I have retained the LIME experiment, reference and results for offline comparison. The app's default is the provisional lower-false-flag candidate of approximately 55.75%, with the original 50% reference selectable. Informal feedback required SHAP or LIME in the live app, fewer false flags and stronger justification. Formal feedback is on Monday 23 November. Final model and cutoff selection, any further fairness action and the reserved test evaluation remain open.
 
@@ -56,7 +56,7 @@ Current status on 21 November. I have selected SHAP as the app's explanation met
 
 ---
 
-The implemented baseline and outstanding alternatives are recorded in `notes/preprocessing_plan.md`. Validation results are in `reports/baseline_results.md`.
+The implemented baseline and outstanding alternatives are recorded in `notes/preprocessing_plan.md`. Validation results are in `reports/01_baseline/baseline_results.md`.
 
 ### Notes on each entry
 
@@ -154,7 +154,7 @@ The two ratios compare debt with annual gross income and monthly expenses with m
 
 #### Entry 13 (30 Oct): First model comparison
 
-The first comparison is unweighted logistic regression against a dummy classifier, using the same five shuffled, stratified folds and seed 42. Mean ROC-AUC is 0.8257 for logistic regression and 0.5000 for the dummy. Mean average precision is 0.6526 and 0.2554 respectively. The full results are in `reports/baseline_results.md`.
+The first comparison is unweighted logistic regression against a dummy classifier, using the same five shuffled, stratified folds and seed 42. Mean ROC-AUC is 0.8257 for logistic regression and 0.5000 for the dummy. Mean average precision is 0.6526 and 0.2554 respectively. The full results are in `reports/01_baseline/baseline_results.md`.
 
 At the starting threshold of 0.5, logistic regression detects 564 defaults, misses 662 and flags 246 applicants labelled non-defaulting within 24 months. This gave me a baseline to compare against. At this 30 October stage, I still needed to justify the threshold and test whether the two ratios helped. Entry 17 records the later ratio comparison.
 
@@ -176,7 +176,7 @@ Logistic regression has mean ROC-AUC 0.8257 and average precision 0.6526. The de
 
 Average precision is the primary ranking measure for this comparison. I have not applied the earlier 0.04 "PR-AUC" tolerance because that note did not specify whether it meant average precision or trapezoidal PR-AUC. The existing tolerance has not been silently reinterpreted or changed after seeing these results.
 
-Logistic regression and a suitably small tree remain candidates under the intrinsic-interpretability constraint. Conventional boosting is the performance benchmark. The saved comparison tree is refitted on all training rows and has eight leaves; the rules include its imputation values and distinguish training leaf probabilities from held-out results. At this 1 November stage, I still needed to review fairness, calibration, applicant explanations and threshold selection, and add the random-forest comparison. Entries 16 to 21 record the later work. Methods, settings and all scores are in `reports/model_comparison.md` and its supporting CSV and metadata files.
+Logistic regression and a suitably small tree remain candidates under the intrinsic-interpretability constraint. Conventional boosting is the performance benchmark. The saved comparison tree is refitted on all training rows and has eight leaves; the rules include its imputation values and distinguish training leaf probabilities from held-out results. At this 1 November stage, I still needed to review fairness, calibration, applicant explanations and threshold selection, and add the random-forest comparison. Entries 16 to 21 record the later work. Methods, settings and all scores are in `reports/02_model_comparison/model_comparison.md` and its supporting CSV and metadata files.
 
 #### Entry 16 (2 Nov): Random-forest benchmark
 
@@ -196,7 +196,7 @@ The model has 47 transformed inputs with the ratios and 45 without them. Mean av
 
 At the provisional cutoff of 0.5, including both ratios detects 564 defaults and makes 246 false default flags. Removing them detects 558 defaults and makes 256 false flags. These are pooled held-out fold predictions from the training split. Fold differences describe this development comparison; they are not a significance test or an independent final evaluation.
 
-This supports keeping both ratios for further logistic-regression development. The experiment tests them together and does not establish their separate contributions or their value for another model family. The command saves separate reports and predictions without replacing earlier results or saved models. At this 2 November stage, I still needed to compare class weighting and review calibration, fairness and explanations. Entries 18 to 21 record that later work; my final model and threshold remain open. The results are in `reports/ratio_ablation.md`. I can reproduce them with `python -m src.compare_ratios`.
+This supports keeping both ratios for further logistic-regression development. The experiment tests them together and does not establish their separate contributions or their value for another model family. The command saves separate reports and predictions without replacing earlier results or saved models. At this 2 November stage, I still needed to compare class weighting and review calibration, fairness and explanations. Entries 18 to 21 record that later work; my final model and threshold remain open. The results are in `reports/03_income_ratios/ratio_ablation.md`. I can reproduce them with `python -m src.studies.compare_ratios`.
 
 #### Entry 18 (9 Nov) Class weighting and first fairness check
 
@@ -204,7 +204,7 @@ The same five stratified folds compare unweighted and balanced logistic regressi
 
 Mean average precision was 0.6526 for unweighted and 0.6460 for balanced. Mean Brier score rose from 0.1358 to 0.1711 with weighting. The balanced model's mean score was 41.91%, against a 25.54% observed default rate. I kept the unweighted model as the reference for the next calibration and cutoff checks.
 
-In the first fairness table, the unweighted false-positive rate was 8.76% for Female applicants and 5.18% for Male applicants. With balanced weighting the rates were 28.53% and 23.27%. The gap in false-positive rates grew from 3.59 to 5.26 percentage points, calculated before rounding. The gap in missed-default rates narrowed from 1.92 to 0.21 percentage points. I needed to review both error rates, their denominators and uncertainty at candidate cutoffs before selecting a policy. Entries 19 and 20 record those comparisons. [Class-weighting report](reports/class_weighting.md)
+In the first fairness table, the unweighted false-positive rate was 8.76% for Female applicants and 5.18% for Male applicants. With balanced weighting the rates were 28.53% and 23.27%. The gap in false-positive rates grew from 3.59 to 5.26 percentage points, calculated before rounding. The gap in missed-default rates narrowed from 1.92 to 0.21 percentage points. I needed to review both error rates, their denominators and uncertainty at candidate cutoffs before selecting a policy. Entries 19 and 20 record those comparisons. [Class-weighting report](reports/04_class_weighting/class_weighting.md)
 
 #### Entry 19 (9 Nov) Calibration and candidate cutoffs
 
@@ -212,19 +212,19 @@ The calibration review uses the 4,800 saved validation predictions. The balanced
 
 At a common budget of 246 false flags, unweighted logistic regression at 0.5 detected 564 defaults. Balanced logistic regression detected 551 at a cutoff of 0.7380552996. Unweighted also detected more defaults at the 5% and 10% false-flag caps. I'm keeping unweighted and 0.5 as development references while I review the cutoff and group error trade-offs.
 
-The overall false-positive rate was 6.88% for both variants at the reference budget. The rates for Female and Male applicants were 8.76% and 5.18% for unweighted, and 9.00% and 4.96% for balanced. The group tables include the counts used to calculate both error rates. Cutoffs and results come from the same development predictions. [Calibration, cutoffs and fairness](reports/calibration_and_cutoffs.md)
+The overall false-positive rate was 6.88% for both variants at the reference budget. The rates for Female and Male applicants were 8.76% and 5.18% for unweighted, and 9.00% and 4.96% for balanced. The group tables include the counts used to calculate both error rates. Cutoffs and results come from the same development predictions. [Calibration, cutoffs and fairness](reports/05_calibration_cutoffs/calibration_and_cutoffs.md)
 
-The worked example uses a fictional application and the saved unweighted logistic pipeline. The intercept and contributions reproduce its score of 58.45%. The draft notice illustrates how the prototype might explain a flag at 0.5. [Worked applicant example](reports/applicant_example.md)
+The worked example uses a fictional application and the saved unweighted logistic pipeline. The intercept and contributions reproduce its score of 58.45%. The draft notice illustrates how the prototype might explain a flag at 0.5. [Worked applicant example](reports/10_explanations/applicant_example.md)
 
 #### Entry 20 (9 Nov) Fairness ranges and cutoff rationale
 
-The audit now includes 95% ranges for each group's false-positive and missed-default rates, plus ranges for the Female minus Male gaps. At the unweighted 0.5 cutoff, the false-positive rates are 8.76% and 5.18%. The gap is 3.59 percentage points, with an approximate range of 1.92 to 5.29 points. The missed-default gap is −1.92 points, with a range of −7.47 to +3.65. The ranges describe uncertainty in the development counts with the saved scores and cutoffs held fixed. [Calibration, cutoffs and fairness](reports/calibration_and_cutoffs.md)
+The audit now includes 95% ranges for each group's false-positive and missed-default rates, plus ranges for the Female minus Male gaps. At the unweighted 0.5 cutoff, the false-positive rates are 8.76% and 5.18%. The gap is 3.59 percentage points, with an approximate range of 1.92 to 5.29 points. The missed-default gap is −1.92 points, with a range of −7.47 to +3.65. The ranges describe uncertainty in the development counts with the saved scores and cutoffs held fixed. [Calibration, cutoffs and fairness](reports/05_calibration_cutoffs/calibration_and_cutoffs.md)
 
 At the tighter 5% cap, the unweighted model flags 178 non-defaults and detects 476 defaults. At 0.5, it flags 246 non-defaults and detects 564 defaults. That catches 88 more defaults for 68 extra false flags. Moving from 0.5 to the 10% cap catches another 81 defaults and adds 111 false flags. The 0.5 cutoff provides a reference between the two alternatives for the prototype discussion.
 
 Before I choose the prototype cutoff, I need to justify how many false flags are acceptable among applicants labelled non-defaulting. I'll then look for the cutoff that catches the most defaults within that budget. I'll review the group error rates and their ranges, and check how well the predicted scores match observed default rates. I'll select the cutoff using development data, then freeze the model and cutoff for the final test evaluation. The observed 6.88% false-positive rate at 0.5 is a comparison point. An acceptable budget still needs to be justified for the prototype.
 
-The revised draft notice groups the related repayment-history terms and describes the overdrawn account and debt relative to income. Each reason can be traced to a positive contribution in the fictional example. [Worked applicant example](reports/applicant_example.md)
+The revised draft notice groups the related repayment-history terms and describes the overdrawn account and debt relative to income. Each reason can be traced to a positive contribution in the fictional example. [Worked applicant example](reports/10_explanations/applicant_example.md)
 
 #### Entry 21 (16 Nov) Local applicant flow
 
@@ -246,7 +246,7 @@ The data dictionary lists 12, 24, 36, 48, 60 and 72 months. The form now offers 
 
 APP-004069 is the held-out false flag closest to 0.5, selected by score with ID breaking ties. Its recorded outcome is no default within 24 months. Reconstructing fold 2 fits on the other 3,840 records and reproduces its saved risk of 50.008478%. Its intercept and 47 contributions reproduce that score. This deliberately chosen boundary error is not a representative sample.
 
-The saved app model scores it at 51.017036%, but that model was fitted on all development rows, including this record. The report keeps the app illustration separate from the held-out error evidence. The reproduction command reads development data and existing outputs without loading the reserved test split or replacing the saved model. Final cutoff, fairness response and model selection remain open for feedback on 18 November. See `reports/failure_case.md`.
+The saved app model scores it at 51.017036%, but that model was fitted on all development rows, including this record. The report keeps the app illustration separate from the held-out error evidence. The reproduction command reads development data and existing outputs without loading the reserved test split or replacing the saved model. Final cutoff, fairness response and model selection remain open for feedback on 18 November. See `reports/11_failure_case/failure_case.md`.
 
 
 ---
@@ -259,7 +259,7 @@ I built the reference from the means of all 47 transformed columns across the 4,
 
 Each SHAP value is a contribution relative to that reference. Its baseline plus all values reconstructs the log-odds score; the units are not percentage points. The baseline is expected log-odds, so converting it to a probability does not generally give the average predicted probability. The existing intercept plus coefficient terms reconstructs the same score from a different starting point.
 
-I use the independent-feature assumption and show its limitation: inputs and derived ratios can be dependent. Combining terms into 19 reason groups preserves their total, but does not establish original-input SHAP values or causal effects. The background and interpretation need to remain explicit in the report and demonstration. [SHAP documentation](https://shap.readthedocs.io/en/stable/generated/shap.LinearExplainer.html) · [Project explanation report](reports/shap_explanations.md)
+I use the independent-feature assumption and show its limitation: inputs and derived ratios can be dependent. Combining terms into 19 reason groups preserves their total, but does not establish original-input SHAP values or causal effects. The background and interpretation need to remain explicit in the report and demonstration. [SHAP documentation](https://shap.readthedocs.io/en/stable/generated/shap.LinearExplainer.html) · [Project explanation report](reports/10_explanations/shap_explanations.md)
 
 #### Entry 25 (19 Nov): Lower-false-flag candidate
 
@@ -269,7 +269,7 @@ At this candidate, false flags fall from 246 to 178, detected defaults fall from
 
 The app uses this candidate by default and retains the 50% reference for comparison. The policy JSON records its exact cutoff, development evidence and saved-model hash. The scoring helper retains its explicit 0.5 reference default for existing analyses; the app passes the selected cutoff. APP-004069 is no longer flagged under the higher candidate, so I keep its historical error demonstration at 50% rather than presenting it as an error under the new default.
 
-The cutoff was selected and measured on the same development predictions. I have not used the reserved test split to choose it. I will discuss the acceptable false-flag allowance, missed defaults, group errors and proposed review route during formal feedback on Monday 23 November before fixing the final policy. [False-flag review](reports/false_flag_review.md)
+The cutoff was selected and measured on the same development predictions. I have not used the reserved test split to choose it. I will discuss the acceptable false-flag allowance, missed defaults, group errors and proposed review route during formal feedback on Monday 23 November before fixing the final policy. [False-flag review](reports/06_false_flags/false_flag_review.md)
 
 
 #### Entry 26 (19 Nov): LIME alongside SHAP
@@ -282,7 +282,7 @@ LIME weights are surrogate coefficients. I multiply them by the application's in
 
 The existing SHAP explanation reconstructs log-odds relative to a fixed reference. LIME approximates probability in a local synthetic neighbourhood. I compare their main positive reason groups, directions and sensitivity to seed, rather than comparing their numeric magnitudes directly. Their different reference points can produce different rankings without either changing the credit model's prediction.
 
-Independent sampling can violate the relationships among one-hot columns or between ratios and the raw inputs used to construct them. The perturbations are a way to inspect the transformed model, not valid loan applications or causal interventions. I retain SHAP for the applicant notice and show LIME separately for comparison. The five-seed check on selected examples does not establish stability for every applicant. [LIME documentation](https://lime-ml.readthedocs.io/en/latest/lime.html) · [Explanation comparison](reports/explanation_comparison.md)
+Independent sampling can violate the relationships among one-hot columns or between ratios and the raw inputs used to construct them. The perturbations are a way to inspect the transformed model, not valid loan applications or causal interventions. I retain SHAP for the applicant notice and show LIME separately for comparison. The five-seed check on selected examples does not establish stability for every applicant. [LIME documentation](https://lime-ml.readthedocs.io/en/latest/lime.html) · [Explanation comparison](reports/10_explanations/explanation_comparison.md)
 
 #### Entry 27 (20 Nov): Why I started with a 0.5 cutoff
 
@@ -292,7 +292,7 @@ I had not calculated the costs of false flags and missed defaults when I chose t
 
 I later tried a 5% false-positive allowance among observed non-defaults. This gave a candidate cutoff of about 55.75%, with 178 false flags and 750 missed defaults, compared with 246 and 662 at 50%. The reduction of 68 false flags therefore comes with 88 additional missed defaults. The Female minus Male FPR gap also rises from 3.59 to 3.85 percentage points.
 
-The app currently starts with that higher candidate and keeps 50% available for comparison. The 5% allowance is still a discussion target, rather than a tutor-specified limit or one derived from a lending-cost calculation. At the formal feedback session on Monday 23 November, I will discuss the acceptable error balance and whether flags should lead to review or decline. I will fix the model and cutoff before evaluating the reserved test set. The explanation and error counts are in the [false-flag review](reports/false_flag_review.md).
+The app currently starts with that higher candidate and keeps 50% available for comparison. The 5% allowance is still a discussion target, rather than a tutor-specified limit or one derived from a lending-cost calculation. At the formal feedback session on Monday 23 November, I will discuss the acceptable error balance and whether flags should lead to review or decline. I will fix the model and cutoff before evaluating the reserved test set. The explanation and error counts are in the [false-flag review](reports/06_false_flags/false_flag_review.md).
 
 #### Entry 28 (20 Nov): Selecting SHAP for the app
 
@@ -300,13 +300,13 @@ I compared SHAP and LIME before choosing the explanation method for the app. For
 
 For the fictional flagged example, the actual model risk is 58.4521%. LIME's local probability approximation ranges from 52.0078% to 55.3975% across seeds 42 to 46, and its leading positive reason groups vary. The three deliberately chosen examples do not establish how every application will behave. SHAP explains log-odds relative to a fixed reference, while this LIME setup approximates probability using a fitted local surrogate. The numerical contributions therefore have different units and starting points. I have treated the comparison as evidence for this model and setup, rather than proof that one method is always better.
 
-I selected SHAP for the live interface and applicant notice. The app no longer runs LIME or displays its local approximation. I kept the LIME source, saved reference, tests, report, supporting CSVs and earlier screenshots so the comparison can still be inspected and reproduced. Ordinary app scoring uses the saved model and SHAP reference without fitting a local surrogate or reading either data split. [Explanation choice](reports/explanation_selection.md) · [Comparison evidence](reports/explanation_comparison.md)
+I selected SHAP for the live interface and applicant notice. The app no longer runs LIME or displays its local approximation. I kept the LIME source, saved reference, tests, report, supporting CSVs and earlier screenshots so the comparison can still be inspected and reproduced. Ordinary app scoring uses the saved model and SHAP reference without fitting a local surrogate or reading either data split. [Explanation choice](reports/10_explanations/explanation_selection.md) · [Comparison evidence](reports/10_explanations/explanation_comparison.md)
 
 Selecting SHAP does not improve the model's predicted probabilities or resolve its false flags and group errors. The independent-feature and reason-grouping limitations still apply. The model and cutoff remain provisional pending their separate justification and feedback, and I have not used the reserved test split to make this explanation choice.
 
 #### Entry 29 (20 Nov): Further cutoff and review options
 
-I compared higher cutoffs using the saved development predictions. At the current 55.75% candidate there are 178 false flags and 750 missed defaults. At 60%, those counts become 123 and 802; at 65%, they become 84 and 879. Raising the cutoff therefore reduces false flags while missing more observed defaults. I have not chosen a final cutoff just to minimise one error count. [Cutoff options](reports/threshold_options.md)
+I compared higher cutoffs using the saved development predictions. At the current 55.75% candidate there are 178 false flags and 750 missed defaults. At 60%, those counts become 123 and 802; at 65%, they become 84 and 879. Raising the cutoff therefore reduces false flags while missing more observed defaults. I have not chosen a final cutoff just to minimise one error count. [Cutoff options](reports/07_cutoff_options/threshold_options.md)
 
 I compared model-specific cutoffs at the same development allowance of 178 false flags. Logistic regression detects 476 defaults, random forest 483 and histogram gradient boosting 546. This makes boosting useful comparison evidence, but it remains a benchmark under the intrinsic-interpretability constraint. The cutoffs were selected and counted on the same development predictions, so these results are exploratory rather than independent final estimates.
 
@@ -314,19 +314,19 @@ I retained group results for all five audit attributes and described possible re
 
 #### Entry 30 (20 Nov): Nested logistic study
 
-Before the new fits, I recorded a six-candidate search: C values of 0.1, 1 and 10, each with either the existing features or two additional log1p income-ratio terms. The added terms allow a diminishing relationship with log-odds while retaining the original inputs and an additive logistic model. I used five outer folds and three inner folds. Each fit learned its own imputation and scaling. The inner comparison chose settings and a cutoff using the existing 5% prototype allowance; the outer fold assessed them without changing the cutoff using its outcomes. [Study protocol](reports/false_flag_study_protocol.json)
+Before the new fits, I recorded a six-candidate search: C values of 0.1, 1 and 10, each with either the existing features or two additional log1p income-ratio terms. The added terms allow a diminishing relationship with log-odds while retaining the original inputs and an additive logistic model. I used five outer folds and three inner folds. Each fit learned its own imputation and scaling. The inner comparison chose settings and a cutoff using the existing 5% prototype allowance; the outer fold assessed them without changing the cutoff using its outcomes. [Study protocol](reports/07_cutoff_options/false_flag_study_protocol.json)
 
-The fixed C=1 comparator with inner-selected cutoffs produced 175 false flags, detected 474 defaults and missed 752. The selected-settings strategy produced 176 false flags, detected 475 defaults and missed 751. One extra detected default came with one extra false flag, giving little reason to replace the current model from this experiment. These counts use fold-specific inner-selected cutoffs, not one new universal app cutoff. [Nested logistic study](reports/tuning_logistic_policy.md)
+The fixed C=1 comparator with inner-selected cutoffs produced 175 false flags, detected 474 defaults and missed 752. The selected-settings strategy produced 176 false flags, detected 475 defaults and missed 751. One extra detected default came with one extra false flag, giving little reason to replace the current model from this experiment. These counts use fold-specific inner-selected cutoffs, not one new universal app cutoff. [Nested logistic study](reports/08_nested_logistic/tuning_logistic_policy.md)
 
 An inner allowance did not guarantee the same rate on the outer fold: both strategies exceeded 5% FPR in folds 1 and 5. Earlier exploration used the same development sample, so I treat this as further development evidence. I have not saved a tuned replacement model or changed the live cutoff or SHAP reference. The final model, error allowance and common cutoff still need justification before the reserved test evaluation.
 
 #### Entry 31 (20 Nov): Savings transformation and missing-value flags
 
-I tested four declared logistic versions with C fixed at 1: the baseline, log-transformed savings, two missing-value flags, and both changes together. The log version replaces the raw numeric savings term after account-holder median imputation in GBP. The flags record missing savings and address history before filling values, so genuine zeros remain distinct from missing data. All other inputs and the protected-attribute exclusions stay the same. [Protocol](reports/savings_study_protocol.json)
+I tested four declared logistic versions with C fixed at 1: the baseline, log-transformed savings, two missing-value flags, and both changes together. The log version replaces the raw numeric savings term after account-holder median imputation in GBP. The flags record missing savings and address history before filling values, so genuine zeros remain distinct from missing data. All other inputs and the protected-attribute exclusions stay the same. [Protocol](reports/09_savings_features/savings_study_protocol.json)
 
 I used the same five outer folds and three inner folds as the preceding study. Each variant's inner scores set cutoffs for a primary 5% false-positive allowance and a stricter 2.5% illustration. I fitted each outer variant once and applied both cutoffs unchanged to its validation scores. All four versions are reported; this study does not choose a winner using outer outcomes and then claim that choice was independently validated.
 
-At the primary allowance, the baseline produced 175 false flags and detected 474 defaults. Log savings produced 169 false flags and detected 473 defaults: six fewer false flags, with one extra missed default. Missingness flags produced 175 false flags and detected 475 defaults. Combining the changes produced 170 false flags and detected 469 defaults. These results use fold-specific inner-selected cutoffs, not the app's single 55.75% candidate. [Full comparison](reports/savings_feature_comparison.md)
+At the primary allowance, the baseline produced 175 false flags and detected 474 defaults. Log savings produced 169 false flags and detected 473 defaults: six fewer false flags, with one extra missed default. Missingness flags produced 175 false flags and detected 475 defaults. Combining the changes produced 170 false flags and detected 469 defaults. These results use fold-specific inner-selected cutoffs, not the app's single 55.75% candidate. [Full comparison](reports/09_savings_features/savings_feature_comparison.md)
 
 At the stricter allowance, the baseline produced 83 false flags and detected 340 defaults. Every changed version had at least as many false flags and detected no more defaults. All three alternatives had lower pooled average precision and higher Brier scores than the baseline. The small primary changes therefore do not establish a consistent improvement across the two allowances and probability metrics. I kept the existing live model, app cutoff and SHAP reference.
 
@@ -360,3 +360,11 @@ Calibrating the fixed network improved its mean Brier score from 0.1680 to 0.154
 I retained every seed, both allowance scenarios, group errors for all five audit attributes, calibration bins, paired fold differences and fitting-row fingerprints. The Female minus Male FPR gap at the primary allowance was 1.21–1.97 percentage points across tuned seeds, versus 3.56 for the nested logistic comparator. These descriptive differences do not prove fairness, and some groups remain small. Inner caps can be exceeded on outer rows or future applicants. Previous work used the same development sample, so this is further development evidence.
 
 I kept the live logistic model, provisional cutoff and SHAP reference. The conventional neural network remains a benchmark under my intrinsic-interpretability constraint. Deploying either alternative would need a separately justified choice and compatible explanation and notice checks. Final model and policy choices remain open for feedback before the reserved final evaluation. No replacement fitted model was saved.
+
+#### Entry 34 (21 Nov): Reorganised the source and report folders
+
+I grouped the 19 source modules into four subpackages so related code is easier to find: `src/core/` for settings, preparation and the split; `src/model/` for baseline training, applicant scoring and the app policy; `src/explain/` for SHAP and LIME; and `src/studies/` for the comparisons, reviews and failure case. Commands now name the subpackage, for example `python -m src.studies.compare_models`. The 68 report files moved into one numbered folder per study, from `reports/01_baseline/` to `reports/11_failure_case/`, and each chart moved into its study's `figures/` subfolder. The `.gitattributes` exceptions moved with the charts, so Git still stores them directly.
+
+The saved models were pickled when `ApplicationFeatures` lived in `src/preprocessing.py`. That file remains as a compatibility alias, and the class keeps its recorded module name. Both model files therefore load unchanged, and their SHA-256 values, the SHAP and LIME references and the app policy remain valid. Retraining and saving the models would allow the alias to be removed.
+
+The move changed imports, paths, commands and links only. The saved models, data splits, predictions and results are unchanged, and all 267 tests passed afterwards. Metadata from earlier runs still records the paths in use at the time. Updating the commands and links inside `threshold_options.md` and `savings_feature_comparison.md` means their recorded output hashes no longer match; rerunning either study regenerates the report and its metadata together. The other 43 recorded output hashes still match.

@@ -14,8 +14,8 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 from sklearn.model_selection import StratifiedKFold
 
 from experiments.neural_followup import run as study
-from src.config import ID_COL, PROTECTED, TARGET
-from src.preprocessing import ApplicationFeatures, INPUT_COLUMNS
+from src.core.config import ID_COL, PROTECTED, TARGET
+from src.core.preprocessing import ApplicationFeatures, INPUT_COLUMNS
 
 
 @pytest.fixture

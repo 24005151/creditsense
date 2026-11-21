@@ -5,8 +5,8 @@ import pandas as pd
 import pytest
 from sklearn.model_selection import StratifiedKFold
 
-from src.config import ID_COL, RANDOM_STATE, TARGET
-from src.review_false_flags import build_policy, error_counts, validate_predictions
+from src.core.config import ID_COL, RANDOM_STATE, TARGET
+from src.studies.review_false_flags import build_policy, error_counts, validate_predictions
 
 
 @pytest.fixture

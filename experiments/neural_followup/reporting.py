@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score
 
-from src.config import ID_COL, PROTECTED, TARGET
-from src.review_threshold_options import audit_groups
-from src.train_baseline import calibration_table
+from src.core.config import ID_COL, PROTECTED, TARGET
+from src.studies.review_threshold_options import audit_groups
+from src.model.train_baseline import calibration_table
 
 
 CAPS = ((0.05, "5pct"), (0.025, "2_5pct"))

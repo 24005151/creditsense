@@ -6,42 +6,42 @@ My model comparison, calibration and cutoff review, and worked applicant explana
 
 | Report | Purpose |
 | --- | --- |
-| [Model comparison](model_comparison.md) | Five models evaluated on the same development folds |
-| [Calibration and cutoffs](calibration_and_cutoffs.md) | Predicted risk, candidate cutoffs, group errors and uncertainty |
-| [False-flag review](false_flag_review.md) | Lower-false-flag candidate, missed defaults and group error trade-offs |
-| [Further cutoff options](threshold_options.md) | Higher cutoffs, all five audit attributes, common model budgets and a proposed human-review route |
-| [Nested logistic study](tuning_logistic_policy.md) | A small regularisation and feature search with separate inner selection and outer assessment |
-| [Savings and missing-value comparison](savings_feature_comparison.md) | Four fixed logistic variants with inner-selected cutoffs at two exploratory allowances |
+| [Model comparison](02_model_comparison/model_comparison.md) | Five models evaluated on the same development folds |
+| [Calibration and cutoffs](05_calibration_cutoffs/calibration_and_cutoffs.md) | Predicted risk, candidate cutoffs, group errors and uncertainty |
+| [False-flag review](06_false_flags/false_flag_review.md) | Lower-false-flag candidate, missed defaults and group error trade-offs |
+| [Further cutoff options](07_cutoff_options/threshold_options.md) | Higher cutoffs, all five audit attributes, common model budgets and a proposed human-review route |
+| [Nested logistic study](08_nested_logistic/tuning_logistic_policy.md) | A small regularisation and feature search with separate inner selection and outer assessment |
+| [Savings and missing-value comparison](09_savings_features/savings_feature_comparison.md) | Four fixed logistic variants with inner-selected cutoffs at two exploratory allowances |
 | [Separate neural network benchmark](../experiments/neural_network/README.md) | One small architecture at three seeds, with logistic and boosting comparators on identical nested folds |
 | [Neural tuning, calibration and additive EBM](../experiments/neural_followup/results/report.md) | Four neural configurations, nested sigmoid calibration, additive boosting and fixed-model learning curves |
-| [Live SHAP explanations](shap_explanations.md) | Reference-based SHAP values alongside the exact logistic calculation |
-| [SHAP and LIME comparison](explanation_comparison.md) | Local approximation error, reason agreement and sensitivity to sampling seed |
-| [Explanation choice](explanation_selection.md) | Why I selected SHAP for the app and retained LIME as comparison evidence |
-| [Applicant explanation](applicant_example.md) | One fictional record with a traceable technical calculation and draft notice |
-| [Development failure example](failure_case.md) | A labelled synthetic development record falsely flagged by its held-out model, with the separate app score |
-| [Class weighting](class_weighting.md) | Unweighted and balanced logistic regression |
-| [Income ratios](ratio_ablation.md) | Logistic regression with and without both income ratios |
-| [Original baseline](baseline_results.md) | First comparison of logistic regression with the dummy benchmark |
+| [Live SHAP explanations](10_explanations/shap_explanations.md) | Reference-based SHAP values alongside the exact logistic calculation |
+| [SHAP and LIME comparison](10_explanations/explanation_comparison.md) | Local approximation error, reason agreement and sensitivity to sampling seed |
+| [Explanation choice](10_explanations/explanation_selection.md) | Why I selected SHAP for the app and retained LIME as comparison evidence |
+| [Applicant explanation](10_explanations/applicant_example.md) | One fictional record with a traceable technical calculation and draft notice |
+| [Development failure example](11_failure_case/failure_case.md) | A labelled synthetic development record falsely flagged by its held-out model, with the separate app score |
+| [Class weighting](04_class_weighting/class_weighting.md) | Unweighted and balanced logistic regression |
+| [Income ratios](03_income_ratios/ratio_ablation.md) | Logistic regression with and without both income ratios |
+| [Original baseline](01_baseline/baseline_results.md) | First comparison of logistic regression with the dummy benchmark |
 
 The initial model comparison records the work at that stage. Its later comparisons and checks are documented in the separate reports above. On 19 November I added SHAP, LIME and a provisional lower-false-flag cutoff candidate. On 20 November I selected SHAP for live app explanations and retained LIME as an offline comparison. The app still offers the approximately 55.75% candidate and the 50% reference. Final model and cutoff selection remain open for formal feedback on Monday 23 November 2026.
 
 ## Supporting outputs
 
-| File name or prefix | Associated work |
+Each study has its own numbered folder, in the order the work was done. A folder holds the study's report, its supporting CSV and JSON files and any chart in its `figures/` subfolder.
+
+| Folder | Associated work |
 | --- | --- |
-| `baseline_*` | Original logistic baseline and dummy comparison |
-| `comparison_*` | Five-model comparison |
-| `ratio_*` | Income-ratio comparison |
-| `class_weight_*` | Class weighting and the first group error check |
-| `validation_*` | Calibration bins and candidate cutoff results |
-| `false_flag_policy.json` | Exact provisional app cutoff, development evidence and saved-model provenance |
-| `false_flag_study_protocol.json` | Plan fixed before fitting the additional logistic candidates |
-| `threshold_*` | Further cutoff, group-error, model-budget and proposed review-band comparisons |
-| `tuning_*` | Nested logistic settings, inner candidate results, outer predictions, errors and calibration |
-| `savings_*` | Savings transformation, missing-value flags, declared protocol and paired outer-fold results |
-| `explanation_*` | SHAP/LIME comparison results, settings and example-level evidence |
-| [Decision tree rules](decision_tree_rules.txt) | Full rule list for the shallow comparison tree |
-| [Calibration chart](figures/validation_calibration.png) | Unweighted and balanced logistic risk calibration |
+| `01_baseline/` | Original logistic baseline and dummy comparison (`baseline_*`) |
+| `02_model_comparison/` | Five-model comparison (`comparison_*`) and the full [decision tree rules](02_model_comparison/decision_tree_rules.txt) for the shallow comparison tree |
+| `03_income_ratios/` | Income-ratio comparison (`ratio_*`) |
+| `04_class_weighting/` | Class weighting and the first group error check (`class_weight_*`) |
+| `05_calibration_cutoffs/` | Calibration bins and candidate cutoff results (`validation_*`), with the [calibration chart](05_calibration_cutoffs/figures/validation_calibration.png) for unweighted and balanced logistic risk |
+| `06_false_flags/` | False-flag review, plus `false_flag_policy.json`: the exact provisional app cutoff, development evidence and saved-model provenance |
+| `07_cutoff_options/` | Further cutoff, group-error, model-budget and proposed review-band comparisons (`threshold_*`), plus `false_flag_study_protocol.json`: the plan fixed before fitting the additional logistic candidates |
+| `08_nested_logistic/` | Nested logistic settings, inner candidate results, outer predictions, errors and calibration (`tuning_*`) |
+| `09_savings_features/` | Savings transformation, missing-value flags, declared protocol and paired outer-fold results (`savings_*`) |
+| `10_explanations/` | Live SHAP explanations, the SHAP/LIME comparison results, settings and example-level evidence (`explanation_*`), the explanation choice and the worked applicant example |
+| `11_failure_case/` | The development failure example, its inputs, contributions and reconstruction metadata (`failure_case_*`) |
 
 `cv_folds` files contain the results for each fold. `cv_summary` files contain averages, fold variation and pooled prediction metrics. `oof_predictions` files contain predictions for records excluded from the fit that produced them. Metadata files record settings and data and source hashes for the recorded run.
 
@@ -53,7 +53,7 @@ The same day's savings study compares four fixed feature treatments at two inner
 
 The separate neural-network benchmark ran on 20 November and was reviewed on 21 November. Its three seeds use the same 4,800 applicants separately. The network made fewer false flags but detected substantially fewer defaults than the logistic and boosting comparators, with worse average precision and Brier scores. It remains a separate experiment with no selected replacement or change to the live app.
 
-`failure_case_inputs.csv` holds the selected record’s 20 prediction inputs. `failure_case_contributions.csv` and `failure_case_metadata.json` retain the held-out calculation and reconstruction checks. Reproduce them with `python -m src.review_failure_case`.
+`failure_case_inputs.csv` holds the selected record’s 20 prediction inputs. `failure_case_contributions.csv` and `failure_case_metadata.json` retain the held-out calculation and reconstruction checks. Reproduce them with `python -m src.studies.review_failure_case`.
 
 The failure example records an error at the original 50% reference. Its held-out and app scores are below the new 55.75% candidate; I select the reference cutoff when demonstrating that historical error. The app uses `models/logistic_baseline_shap_reference.json`. The separate `models/logistic_baseline_lime_reference.json` supports the retained offline comparison. LIME's weighted neighbourhood fit score describes its fitted synthetic sample; it is not the credit model's accuracy on real or reserved test applicants.
 

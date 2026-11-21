@@ -7,8 +7,8 @@ import pytest
 from sklearn.base import clone
 from sklearn.model_selection import StratifiedKFold
 
-from src.config import ID_COL, PROTECTED, TARGET
-from src.preprocessing import (
+from src.core.config import ID_COL, PROTECTED, TARGET
+from src.core.preprocessing import (
     INPUT_COLUMNS, NUMERIC_COLUMNS, ApplicationFeatures,
     build_model_pipeline, select_model_inputs,
 )

@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from src.app_policy import load_app_policy
+from src.model.app_policy import load_app_policy
 
 
 def test_published_candidate_matches_its_saved_model_and_error_budget():

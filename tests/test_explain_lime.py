@@ -12,10 +12,10 @@ import pandas as pd
 import pytest
 from sklearn.linear_model import LogisticRegression
 
-from src.explain_lime import (
+from src.explain.explain_lime import (
     LIME_COLUMNS, create_reference, explain_application, load_reference, main, write_reference,
 )
-from src.predict_applicant import FICTIONAL_APPLICANTS, load_pipeline
+from src.model.predict_applicant import FICTIONAL_APPLICANTS, load_pipeline
 
 
 @pytest.fixture

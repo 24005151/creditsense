@@ -7,11 +7,11 @@ models/logistic_baseline.joblib -filter -diff -merge -text
 models/decision_tree_comparison.joblib -filter -diff -merge -text
 
 # Store the small validation chart directly in Git.
-reports/figures/validation_calibration.png -filter -diff -merge -text
+reports/05_calibration_cutoffs/figures/validation_calibration.png -filter -diff -merge -text
 
 # Store the small experiment charts directly in Git.
-reports/figures/threshold_tradeoff.png -filter -diff -merge -text
-reports/figures/savings_tradeoff.png -filter -diff -merge -text
+reports/07_cutoff_options/figures/threshold_tradeoff.png -filter -diff -merge -text
+reports/09_savings_features/figures/savings_tradeoff.png -filter -diff -merge -text
 
 # Store the small neural-network experiment chart directly in Git.
 experiments/neural_network/results/tradeoff.png -filter -diff -merge -text

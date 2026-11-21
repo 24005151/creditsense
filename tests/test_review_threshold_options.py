@@ -8,8 +8,8 @@ import pandas as pd
 import pytest
 from sklearn.model_selection import StratifiedKFold
 
-from src.config import ID_COL, RANDOM_STATE, ROOT, TARGET
-from src.review_threshold_options import (
+from src.core.config import ID_COL, RANDOM_STATE, ROOT, TARGET
+from src.studies.review_threshold_options import (
     FIXED_CUTOFFS, SOURCE_NAMES, fixed_cutoff_results, guard_input_path,
     matched_budget_results, metric_counts, read_input_csv, review_route_results,
     run_study, validate_saved_scores,

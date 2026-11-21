@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from sklearn.linear_model import LogisticRegression
 
-from src.predict_applicant import (
+from src.model.predict_applicant import (
     DEFAULT_CUTOFF,
     FICTIONAL_APPLICANTS,
     assess_applicant,

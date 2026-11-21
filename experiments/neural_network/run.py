@@ -19,13 +19,13 @@ from sklearn.exceptions import ConvergenceWarning
 from sklearn.model_selection import StratifiedKFold
 from sklearn.neural_network import MLPClassifier
 
-from src.compare_models import make_candidates
-from src.config import ID_COL, PROCESSED_DIR, PROTECTED, RANDOM_STATE, ROOT, TARGET
-from src.preprocessing import INPUT_COLUMNS, build_model_pipeline, select_model_inputs
-from src.review_threshold_options import audit_groups
-from src.review_validation import cutoff_for_budget
-from src.train_baseline import _fit, calibration_table
-from src.tune_logistic_policy import error_metrics, validate_training_path
+from src.studies.compare_models import make_candidates
+from src.core.config import ID_COL, PROCESSED_DIR, PROTECTED, RANDOM_STATE, ROOT, TARGET
+from src.core.preprocessing import INPUT_COLUMNS, build_model_pipeline, select_model_inputs
+from src.studies.review_threshold_options import audit_groups
+from src.studies.review_validation import cutoff_for_budget
+from src.model.train_baseline import _fit, calibration_table
+from src.studies.tune_logistic_policy import error_metrics, validate_training_path
 
 
 EXPERIMENT_DIR = ROOT / "experiments" / "neural_network"
@@ -305,8 +305,8 @@ def run_experiment(train_file=PROCESSED_DIR / "train.csv", output_dir=EXPERIMENT
     output_dir.mkdir(parents=True, exist_ok=True)
     metadata_path = output_dir / "metadata.json"
     sources = ["experiments/__init__.py", "experiments/neural_network/__init__.py", "experiments/neural_network/run.py",
-               "src/config.py", "src/preprocessing.py", "src/train_baseline.py", "src/compare_models.py",
-               "src/review_validation.py", "src/review_threshold_options.py", "src/tune_logistic_policy.py"]
+               "src/core/config.py", "src/core/preprocessing.py", "src/model/train_baseline.py", "src/studies/compare_models.py",
+               "src/studies/review_validation.py", "src/studies/review_threshold_options.py", "src/studies/tune_logistic_policy.py"]
     metadata = dict(review_date=review_date, status="protocol saved before fitting", protocol=protocol,
                     protocol_reference_file=_relative(PROTOCOL_FILE),
                     protocol_reference_sha256=hashlib.sha256(PROTOCOL_FILE.read_bytes()).hexdigest(),

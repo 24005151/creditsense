@@ -30,7 +30,7 @@ All 85 tests passed using `python -B -m pytest -q -p no:cacheprovider`. The adde
 
 ## Later update on 16 November
 
-I added the supported loan-term dropdown and matching pipeline checks. I also prepared the development failure example in `reports/failure_case.md`. Its held-out score of 50.008478% falsely flags APP-004069 at the provisional 50% cutoff. The saved app model gives 51.017036%, but its fit includes that record, so I keep that illustration separate from the held-out error evidence.
+I added the supported loan-term dropdown and matching pipeline checks. I also prepared the development failure example in `reports/11_failure_case/failure_case.md`. Its held-out score of 50.008478% falsely flags APP-004069 at the provisional 50% cutoff. The saved app model gives 51.017036%, but its fit includes that record, so I keep that illustration separate from the held-out error evidence.
 
 The complete test suite now passes all 100 checks. The earlier 85-test result above records the app check before these additions. The new screenshots show the six loan terms, the 100-test result and the failure report.
 
@@ -50,13 +50,13 @@ I added LIME alongside SHAP for the same application and saved logistic model. L
 
 The app separates the actual risk from LIME's local estimate and shows their difference. LIME's weighted neighbourhood fit score is calculated on the same synthetic points used to fit its surrogate. SHAP values remain in log-odds, while LIME contributions use probability units. I compare reason groups and directions while keeping those units distinct. Independent perturbations can break one-hot and derived-ratio relationships, so they are not valid new applicant records or causal changes. The applicant notice remains based on SHAP.
 
-The explanation comparison records approximation error, reason agreement and sensitivity to the five selected seeds. These are checks on the chosen examples, rather than a claim that every applicant will receive a stable explanation. Adding LIME does not change the predictor, cutoff or false-flag counts. [Comparison report](../reports/explanation_comparison.md)
+The explanation comparison records approximation error, reason agreement and sensitivity to the five selected seeds. These are checks on the chosen examples, rather than a claim that every applicant will receive a stable explanation. Adding LIME does not change the predictor, cutoff or false-flag counts. [Comparison report](../reports/10_explanations/explanation_comparison.md)
 
 ## SHAP selected for the app on 20 November
 
 I selected SHAP for live explanations after reviewing the comparison with LIME. SHAP reconstructs the saved logistic model's log-odds from a checked development reference. In the fictional flagged example, the actual risk is 58.4521%, while LIME's approximation ranges from 52.0078% to 55.3975% across the five selected seeds. Its leading positive reason groups also vary. The methods use different output scales and baselines, so I keep this conclusion specific to the tested setup.
 
-The app now shows SHAP alongside the exact coefficient calculation and uses grouped SHAP values for the applicant notice. It no longer runs LIME during scoring. The LIME source, reference, tests, report and supporting outputs remain available through the offline comparison commands. The 19 November screenshots record the earlier comparison interface; later app captures need to be identified by their own date. [Explanation choice](../reports/explanation_selection.md)
+The app now shows SHAP alongside the exact coefficient calculation and uses grouped SHAP values for the applicant notice. It no longer runs LIME during scoring. The LIME source, reference, tests, report and supporting outputs remain available through the offline comparison commands. The 19 November screenshots record the earlier comparison interface; later app captures need to be identified by their own date. [Explanation choice](../reports/10_explanations/explanation_selection.md)
 
 This settles the explanation method for the current app, while the model, cutoff, fairness response and reserved test evaluation remain separate work. The approximately 55.75% cutoff is still a provisional candidate, with the original 50% reference available for comparison. Formal feedback remains on Monday 23 November.
 

@@ -5,12 +5,12 @@ from functools import lru_cache
 import gradio as gr
 import pandas as pd
 
-from src.app_policy import load_app_policy
-from src.explain_shap import SHAP_COLUMNS, load_reference
-from src.predict_applicant import (
+from src.model.app_policy import load_app_policy
+from src.explain.explain_shap import SHAP_COLUMNS, load_reference
+from src.model.predict_applicant import (
     CONTRIBUTION_COLUMNS, FIELD_LABELS, FICTIONAL_APPLICANTS, assess_applicant, load_pipeline,
 )
-from src.preprocessing import CATEGORIES, INPUT_COLUMNS, LOAN_TERMS
+from src.core.preprocessing import CATEGORIES, INPUT_COLUMNS, LOAN_TERMS
 
 
 POLICY = load_app_policy()

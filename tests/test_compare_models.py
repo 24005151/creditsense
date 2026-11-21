@@ -13,9 +13,9 @@ import pytest
 from sklearn.base import clone
 from sklearn.metrics import brier_score_loss, roc_auc_score
 
-from src import compare_models as comparison
-from src.config import ID_COL, PROTECTED, TARGET
-from src.preprocessing import ApplicationFeatures, INPUT_COLUMNS, NUMERIC_COLUMNS
+from src.studies import compare_models as comparison
+from src.core.config import ID_COL, PROTECTED, TARGET
+from src.core.preprocessing import ApplicationFeatures, INPUT_COLUMNS, NUMERIC_COLUMNS
 
 
 MODEL_NAMES = {
@@ -231,7 +231,7 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
         comparison.make_candidates()["random_forest"].named_steps["model"].get_params()
     )
     assert {ID_COL, TARGET, *PROTECTED} <= set(metadata["excluded_columns"])
-    assert metadata["source_sha256"]["compare_models.py"] == hashlib.sha256(
+    assert metadata["source_sha256"]["studies/compare_models.py"] == hashlib.sha256(
         Path(comparison.__file__).read_bytes()
     ).hexdigest()
     names = metadata["feature_names"]

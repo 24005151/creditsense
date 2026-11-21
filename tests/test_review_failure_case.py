@@ -5,8 +5,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-import src.review_failure_case as review
-from src.config import ID_COL, PROCESSED_DIR
+import src.studies.review_failure_case as review
+from src.core.config import ID_COL, PROCESSED_DIR
 
 
 def test_failure_report_excludes_the_applicant_from_the_fold_fit(tmp_path, monkeypatch):

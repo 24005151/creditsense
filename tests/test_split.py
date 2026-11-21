@@ -1,7 +1,7 @@
 """Tests for the train/test split."""
 import pandas as pd
 
-from src.config import ID_COL, PROCESSED_DIR, RAW_FILE, TARGET
+from src.core.config import ID_COL, PROCESSED_DIR, RAW_FILE, TARGET
 
 
 def load():

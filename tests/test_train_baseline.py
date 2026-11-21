@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.config import ID_COL, PROTECTED, TARGET
-from src.train_baseline import evaluate_predictions, run_baseline
+from src.core.config import ID_COL, PROTECTED, TARGET
+from src.model.train_baseline import evaluate_predictions, run_baseline
 
 
 def test_default_label_error_meaning():
@@ -66,7 +66,7 @@ def test_training_command_outputs_are_reproducible_and_read_only_training_data(t
         return real_read_csv(path, *args, **kwargs)
 
     with monkeypatch.context() as patch:
-        patch.setattr("src.train_baseline.pd.read_csv", training_only)
+        patch.setattr("src.model.train_baseline.pd.read_csv", training_only)
         first = run_baseline(training, tmp_path / "first", tmp_path / "first.joblib", n_splits=2)
         second = run_baseline(training, tmp_path / "second", tmp_path / "second.joblib", n_splits=2)
     # Compare the returned scores and the files that a later analysis would consume.

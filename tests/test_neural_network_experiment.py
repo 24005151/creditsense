@@ -18,8 +18,8 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
 
 from experiments.neural_network import run as experiment
-from src.config import ID_COL, PROTECTED, RANDOM_STATE, TARGET
-from src.preprocessing import INPUT_COLUMNS
+from src.core.config import ID_COL, PROTECTED, RANDOM_STATE, TARGET
+from src.core.preprocessing import INPUT_COLUMNS
 
 
 MODELS = ("logistic_regression", "hist_gradient_boosting", "mlp_seed_42", "mlp_seed_43", "mlp_seed_44")

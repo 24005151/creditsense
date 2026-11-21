@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.compare_explanations import (
+from src.explain.compare_explanations import (
     COMPARE_COLUMNS, compare_explanations, compare_groups, group_contributions, group_lime,
     positive_top_groups, sign_agreement, top_group_agreement,
 )
@@ -86,10 +86,10 @@ def test_live_comparison_preserves_distinct_units_and_excludes_negligible_groups
 def test_real_comparison_reads_only_the_documented_input_csv_and_does_not_refit(tmp_path, monkeypatch):
     import json
     from sklearn.linear_model import LogisticRegression
-    from src.config import ROOT
+    from src.core.config import ROOT
 
     original_read = pd.read_csv
-    allowed = ROOT / "reports" / "failure_case_inputs.csv"
+    allowed = ROOT / "reports" / "11_failure_case" / "failure_case_inputs.csv"
 
     def documented_inputs_only(path, *args, **kwargs):
         assert path == allowed, "Explanation comparison must not read development or reserved data splits."

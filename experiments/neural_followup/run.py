@@ -17,11 +17,11 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.neural_network import MLPClassifier
 
 from experiments.neural_network.run import _budget, _metrics, CAP_LABELS, CAPS
-from src.compare_models import make_candidates
-from src.config import ID_COL, PROCESSED_DIR, PROTECTED, RANDOM_STATE, ROOT, TARGET
-from src.preprocessing import ApplicationFeatures, INPUT_COLUMNS, build_model_pipeline, select_model_inputs
-from src.review_validation import cutoff_for_budget
-from src.tune_logistic_policy import validate_training_path
+from src.studies.compare_models import make_candidates
+from src.core.config import ID_COL, PROCESSED_DIR, PROTECTED, RANDOM_STATE, ROOT, TARGET
+from src.core.preprocessing import ApplicationFeatures, INPUT_COLUMNS, build_model_pipeline, select_model_inputs
+from src.studies.review_validation import cutoff_for_budget
+from src.studies.tune_logistic_policy import validate_training_path
 
 
 DIRECTORY = ROOT / "experiments" / "neural_followup"
@@ -201,8 +201,8 @@ def run_study(train_file, output_dir, outer_splits=5, inner_splits=3,
     output_dir.mkdir(parents=True, exist_ok=True)
     sources = ["experiments/neural_followup/run.py", "experiments/neural_followup/learning.py",
                "experiments/neural_followup/reporting.py", "experiments/neural_network/run.py",
-               "src/preprocessing.py", "src/config.py", "src/compare_models.py",
-               "src/train_baseline.py", "src/review_validation.py", "src/tune_logistic_policy.py"]
+               "src/core/preprocessing.py", "src/core/config.py", "src/studies/compare_models.py",
+               "src/model/train_baseline.py", "src/studies/review_validation.py", "src/studies/tune_logistic_policy.py"]
     metadata = dict(review_date=review_date, status="protocol saved before fitting", protocol=protocol,
                     outer_splits=outer_splits, inner_splits=inner_splits, training_rows=len(data),
                     default_count=int(y.sum()), training_sha256=hashlib.sha256(train_file.read_bytes()).hexdigest(),

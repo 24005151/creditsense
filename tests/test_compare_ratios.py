@@ -14,9 +14,9 @@ from sklearn.metrics import (
 )
 from sklearn.pipeline import Pipeline
 
-from src import compare_ratios as comparison
-from src.config import ID_COL, PROTECTED, TARGET
-from src.preprocessing import INPUT_COLUMNS, NUMERIC_COLUMNS, RATIO_COLUMNS
+from src.studies import compare_ratios as comparison
+from src.core.config import ID_COL, PROTECTED, TARGET
+from src.core.preprocessing import INPUT_COLUMNS, NUMERIC_COLUMNS, RATIO_COLUMNS
 
 
 VARIANTS = {"with_ratios", "without_ratios"}
@@ -300,9 +300,9 @@ def test_reproducible_paired_oof_results_fit_only_training_folds(tmp_path, monke
         assert settings["ratio_features_in_model"] == [
             name for name in RATIO_COLUMNS if f"numeric__{name}" in fitted_names[variant]
         ]
-    assert "compare_ratios.py" in metadata["source_sha256"]
+    assert "studies/compare_ratios.py" in metadata["source_sha256"]
     for filename, digest in metadata["source_sha256"].items():
-        assert digest == hashlib.sha256(Path(comparison.__file__).with_name(filename).read_bytes()).hexdigest()
+        assert digest == hashlib.sha256((Path(comparison.__file__).parents[1] / filename).read_bytes()).hexdigest()
 
     # Check the differences in the report using scores paired on the same fold.
     report = (tmp_path / "first/ratio_ablation.md").read_text()

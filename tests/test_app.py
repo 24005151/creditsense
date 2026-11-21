@@ -11,8 +11,8 @@ import pandas as pd
 import numpy as np
 
 import app
-from src.predict_applicant import FICTIONAL_APPLICANTS
-from src.preprocessing import INPUT_COLUMNS
+from src.model.predict_applicant import FICTIONAL_APPLICANTS
+from src.core.preprocessing import INPUT_COLUMNS
 
 
 def values_for(example):
@@ -94,8 +94,8 @@ def test_unsupported_loan_term_returns_a_clear_message_without_a_score():
 
 
 def test_policy_changes_a_boundary_flag_without_changing_score_or_explanation():
-    from src.config import ROOT
-    record = pd.read_csv(ROOT / "reports" / "failure_case_inputs.csv").iloc[0].to_dict()
+    from src.core.config import ROOT
+    record = pd.read_csv(ROOT / "reports" / "11_failure_case" / "failure_case_inputs.csv").iloc[0].to_dict()
     candidate = app.check(*values_for(record), app.CANDIDATE_POLICY)
     reference = app.check(*values_for(record), app.REFERENCE_POLICY)
     assert candidate[0] == reference[0] == "51.02%"
@@ -109,7 +109,7 @@ def test_policy_changes_a_boundary_flag_without_changing_score_or_explanation():
 
 def test_live_scoring_does_not_read_csv_or_refit_the_credit_model(monkeypatch):
     from sklearn.linear_model import LogisticRegression
-    from src.predict_applicant import load_pipeline
+    from src.model.predict_applicant import load_pipeline
 
     def refuse(*args, **kwargs):
         raise AssertionError("Live scoring must not read applicant datasets or refit the credit model.")
@@ -165,7 +165,7 @@ def test_shap_chart_keeps_the_signed_numeric_axis_in_ascending_order():
 
 
 def test_app_displays_the_saved_model_risk_and_matching_shap_notice():
-    from src.predict_applicant import assess_applicant
+    from src.model.predict_applicant import assess_applicant
     record = FICTIONAL_APPLICANTS["Flagged example"]
     exact = assess_applicant(
         record, cutoff=app.POLICY["cutoff"], shap_reference=app.load_app_reference(),
@@ -189,7 +189,7 @@ def test_app_runs_without_lime_or_its_reference_and_does_not_fit_a_surrogate():
             def find_spec(self, fullname, path=None, target=None):
                 if fullname == "lime" or fullname.startswith("lime."):
                     raise ImportError("LIME is not installed for this app check")
-                if fullname in {"src.explain_lime", "src.compare_explanations"}:
+                if fullname in {"src.explain.explain_lime", "src.explain.compare_explanations"}:
                     raise ImportError("The live app must not depend on offline comparisons")
                 return None
 
@@ -208,16 +208,16 @@ def test_app_runs_without_lime_or_its_reference_and_does_not_fit_a_surrogate():
         Ridge.fit = refuse_fit
 
         import app
-        from src.predict_applicant import FICTIONAL_APPLICANTS
-        from src.preprocessing import INPUT_COLUMNS
+        from src.model.predict_applicant import FICTIONAL_APPLICANTS
+        from src.core.preprocessing import INPUT_COLUMNS
         record = FICTIONAL_APPLICANTS["Flagged example"]
         result = app.check(*(record[name] for name in INPUT_COLUMNS))
         assert result[0] == "58.45%"
         assert result[1].startswith("Flagged")
         assert len(result) == 8 and len(result[6]) == 47
         assert "development reference" in result[4]
-        assert "src.explain_lime" not in sys.modules
-        assert "src.compare_explanations" not in sys.modules
+        assert "src.explain.explain_lime" not in sys.modules
+        assert "src.explain.compare_explanations" not in sys.modules
         print(json.dumps({"risk": result[0], "shap_terms": len(result[6])}))
     """)
     completed = subprocess.run(
