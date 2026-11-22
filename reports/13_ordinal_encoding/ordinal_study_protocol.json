@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-22",
+  "status": "plan fixed before ordinal-encoding fits",
+  "variants": [
+    "baseline",
+    "ordinal_checking",
+    "ordinal_credit_history",
+    "ordinal_both"
+  ],
+  "ordinal_scales": {
+    "checking_account_status": {
+      "scale": ["Overdrawn", "0 to 500 GBP", "500 GBP or more"],
+      "off_scale_level": "No account",
+      "score_column": "checking_balance_score",
+      "flag_column": "no_current_account"
+    },
+    "credit_history": {
+      "scale": ["All paid on time", "Existing credits paid", "Past delays", "Critical account"],
+      "off_scale_level": "No credits taken",
+      "score_column": "credit_history_score",
+      "flag_column": "no_credits_taken"
+    }
+  },
+  "scale_source": "Category meanings in the data dictionary, not observed default rates.",
+  "encoding": "Each on-scale level receives its position on the scale (0, 1, 2, ...). The off-scale level receives score 0 and a separate 0/1 flag, so it keeps its own effect rather than being placed on the scale. The score is median-imputed and standardised with the other numeric inputs; the flag passes through with the binary inputs. The other category stays one-hot encoded with its existing reference level.",
+  "logistic_C": 1.0,
+  "class_weight": null,
+  "outer_cv": {
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "inner_cv": {
+    "n_splits": 3,
+    "shuffle": true,
+    "random_state_rule": "42 + outer fold number"
+  },
+  "primary_fpr_cap": 0.05,
+  "secondary_fpr_cap": 0.025,
+  "cap_status": "Both caps are exploratory development allowances, not agreed policy requirements or guarantees.",
+  "validation": "For each variant and outer fold, obtain pooled inner held-out probabilities; select cutoffs for each cap with ties kept together; refit on outer training only and apply cutoffs unchanged to outer validation.",
+  "variant_selection": "None within this study. Assess all four prespecified variants; do not choose based on outer labels and then call that selection independently validated.",
+  "interpretation": "Ordinal encoding uses fewer parameters but assumes equal steps between adjacent levels. Look for fewer false flags without losing default detection, or more detected defaults at a comparable allowance; report precision, recall, FPR, calibration, paired fold differences and group errors together.",
+  "final_model_refit": false,
+  "live_app_changed": false,
+  "test_set_used": false,
+  "limitations": [
+    "Prior development exploration informed the baseline; this is further development evidence.",
+    "Inner caps need not hold on outer predictions or future records.",
+    "The equal-step assumption is part of what is tested; a small difference does not prove which encoding is best.",
+    "A future change to the live model needs a matching SHAP reference, applicant reasons and policy justification."
+  ]
+}

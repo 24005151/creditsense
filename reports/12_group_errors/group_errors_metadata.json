@@ -1,0 +1,54 @@
+{
+  "audit_attributes": [
+    "age_years",
+    "sex",
+    "marital_status",
+    "residency_status",
+    "housing_status"
+  ],
+  "caps": {
+    "2_5pct": 0.025,
+    "5pct": 0.05
+  },
+  "final_test_used": false,
+  "live_app_changed": false,
+  "min_auc_class_count": 20,
+  "min_class_count": 50,
+  "models": [
+    "logistic_regression",
+    "ebm_additive",
+    "hist_gradient_boosting"
+  ],
+  "models_fitted": 0,
+  "output_sha256": {
+    "cutoff_bands.csv": "10874b26330efbba589a715c25c0eb090b80cfde9bb1b1772be0c58664dfb56e",
+    "group_errors.csv": "44218f34c18011e08c19f35584678bdf8f8acae6de203f6e626ca8ebe228e456",
+    "group_errors.md": "2445f92ec0118f166bae54dcfd73a98fcdd70e67a6318032eeb94e5ac58de349",
+    "group_gaps.csv": "538ec5122e59382b1f22f884aa0281f204442a2505c1d94f1977902ed2343d8f",
+    "segment_errors.csv": "0384a81e9324a502b7a20364d6614a8648243be072e7e24f72a7989b94e6251d"
+  },
+  "predictions_file": "experiments/neural_followup/results/oof_predictions.csv",
+  "predictions_sha256": "d7f2414c82b479bc63f660dc580ae68c799af5815abd22a600dc823411318052",
+  "review_date": "2026-11-22",
+  "segments": [
+    "employment_status",
+    "credit_history",
+    "checking_account_status",
+    "loan_purpose",
+    "application_channel"
+  ],
+  "source_sha256": {
+    "core/config.py": "cbbb2f8bfb38c73193e057f3387bd557b055d9d1bd43626ea53aa2968b289e04",
+    "studies/review_group_errors.py": "e1d40176b90bbef571b5be4ddfb0aaf1399b2616fda0986ced200a162cafaad8",
+    "studies/review_threshold_options.py": "d8f3a74de7a1409c47919f5022fb7be47868ed17dc47a47fc3839f70c9697c3b",
+    "studies/review_validation.py": "f1e2307d191ffb6a40f552aa775e7920a41f0411c325d53c4a466c013cb504e1"
+  },
+  "status": "complete",
+  "training_file": "data/processed/train.csv",
+  "training_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.7.2"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-22",
+  "status": "plan fixed before affordability and monotone fits",
+  "series": [
+    "logistic_baseline",
+    "logistic_affordability",
+    "ebm_baseline",
+    "ebm_affordability",
+    "ebm_monotone",
+    "ebm_affordability_monotone"
+  ],
+  "affordability_feature": {
+    "name": "repayment_to_monthly_income",
+    "formula": "(loan_amount_gbp / loan_term_months) / (annual_income_gbp / 12)",
+    "meaning": "The requested loan's monthly principal repayment as a share of monthly gross income. No interest rate is supplied, so the repayment excludes interest and understates the true cost; it still ranks applications by how much of their income the new loan would take each month.",
+    "placement": "Added to the numeric inputs. Logistic regression standardises it with the other numeric inputs; the EBM receives it unscaled like its other numeric inputs."
+  },
+  "monotone_method": "Fit the EBM as in the baseline, then apply interpret's monotonize to each listed term with the stated direction and passthrough=0.0, as the library documentation recommends over fit-time constraints. The monotone series reuse the matching unconstrained fit, which is deterministic with random_state=42.",
+  "monotone_terms": {
+    "increasing": [
+      "num_late_payments_24m",
+      "existing_debt_gbp",
+      "debt_to_annual_income",
+      "monthly_expenses_gbp",
+      "expenses_to_monthly_income",
+      "loan_amount_gbp",
+      "repayment_to_monthly_income"
+    ],
+    "decreasing": [
+      "annual_income_gbp",
+      "savings_balance_gbp"
+    ],
+    "unconstrained_reason": "Loan term, job tenure, address tenure, dependants, credit lines and all binary and categorical inputs have no direction that is clear from their meaning alone."
+  },
+  "direction_source": "Credit meaning of each input, fixed before these fits. repayment_to_monthly_income is constrained only in the series that include it.",
+  "logistic": {"C": 1.0, "class_weight": null},
+  "ebm_parameters": {
+    "interactions": 0,
+    "outer_bags": 8,
+    "inner_bags": 0,
+    "learning_rate": 0.02,
+    "max_rounds": 5000,
+    "early_stopping_rounds": 50,
+    "n_jobs": 1,
+    "random_state": 42
+  },
+  "outer_cv": {"n_splits": 5, "shuffle": true, "random_state": 42},
+  "inner_cv": {"n_splits": 3, "shuffle": true, "random_state_rule": "42 + outer fold number"},
+  "primary_fpr_cap": 0.05,
+  "secondary_fpr_cap": 0.025,
+  "cap_status": "Both caps are exploratory development allowances, not agreed policy requirements or guarantees.",
+  "validation": "For each series and outer fold, obtain pooled inner held-out probabilities; select cutoffs for each cap with ties kept together; refit on outer training only and apply cutoffs unchanged to outer validation.",
+  "expected_reproduction": "logistic_baseline and ebm_baseline use the settings, folds and cutoff rule of the 21 November follow-up, so they should reproduce 175 false flags and 474 detected defaults, and 179 and 524, at the primary allowance.",
+  "series_selection": "None within this study. Report all six series; do not choose based on outer labels and then call that selection independently validated.",
+  "interpretation": "Compare each variant with its own family's baseline on the same folds. Report errors at both allowances, average precision, Brier score, group error gaps, the monotonicity of constrained EBM terms and how the loan-term and loan-amount effects change when the affordability ratio is present.",
+  "final_model_refit": false,
+  "live_app_changed": false,
+  "test_set_used": false,
+  "limitations": [
+    "Prior development exploration informed these candidates; this is further development evidence.",
+    "Inner caps need not hold on outer predictions or future records.",
+    "Six series and two allowances are exploratory comparisons; small differences do not prove which version is best.",
+    "The repayment excludes interest because no rate is supplied."
+  ]
+}

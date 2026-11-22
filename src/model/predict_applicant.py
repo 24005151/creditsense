@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import MODELS_DIR
+from src.explain.what_if import actionable_changes
 from src.core.preprocessing import (
     BINARY_COLUMNS, CATEGORIES, INPUT_COLUMNS, NUMERIC_COLUMNS, select_model_inputs,
 )
@@ -204,6 +205,7 @@ def assess_applicant(record, cutoff=DEFAULT_CUTOFF, pipeline=None, shap_referenc
         prepared[column] = frame[column]
     descriptions = _reason_descriptions(prepared.iloc[0])
     flagged = probability >= cutoff
+    changes = []
     if flagged:
         notice_lines = [
             f"In this prototype, we would decline this application because its estimated risk of "
@@ -216,16 +218,39 @@ def assess_applicant(record, cutoff=DEFAULT_CUTOFF, pipeline=None, shap_referenc
         else:
             notice_lines.extend(["", "The estimate comes from the model's starting score and the combined application entries."])
         notice_lines.extend(f"- {descriptions[name]}" for name in positive["reason"])
+        if imputation_notes:
+            notice_lines.extend(["", *imputation_notes])
+        # Re-score with one actionable input changed at a time, so each suggestion is checked.
+        changes = actionable_changes(pipeline, frame, cutoff)
+        notice_lines.extend(["", "What could change this result"])
+        if changes:
+            notice_lines.append(
+                "Using this model's calculation, any one of these changes on its own would bring the "
+                "estimated risk below the cutoff, with the rest of the application unchanged:"
+            )
+            notice_lines.extend(f"- {change['text']}" for change in changes)
+            notice_lines.append(
+                "This describes the model's calculation. It is not a promise that a new application would be approved."
+            )
+        else:
+            notice_lines.append(
+                "No single change to the requested amount, loan term, existing debt or guarantor would "
+                "bring the estimated risk below the cutoff on its own."
+            )
+        notice_lines.extend([
+            "", "You can ask for a member of staff to review this decision. You can also tell us if "
+            "any information in your application is wrong.",
+        ])
     else:
         notice_lines = [
             f"The estimated risk of default within two years is {probability:.2%}, below the "
             f"provisional {cutoff:.2%} cutoff. This application passes the prototype's risk cutoff."
         ]
-    notice_lines.extend(["", *imputation_notes])
+        notice_lines.extend(["", *imputation_notes])
     return {
         "probability": probability, "flagged": flagged, "cutoff": float(cutoff),
         "log_odds": log_odds, "intercept": intercept,
         "contributions": contributions, "reasons": reasons,
-        "shap": shap_explanation, "notice_reasons": notice_reasons,
+        "shap": shap_explanation, "notice_reasons": notice_reasons, "changes": changes,
         "notice": "\n".join(notice_lines).rstrip(), "imputation_notes": imputation_notes,
     }

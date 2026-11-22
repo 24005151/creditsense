@@ -11,6 +11,9 @@ My model comparison, calibration and cutoff review, and worked applicant explana
 | [False-flag review](06_false_flags/false_flag_review.md) | Lower-false-flag candidate, missed defaults and group error trade-offs |
 | [Further cutoff options](07_cutoff_options/threshold_options.md) | Higher cutoffs, all five audit attributes, common model budgets and a proposed human-review route |
 | [Nested logistic study](08_nested_logistic/tuning_logistic_policy.md) | A small regularisation and feature search with separate inner selection and outer assessment |
+| [Group and segment errors](12_group_errors/group_errors.md) | Error rates and gaps for all five audit attributes, five application inputs and scores near the cutoff |
+| [Ordinal encoding comparison](13_ordinal_encoding/ordinal_encoding_comparison.md) | One-hot against ordered scores for credit history and current-account status |
+| [Affordability ratio and monotone EBM](../experiments/affordability_monotone/results/report.md) | A repayment-to-income ratio for both models and monotone shape constraints for the EBM |
 | [Savings and missing-value comparison](09_savings_features/savings_feature_comparison.md) | Four fixed logistic variants with inner-selected cutoffs at two exploratory allowances |
 | [Separate neural network benchmark](../experiments/neural_network/README.md) | One small architecture at three seeds, with logistic and boosting comparators on identical nested folds |
 | [Neural tuning, calibration and additive EBM](../experiments/neural_followup/results/report.md) | Four neural configurations, nested sigmoid calibration, additive boosting and fixed-model learning curves |
@@ -42,6 +45,8 @@ Each study has its own numbered folder, in the order the work was done. A folder
 | `09_savings_features/` | Savings transformation, missing-value flags, declared protocol and paired outer-fold results (`savings_*`) |
 | `10_explanations/` | Live SHAP explanations, the SHAP/LIME comparison results, settings and example-level evidence (`explanation_*`), the explanation choice and the worked applicant example |
 | `11_failure_case/` | The development failure example, its inputs, contributions and reconstruction metadata (`failure_case_*`) |
+| `12_group_errors/` | Group, gap, segment and cutoff-distance tables built from the saved nested predictions, with no new fits (`group_*`, `segment_errors.csv`, `cutoff_bands.csv`) |
+| `13_ordinal_encoding/` | Ordinal encoding protocol, level default rates and nested outer-fold results (`ordinal_*`) |
 
 `cv_folds` files contain the results for each fold. `cv_summary` files contain averages, fold variation and pooled prediction metrics. `oof_predictions` files contain predictions for records excluded from the fit that produced them. Metadata files record settings and data and source hashes for the recorded run.
 
@@ -52,6 +57,8 @@ The further cutoff and nested logistic studies were added on 20 November. They s
 The same day's savings study compares four fixed feature treatments at two inner false-positive allowances. Its small changes are mixed across allowances and probability metrics, so the saved live model remains the existing baseline. All four variants, including those that performed worse, remain in the report and supporting outputs.
 
 The separate neural-network benchmark ran on 20 November and was reviewed on 21 November. Its three seeds use the same 4,800 applicants separately. The network made fewer false flags but detected substantially fewer defaults than the logistic and boosting comparators, with worse average precision and Brier scores. It remains a separate experiment with no selected replacement or change to the live app.
+
+On 22 November I widened the error review to all five audit attributes and five application inputs, using predictions that were already saved. The largest gap is by housing status rather than sex. I also compared ordinal encoding for the two ordered categories. Its changes were small and mixed, so the live model keeps one-hot encoding.
 
 `failure_case_inputs.csv` holds the selected record’s 20 prediction inputs. `failure_case_contributions.csv` and `failure_case_metadata.json` retain the held-out calculation and reconstruction checks. Reproduce them with `python -m src.studies.review_failure_case`.
 

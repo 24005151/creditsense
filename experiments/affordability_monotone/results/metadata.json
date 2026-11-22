@@ -1,0 +1,267 @@
+{
+  "caps": [
+    0.05,
+    0.025
+  ],
+  "completed_outer_folds": 5,
+  "default_count": 1226,
+  "distinct_fits_per_partition": 4,
+  "final_model_refit": false,
+  "final_test_used": false,
+  "inner_splits": 3,
+  "live_app_changed": false,
+  "model_saved": false,
+  "outer_splits": 5,
+  "output_sha256": {
+    "calibration.csv": "4c69f67635466b47ba537acc661bdb93930c0b733e10ddf81e8d63a0c8f132a5",
+    "cv_folds.csv": "1dd2e95f9cba50b78286a33fde37802e777244ec8d1b08bba1f2377ae5f4fd99",
+    "fairness_gaps.csv": "836a8027542fbf0f0b7cea3332b51765399d4a8fb71c197a71d4f564c3ea86b2",
+    "group_errors.csv": "a2c31253c9ff16cf52d8e6d0de6e5bd30624bfe59a7682f2f19787af4a2bd594",
+    "inner_results.csv": "0d3052cd028539004a73c5b25956a12e112546dcaf3aa47c4c9182ba7ce0f4ca",
+    "oof_predictions.csv": "eb67c8b65149e4d50d10b015d0b5a3cfb35b43907511a8884aeb5f2917299f32",
+    "report.md": "31cb06c7bc0b548005e78801f964199a254ebe1020251acee0e8e34867791538",
+    "summary.csv": "45c24eab8718c37d7ce874685e2cb1637218b8c5b08ceeac9f89d860aa4077a2",
+    "term_diagnostics.csv": "2852bd5c7452755813080becc7cfc2dcda754a3aec75171653fe588a7f2549f2"
+  },
+  "pooled_outer_results": [
+    {
+      "average_precision": 0.6498252013674718,
+      "brier_score": 0.13582643341385398,
+      "cap_label": "5pct",
+      "fn": 752,
+      "fp": 175,
+      "precision": 0.7303543913713405,
+      "recall": 0.3866231647634584,
+      "series": "logistic_baseline",
+      "tp": 474
+    },
+    {
+      "average_precision": 0.6508896428096457,
+      "brier_score": 0.1346508995564893,
+      "cap_label": "5pct",
+      "fn": 741,
+      "fp": 167,
+      "precision": 0.7438650306748467,
+      "recall": 0.39559543230016314,
+      "series": "logistic_affordability",
+      "tp": 485
+    },
+    {
+      "average_precision": 0.678617763511587,
+      "brier_score": 0.13001560479151883,
+      "cap_label": "5pct",
+      "fn": 702,
+      "fp": 179,
+      "precision": 0.7453769559032717,
+      "recall": 0.4274061990212072,
+      "series": "ebm_baseline",
+      "tp": 524
+    },
+    {
+      "average_precision": 0.6828649169345082,
+      "brier_score": 0.12921307404766327,
+      "cap_label": "5pct",
+      "fn": 703,
+      "fp": 176,
+      "precision": 0.748211731044349,
+      "recall": 0.4265905383360522,
+      "series": "ebm_affordability",
+      "tp": 523
+    },
+    {
+      "average_precision": 0.6760877768672127,
+      "brier_score": 0.13058469515639332,
+      "cap_label": "5pct",
+      "fn": 697,
+      "fp": 182,
+      "precision": 0.7440225035161744,
+      "recall": 0.43148450244698205,
+      "series": "ebm_monotone",
+      "tp": 529
+    },
+    {
+      "average_precision": 0.6788042861798592,
+      "brier_score": 0.13002261487115263,
+      "cap_label": "5pct",
+      "fn": 703,
+      "fp": 181,
+      "precision": 0.7428977272727273,
+      "recall": 0.4265905383360522,
+      "series": "ebm_affordability_monotone",
+      "tp": 523
+    },
+    {
+      "average_precision": 0.6498252013674718,
+      "brier_score": 0.13582643341385398,
+      "cap_label": "2_5pct",
+      "fn": 886,
+      "fp": 83,
+      "precision": 0.8037825059101655,
+      "recall": 0.27732463295269166,
+      "series": "logistic_baseline",
+      "tp": 340
+    },
+    {
+      "average_precision": 0.6508896428096457,
+      "brier_score": 0.1346508995564893,
+      "cap_label": "2_5pct",
+      "fn": 888,
+      "fp": 85,
+      "precision": 0.7990543735224587,
+      "recall": 0.27569331158238175,
+      "series": "logistic_affordability",
+      "tp": 338
+    },
+    {
+      "average_precision": 0.678617763511587,
+      "brier_score": 0.13001560479151883,
+      "cap_label": "2_5pct",
+      "fn": 824,
+      "fp": 86,
+      "precision": 0.8237704918032787,
+      "recall": 0.3278955954323002,
+      "series": "ebm_baseline",
+      "tp": 402
+    },
+    {
+      "average_precision": 0.6828649169345082,
+      "brier_score": 0.12921307404766327,
+      "cap_label": "2_5pct",
+      "fn": 822,
+      "fp": 86,
+      "precision": 0.8244897959183674,
+      "recall": 0.3295269168026101,
+      "series": "ebm_affordability",
+      "tp": 404
+    },
+    {
+      "average_precision": 0.6760877768672127,
+      "brier_score": 0.13058469515639332,
+      "cap_label": "2_5pct",
+      "fn": 825,
+      "fp": 87,
+      "precision": 0.8217213114754098,
+      "recall": 0.3270799347471452,
+      "series": "ebm_monotone",
+      "tp": 401
+    },
+    {
+      "average_precision": 0.6788042861798592,
+      "brier_score": 0.13002261487115263,
+      "cap_label": "2_5pct",
+      "fn": 822,
+      "fp": 85,
+      "precision": 0.8261758691206544,
+      "recall": 0.3295269168026101,
+      "series": "ebm_affordability_monotone",
+      "tp": 404
+    }
+  ],
+  "protocol": {
+    "affordability_feature": {
+      "formula": "(loan_amount_gbp / loan_term_months) / (annual_income_gbp / 12)",
+      "meaning": "The requested loan's monthly principal repayment as a share of monthly gross income. No interest rate is supplied, so the repayment excludes interest and understates the true cost; it still ranks applications by how much of their income the new loan would take each month.",
+      "name": "repayment_to_monthly_income",
+      "placement": "Added to the numeric inputs. Logistic regression standardises it with the other numeric inputs; the EBM receives it unscaled like its other numeric inputs."
+    },
+    "cap_status": "Both caps are exploratory development allowances, not agreed policy requirements or guarantees.",
+    "date": "2026-11-22",
+    "direction_source": "Credit meaning of each input, fixed before these fits. repayment_to_monthly_income is constrained only in the series that include it.",
+    "ebm_parameters": {
+      "early_stopping_rounds": 50,
+      "inner_bags": 0,
+      "interactions": 0,
+      "learning_rate": 0.02,
+      "max_rounds": 5000,
+      "n_jobs": 1,
+      "outer_bags": 8,
+      "random_state": 42
+    },
+    "expected_reproduction": "logistic_baseline and ebm_baseline use the settings, folds and cutoff rule of the 21 November follow-up, so they should reproduce 175 false flags and 474 detected defaults, and 179 and 524, at the primary allowance.",
+    "final_model_refit": false,
+    "inner_cv": {
+      "n_splits": 3,
+      "random_state_rule": "42 + outer fold number",
+      "shuffle": true
+    },
+    "interpretation": "Compare each variant with its own family's baseline on the same folds. Report errors at both allowances, average precision, Brier score, group error gaps, the monotonicity of constrained EBM terms and how the loan-term and loan-amount effects change when the affordability ratio is present.",
+    "limitations": [
+      "Prior development exploration informed these candidates; this is further development evidence.",
+      "Inner caps need not hold on outer predictions or future records.",
+      "Six series and two allowances are exploratory comparisons; small differences do not prove which version is best.",
+      "The repayment excludes interest because no rate is supplied."
+    ],
+    "live_app_changed": false,
+    "logistic": {
+      "C": 1.0,
+      "class_weight": null
+    },
+    "monotone_method": "Fit the EBM as in the baseline, then apply interpret's monotonize to each listed term with the stated direction and passthrough=0.0, as the library documentation recommends over fit-time constraints. The monotone series reuse the matching unconstrained fit, which is deterministic with random_state=42.",
+    "monotone_terms": {
+      "decreasing": [
+        "annual_income_gbp",
+        "savings_balance_gbp"
+      ],
+      "increasing": [
+        "num_late_payments_24m",
+        "existing_debt_gbp",
+        "debt_to_annual_income",
+        "monthly_expenses_gbp",
+        "expenses_to_monthly_income",
+        "loan_amount_gbp",
+        "repayment_to_monthly_income"
+      ],
+      "unconstrained_reason": "Loan term, job tenure, address tenure, dependants, credit lines and all binary and categorical inputs have no direction that is clear from their meaning alone."
+    },
+    "outer_cv": {
+      "n_splits": 5,
+      "random_state": 42,
+      "shuffle": true
+    },
+    "primary_fpr_cap": 0.05,
+    "secondary_fpr_cap": 0.025,
+    "series": [
+      "logistic_baseline",
+      "logistic_affordability",
+      "ebm_baseline",
+      "ebm_affordability",
+      "ebm_monotone",
+      "ebm_affordability_monotone"
+    ],
+    "series_selection": "None within this study. Report all six series; do not choose based on outer labels and then call that selection independently validated.",
+    "status": "plan fixed before affordability and monotone fits",
+    "test_set_used": false,
+    "validation": "For each series and outer fold, obtain pooled inner held-out probabilities; select cutoffs for each cap with ties kept together; refit on outer training only and apply cutoffs unchanged to outer validation."
+  },
+  "protocol_sha256": "2c514b0277d521e67836f7d809cb488d099a65920015ab252ee7c6440e2bb8c5",
+  "review_date": "2026-11-22",
+  "selected_series": null,
+  "series": [
+    "logistic_baseline",
+    "logistic_affordability",
+    "ebm_baseline",
+    "ebm_affordability",
+    "ebm_monotone",
+    "ebm_affordability_monotone"
+  ],
+  "source_sha256": {
+    "experiments/affordability_monotone/run.py": "eb8ad301487da417de4f10d5ed4a64984d6c22c3747a8dbb869a78c98c2c2404",
+    "experiments/neural_followup/run.py": "1ce17b4dd7343c9afbad14d370b6555cbaedacdd596518181a729c40ee58e0c8",
+    "src/core/config.py": "cbbb2f8bfb38c73193e057f3387bd557b055d9d1bd43626ea53aa2968b289e04",
+    "src/core/preprocessing.py": "5bf3a8c454a2e327edbd2b68632dca978b57d7ca5dcf9cdc996da11f46428cfb",
+    "src/model/train_baseline.py": "7758c9eb1b94607d7e0b8039d5a8c2530481aedc4e8f9786047feb2626478633",
+    "src/studies/compare_savings_features.py": "372c4e398ef19b77b9429d5ed208bb353e99d5593ca8fd98c8f52a1c631cb262",
+    "src/studies/review_validation.py": "f1e2307d191ffb6a40f552aa775e7920a41f0411c325d53c4a466c013cb504e1",
+    "src/studies/tune_logistic_policy.py": "3933faad093e41a1ce6cf6e82bc1e47a62a8223e8a9944463c5b51e64c0b327a"
+  },
+  "status": "complete",
+  "training_file": "data/processed/train.csv",
+  "training_rows": 4800,
+  "training_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+  "versions": {
+    "interpret-core": "0.7.8",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.7.2"
+  }
+}

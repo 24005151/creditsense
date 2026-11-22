@@ -41,6 +41,8 @@ I selected SHAP because its reference and all contributions reconstruct this log
 
 The fictional flagged example scores 58.45%. Changing its existing debt from £19,000 to £5,000 gives 43.27%, with all other entered details unchanged. Both are demonstrations using the saved development model.
 
+When an application is flagged, the notice also says what could change the result and how to ask for a person to review the decision. Each suggestion re-scores the application through the saved model with one input changed and everything else held fixed. I only use inputs an applicant could change when reapplying: the requested amount, the loan term, existing debt and adding a guarantor. Amounts are rounded down to a whole £100 and checked again before they are shown. At the 55.75% candidate, the flagged example would fall below the cutoff with a loan of £10,700 or less, a 60-month term, existing debt of £16,400 or less, or a guarantor. These describe the model's calculation, not a promise of approval. The model scores a longer term as lower risk, so this explanation also shows a pattern I need to be able to justify.
+
 Leave savings blank only for an account holder whose balance is unknown. Blank savings and address tenure use the medians already fitted in the saved pipeline, and the result explains when those values were used. Applicants without a savings account need a recorded zero balance, and unemployed applicants need zero current-job tenure. Required fields, unsupported categories and invalid numeric entries produce a validation message. Loan terms are restricted to the dictionary values of 12, 24, 36, 48, 60 or 72 months in both the form and pipeline validation.
 
 The scoring code does not write applicant records to project files. Use fictional records for this local coursework prototype. The live SHAP explanation uses its saved reference without reading training or test CSVs or fitting a local surrogate. The final model, cutoff and decline policy still need justification before the reserved test evaluation.
@@ -243,6 +245,36 @@ OMP_NUM_THREADS=1 LOKY_MAX_CPU_COUNT=2 MPLBACKEND=Agg python -m experiments.neur
 I completed a four-configuration neural search, separate sigmoid calibration of the original fixed network, an additive EBM comparison and fixed-model learning curves. All 570 base-model fits completed. The same five outer and three inner folds kept settings, preprocessing and cutoff selection within the fitting partitions. Every fold selected four hidden units with alpha=10 across the three training seeds. [Method and reproduction](experiments/neural_followup/README.md) · [Results](experiments/neural_followup/results/report.md)
 
 At the primary allowance, the tuned network detected 510–525 defaults with 167–177 false flags across seeds, compared with 474 and 175 for logistic regression. The EBM detected 524 defaults with 179 false flags. Calibration improved the original network's mean Brier score from 0.1680 to 0.1543, but remained weaker than the tuned network. The original network's learning curves showed a substantial training–validation gap. These are further development findings, not final-test results or an automatic change to the app.
+
+## Affordability ratio and monotone EBM
+
+```bash
+OMP_NUM_THREADS=1 python -m experiments.affordability_monotone.run
+```
+
+I tested a repayment-to-income ratio, (loan amount ÷ term) ÷ monthly income, for both models, and monotone shape constraints for the EBM. The six series reuse the follow-up's nested folds, EBM settings and cutoff rule, and both baselines reproduced its results exactly. [Experiment](experiments/affordability_monotone/README.md) · [Results](experiments/affordability_monotone/results/report.md)
+
+The ratio gave logistic regression 8 fewer false flags and 11 more detected defaults at the 5% allowance, with little change at 2.5%. Monotone constraints made every constrained EBM effect move in one direction while changing its errors by a few applicants. The EBM with both changes gave 181 false flags and 523 detected defaults at 5%, matching the unconstrained EBM. With the ratio present, the loan-term effect shrinks by about two-thirds in both models, so the earlier longer-term pattern mostly reflected smaller monthly repayments.
+
+## Errors across audit groups and application segments
+
+```bash
+python -m src.studies.review_group_errors
+```
+
+This reads the saved outer held-out predictions from the follow-up above for logistic regression, the EBM and gradient boosting. It fits no model. It reports false-positive and false-negative rates with Wilson intervals for all five audit attributes, gaps against the largest group with Newcombe intervals, errors within five application inputs and outcomes close to the cutoff. [Group and segment errors](reports/12_group_errors/group_errors.md)
+
+At the 5% allowance, the largest gap is by housing status, not sex. Logistic regression falsely flags 9.4% of non-defaulting renters against 1.6% of mortgage holders, while it misses 83.5% of defaulting mortgage holders against 51.5% of defaulting renters. Renters' development default rate is 36.4%, against 12.9% for mortgage holders. The EBM narrows the sex gap from 3.56 to 2.56 points but widens the renter and mortgage-holder gap from 7.73 to 8.28 points. More than 10% of non-defaulting unemployed, zero-hours and past-delay applicants are falsely flagged. Applicants just either side of the cutoff have observed default rates of 49.3% and 61.3%.
+
+## Ordinal encoding comparison
+
+```bash
+OMP_NUM_THREADS=1 python -m src.studies.compare_ordinal_encoding
+```
+
+The data dictionary describes credit history as ordinal and current-account status as ordinal with a No account level that is not on its scale. I compared my one-hot baseline with ordered scores for either or both categories, giving each off-scale level its own flag. The scales follow the dictionary meanings and were fixed in the protocol before fitting. The study uses the same nested design as the savings comparison. [Ordinal encoding comparison](reports/13_ordinal_encoding/ordinal_encoding_comparison.md) · [Study protocol](reports/13_ordinal_encoding/ordinal_study_protocol.json)
+
+The changes were small and mixed. Making both categories ordinal gave 11 fewer false flags and 4 more detected defaults at the 5% allowance, but 6 fewer detected defaults at 2.5%, with almost no change in average precision. Credit history's default rates rise in very unequal steps, from +3.7 to +30.3 points, which the ordinal version would treat as equal. The live model keeps one-hot encoding.
 
 ## Development failure example
 

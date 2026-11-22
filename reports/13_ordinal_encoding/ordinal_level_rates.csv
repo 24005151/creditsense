@@ -1,0 +1,10 @@
+category,level,on_scale,score,applicants,default_rate
+checking_account_status,Overdrawn,True,0,1007,0.32373386295928502
+checking_account_status,0 to 500 GBP,True,1,1746,0.25028636884306987
+checking_account_status,500 GBP or more,True,2,1572,0.23218829516539441
+checking_account_status,No account,False,0,475,0.2063157894736842
+credit_history,All paid on time,True,0,1383,0.17064352856109907
+credit_history,Existing credits paid,True,1,1573,0.20724729815638906
+credit_history,Past delays,True,2,1075,0.39348837209302323
+credit_history,Critical account,True,3,79,0.69620253164556967
+credit_history,No credits taken,False,0,690,0.26956521739130435

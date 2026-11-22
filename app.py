@@ -74,7 +74,9 @@ def check(*values):
         "Categories use the documented reference levels. Related repayment-history terms "
         "and the debt and expense ratios are grouped in both explanations. "
         "These coefficient terms are distinct from the SHAP values shown above. "
-        "The applicant message selects its reasons using grouped SHAP values."
+        "The applicant message selects its reasons using grouped SHAP values. "
+        "Its suggested changes re-score the application through the saved model with one "
+        "actionable input changed at a time and everything else held fixed."
     )
     if result["imputation_notes"]:
         technical += "\n\n" + "\n\n".join(result["imputation_notes"])
@@ -182,7 +184,7 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False) as demo:
     with gr.Row():
         risk = gr.Textbox(label="Estimated default risk within two years", interactive=False)
         flag = gr.Textbox(label="Prototype result", interactive=False, lines=3)
-    notice = gr.Textbox(label="Applicant message", interactive=False, lines=7)
+    notice = gr.Textbox(label="Applicant message", interactive=False, lines=16)
     gr.Markdown("## SHAP explanation")
     shap_summary = gr.Textbox(label="How this application compares with the reference", interactive=False, lines=8)
     shap_chart = gr.BarPlot(
