@@ -1,4 +1,8 @@
-"""Score one application and explain the saved logistic model's calculation."""
+"""I score one application and explain the saved logistic model's calculation.
+
+This was the app's scorer until 23 November and is kept as comparison evidence. The final model still uses three
+things from here: FIELD_LABELS (the form labels), FICTIONAL_APPLICANTS (the starting examples) and _prepare_record.
+"""
 
 from functools import lru_cache
 from math import isclose
@@ -64,7 +68,7 @@ FICTIONAL_APPLICANTS["Lower-score example"] = {
 
 @lru_cache(maxsize=1)
 def load_pipeline():
-    """Load the existing local artifact without fitting or reading applicant data."""
+    """I load the existing local artifact without fitting or reading applicant data."""
     if not MODEL_PATH.is_file():
         raise FileNotFoundError(
             "The saved logistic model is missing. Run python -m src.model.train_baseline "
@@ -74,6 +78,10 @@ def load_pipeline():
 
 
 def _prepare_record(record):
+    """I turn one form submission into a one-row table, with numbers checked and whole-number fields enforced.
+
+    Fuller checks against the data dictionary happen in the pipeline itself (src/core/preprocessing.py).
+    """
     frame = select_model_inputs(pd.DataFrame([record]))
     for column in NUMERIC_COLUMNS:
         try:
@@ -89,6 +97,7 @@ def _prepare_record(record):
 
 def _group_name(feature):
     # Each term belongs to one group, including ratios and related repayment inputs.
+    """I map a transformed logistic input to its reason group for the earlier notice."""
     column = feature.split("__", 1)[1]
     if column in {"existing_debt_gbp", "debt_to_annual_income"}:
         return "Debt compared with income"
@@ -102,6 +111,7 @@ def _group_name(feature):
 
 
 def _reason_descriptions(row):
+    """This gives me wording for each reason in the earlier logistic notice, using the applicant's own figures."""
     debt_ratio = row.existing_debt_gbp / row.annual_income_gbp
     expenses_ratio = row.monthly_expenses_gbp / (row.annual_income_gbp / 12)
     return {
@@ -137,7 +147,7 @@ def _reason_descriptions(row):
 
 
 def assess_applicant(record, cutoff=DEFAULT_CUTOFF, pipeline=None, shap_reference=None):
-    """Return the prediction, exact score terms and a draft applicant notice."""
+    """This gives me the prediction, exact score terms and a draft applicant notice."""
     try:
         cutoff = float(cutoff)
     except (TypeError, ValueError) as exc:
@@ -184,7 +194,7 @@ def assess_applicant(record, cutoff=DEFAULT_CUTOFF, pipeline=None, shap_referenc
         shap_explanation["reasons"] = shap_reasons
         notice_reasons = shap_reasons.rename(columns={"shap_value": "contribution"})
 
-    # Show the values actually substituted by the fitted pipeline for this application.
+    # I show the values actually substituted by the fitted pipeline for this application.
     prepared = preprocessor.named_steps["features"].transform(frame)
     address_imputer = preprocessor.named_steps["columns"].named_transformers_["numeric"].named_steps["imputer"]
     address_index = NUMERIC_COLUMNS.index("years_at_current_address")
@@ -200,7 +210,7 @@ def assess_applicant(record, cutoff=DEFAULT_CUTOFF, pipeline=None, shap_referenc
             f"Your time at your current address was missing. The prototype used {prepared.at[0, 'years_at_current_address']:g} "
             "years, the median in the development data."
         )
-    # Restore the applicant's binary wording after the pipeline's 0/1 conversion.
+    # I restore the applicant's binary wording after the pipeline's 0/1 conversion.
     for column in BINARY_COLUMNS:
         prepared[column] = frame[column]
     descriptions = _reason_descriptions(prepared.iloc[0])
@@ -220,7 +230,7 @@ def assess_applicant(record, cutoff=DEFAULT_CUTOFF, pipeline=None, shap_referenc
         notice_lines.extend(f"- {descriptions[name]}" for name in positive["reason"])
         if imputation_notes:
             notice_lines.extend(["", *imputation_notes])
-        # Re-score with one actionable input changed at a time, so each suggestion is checked.
+        # I re-score with one actionable input changed at a time, so each suggestion is checked.
         changes = actionable_changes(pipeline, frame, cutoff)
         notice_lines.extend(["", "What could change this result"])
         if changes:

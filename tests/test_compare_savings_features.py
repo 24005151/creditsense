@@ -1,4 +1,4 @@
-"""Independent feature and nested-fold checks using only small fictional records."""
+"""My independent feature and nested-fold tests using only small fictional records."""
 
 from collections import Counter
 import hashlib
@@ -22,6 +22,7 @@ CAP_LABELS = {"5pct": 0.05, "2_5pct": 0.025}
 
 @pytest.fixture
 def applicants():
+    """This gives me a small set of made-up applications for fast test runs."""
     rows = []
     for index in range(40):
         no_account = index % 7 == 0
@@ -49,6 +50,7 @@ def applicants():
 
 
 def counts(labels, scores, flags):
+    """This gives me confusion-matrix counts worked out directly, to check the study's own figures."""
     labels, scores, flags = map(np.asarray, (labels, scores, flags))
     tp = int(((labels == 1) & (flags == 1)).sum())
     fp = int(((labels == 0) & (flags == 1)).sum())
@@ -64,6 +66,7 @@ def counts(labels, scores, flags):
 
 
 def assert_metrics(record, expected):
+    """I check each expected figure, allowing for values that should be missing."""
     for name, value in expected.items():
         if value is None:
             assert pd.isna(record[name])
@@ -72,6 +75,7 @@ def assert_metrics(record, expected):
 
 
 def test_variants_replace_only_savings_and_keep_other_transformed_inputs(applicants):
+    """I check each variant changes only the savings features."""
     assert tuple(comparison.VARIANTS) == VARIANTS
     fitted = {name: comparison.make_variant(name).fit(applicants, applicants[TARGET]) for name in VARIANTS}
     baseline = fitted["baseline"].named_steps["preprocessing"]
@@ -108,6 +112,7 @@ def test_variants_replace_only_savings_and_keep_other_transformed_inputs(applica
 
 
 def test_raw_missing_flags_are_captured_before_imputation_and_keep_structural_zeros(applicants):
+    """I check the missing-value flags are taken before blanks are filled, and zeros are not flagged."""
     frame = applicants.iloc[:4].copy()
     frame["has_savings_account"] = ["Yes", "Yes", "No", "Yes"]
     frame["savings_balance_gbp"] = [100.0, np.nan, 0.0, 10000.0]
@@ -127,6 +132,7 @@ def test_raw_missing_flags_are_captured_before_imputation_and_keep_structural_ze
 
 @pytest.mark.parametrize("variant", ["log_savings", "log_savings_and_missing_flags"])
 def test_gbp_median_and_scaling_are_learned_only_from_fit_rows(applicants, variant):
+    """I check the fill value and scaling come from fitting rows only."""
     fit = applicants.iloc[:4].copy()
     fit["has_savings_account"] = ["Yes", "Yes", "No", "Yes"]
     fit["savings_balance_gbp"] = [100.0, np.nan, 0.0, 10000.0]
@@ -162,6 +168,7 @@ def test_gbp_median_and_scaling_are_learned_only_from_fit_rows(applicants, varia
 
 
 def test_inner_cutoffs_keep_tied_scores_together_for_both_caps(applicants):
+    """I check tied scores are flagged together at both allowances."""
     identical = pd.concat([applicants.iloc[[1]][INPUT_COLUMNS]] * 40, ignore_index=True)
     labels = pd.Series([0, 1] * 20)
     selected = comparison.choose_inner_cutoffs(identical, labels, outer_fold=1, inner_splits=2)
@@ -178,6 +185,7 @@ def test_inner_cutoffs_keep_tied_scores_together_for_both_caps(applicants):
 
 @pytest.mark.parametrize("kind", ["name", "mixed_case", "symlink", "configured_alias"])
 def test_reserved_test_path_is_refused_before_any_csv_read(tmp_path, monkeypatch, kind):
+    """I check the test file is refused, under any spelling or link, before reading."""
     if kind in {"name", "mixed_case"}:
         supplied = tmp_path / ("test.csv" if kind == "name" else "TeSt.CsV")
     elif kind == "symlink":
@@ -194,6 +202,7 @@ def test_reserved_test_path_is_refused_before_any_csv_read(tmp_path, monkeypatch
         (processed / "test.csv").symlink_to(supplied)
         monkeypatch.setitem(comparison.validate_training_path.__globals__, "PROCESSED_DIR", processed)
     def refuse_read(*args, **kwargs):
+        """I make the test fail if any CSV is read."""
         pytest.fail("The reserved path reached the CSV reader.")
     monkeypatch.setattr(comparison.pd, "read_csv", refuse_read)
     with pytest.raises(ValueError, match="(?i)(reserved|final).*test"):
@@ -202,12 +211,14 @@ def test_reserved_test_path_is_refused_before_any_csv_read(tmp_path, monkeypatch
 
 
 def test_reproducible_nested_exports_exclude_outer_and_inner_validation_rows(tmp_path, monkeypatch, applicants):
+    """I check two runs match exactly and no fit uses its outer or inner validation rows."""
     training = tmp_path / "train.csv"
     applicants.to_csv(training, index=False)
     first_dir, second_dir = tmp_path / "first", tmp_path / "second"
     original_fit, original_read = comparison._fit, pd.read_csv
     fit_calls, dataset_reads = [], []
     def record_fit(pipeline, records, labels):
+        """I check the plan was saved before this fit, record its rows, then fit as normal."""
         metadata_path = first_dir / "savings_metadata.json"
         pending = json.loads(metadata_path.read_text())
         assert pending["status"] == "protocol saved before fitting"
@@ -217,6 +228,7 @@ def test_reproducible_nested_exports_exclude_outer_and_inner_validation_rows(tmp
         fit_calls.append((records.copy(), fitted))
         return fitted
     def training_only(path, *args, **kwargs):
+        """I make the test fail if any file other than the training file is opened."""
         assert Path(path).resolve() == training.resolve()
         dataset_reads.append(Path(path).resolve())
         return original_read(path, *args, **kwargs)

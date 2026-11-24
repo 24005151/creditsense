@@ -1,4 +1,4 @@
-"""Reconstruct one held-out false flag for the development demonstration.
+"""I reconstruct one held-out false flag for the development demonstration.
 
 Run from the project root with: python -m src.studies.review_failure_case
 """
@@ -20,7 +20,7 @@ from src.model.train_baseline import _fit
 
 
 def choose_false_flag(predictions, cutoff):
-    """Choose the nearest held-out false flag above the cutoff, breaking ties by ID."""
+    """I choose the nearest held-out false flag above the cutoff, breaking ties by ID."""
     eligible = predictions.loc[
         predictions[TARGET].eq(0)
         & predictions["logistic_regression_probability"].ge(cutoff)
@@ -33,7 +33,7 @@ def choose_false_flag(predictions, cutoff):
 
 
 def review_failure_case(output_dir):
-    """Read only development data and reconstruct the selected record's held-out model."""
+    """I read only development data and reconstruct the selected record's held-out model."""
     train_file = PROCESSED_DIR / "train.csv"
     predictions_file = ROOT / "reports" / "01_baseline" / "baseline_oof_predictions.csv"
     metadata = json.loads((ROOT / "reports" / "01_baseline" / "baseline_metadata.json").read_text())

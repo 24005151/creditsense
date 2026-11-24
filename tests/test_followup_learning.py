@@ -1,4 +1,4 @@
-"""Check learning-curve partitions and predictive losses on fictional records."""
+"""I check learning-curve partitions and predictive losses on fictional records."""
 
 import numpy as np
 import pandas as pd
@@ -11,6 +11,7 @@ from experiments.neural_followup import learning
 
 @pytest.fixture
 def fictional_partitions():
+    """This gives me sixty made-up records split into three stratified folds."""
     records = pd.DataFrame({"x": np.arange(60)}, index=np.arange(500, 560))
     labels = pd.Series([0, 0, 1] * 20, index=records.index)
     splits = list(StratifiedKFold(3, shuffle=True, random_state=42).split(records, labels))
@@ -18,24 +19,28 @@ def fictional_partitions():
 
 
 class FixedProbabilityEstimator:
-    """Expose reversed classes and a dummy penalised loss to catch wrong reads."""
+    """I expose reversed classes and a dummy penalised loss to catch wrong reads."""
 
     def fit(self, X, y):
+        """This pretends to fit, with deliberately odd class order and loss to catch misuse."""
         self.classes_ = np.array([1, 0])
         self.loss_ = 999.0
         return self
 
     def predict_proba(self, X):
+        """This gives me fixed, known probabilities."""
         positive = 0.2 + 0.6 * (X.x.to_numpy() % 7) / 6
         return np.column_stack((positive, 1 - positive))
 
 
 @pytest.fixture
 def fictional_curves(fictional_partitions):
+    """This gives me learning curves run with a stand-in model, recording every fit for checking."""
     records, labels, splits = fictional_partitions
     calls = []
 
     def checked_fit(estimator, fitting_records, fitting_labels, context, diagnostics):
+        """I check the fit uses only outer training rows, record it, then fit the stand-in."""
         outer_train, outer_validation = splits[context["outer_fold"] - 1]
         assert fitting_records.index.equals(fitting_labels.index)
         assert set(fitting_records.index) <= set(records.index[outer_train])
@@ -46,6 +51,7 @@ def fictional_curves(fictional_partitions):
         return estimator.fit(fitting_records, fitting_labels)
 
     def make_mlp(config, seed):
+        """This gives me the stand-in model for the declared setting and seeds."""
         assert config == "h8_a1" and seed in {42, 43, 44}
         return FixedProbabilityEstimator()
 
@@ -56,6 +62,7 @@ def fictional_curves(fictional_partitions):
 
 
 def test_learning_subsets_are_nested_reproducible_and_stratified(fictional_partitions):
+    """I check each smaller training set sits inside the larger ones, repeats exactly and keeps the default rate."""
     records, labels, splits = fictional_partitions
     for fold, (outer_train, outer_validation) in enumerate(splits, 1):
         subsets = learning.nested_stratified_subsets(labels, outer_train, fold)
@@ -72,6 +79,7 @@ def test_learning_subsets_are_nested_reproducible_and_stratified(fictional_parti
 
 
 def test_models_and_seeds_share_subsets_and_never_fit_validation(fictional_curves):
+    """I check every model and seed uses the same subsets and none is fitted on validation rows."""
     frame, diagnostics, calls = fictional_curves
     assert len(calls) == len(diagnostics) == 3 * 3 * 4
     assert len(frame) == 2 * len(calls)
@@ -94,6 +102,7 @@ def test_models_and_seeds_share_subsets_and_never_fit_validation(fictional_curve
 def test_learning_metrics_recount_predictions_and_ignore_penalised_loss(
     fictional_curves, fictional_partitions,
 ):
+    """I check the curve scores are recounted from predictions, not taken from the model's own loss."""
     records, labels, splits = fictional_partitions
     frame, _, calls = fictional_curves
     for row in frame.itertuples(index=False):
@@ -115,11 +124,13 @@ def test_learning_metrics_recount_predictions_and_ignore_penalised_loss(
 
 
 def test_learning_refuses_overlapping_outer_partitions(fictional_partitions):
+    """I check overlapping training and validation rows are refused before any fit."""
     records, labels, splits = fictional_partitions
     train, validation = splits[0]
     overlapping = [(train, np.append(validation, train[0]))]
 
     def refuse_fit(*args, **kwargs):
+        """I make the test fail if overlapping rows reach a fit."""
         pytest.fail("Overlapping validation rows reached a fitting call.")
 
     with pytest.raises(ValueError, match="disjoint"):

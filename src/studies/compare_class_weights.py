@@ -1,4 +1,4 @@
-"""Compare class weighting and report initial errors by sex."""
+"""I compare class weighting and report initial errors by sex."""
 
 import argparse
 import hashlib
@@ -28,14 +28,15 @@ METRIC_LABELS = {
 
 
 def errors_by_sex(predictions):
+    """This gives me false flags and missed defaults by sex for each weighting variant at its cutoff."""
     rows = []
-    # Keep rows with missing sex visible and use the same cutoff within each variant.
+    # I keep rows with missing sex visible and use the same cutoff within each variant.
     for variant in VARIANTS:
         for sex, group in predictions.groupby("sex", dropna=False, sort=True):
             tn, fp, fn, tp = confusion_matrix(
                 group[TARGET], group[f"{variant}_prediction"], labels=[0, 1]
             ).ravel()
-            # Keep the denominators so each rate can be traced back to its group count.
+            # I keep the denominators so each rate can be traced back to its group count.
             rows.append({
                 "variant": variant,
                 "sex": sex,
@@ -53,10 +54,12 @@ def errors_by_sex(predictions):
 
 
 def _rate(value):
+    """This gives me a rate as a percentage, or a dash when there is no value."""
     return f"{value:.2%}" if pd.notna(value) else "—"
 
 
 def _write_report(path, train_file, folds, predictions, pooled, groups):
+    """I write the class-weighting report from the fold, pooled and by-sex results."""
     lines = [
         "# Class-weighting comparison",
         "",
@@ -77,7 +80,7 @@ def _write_report(path, train_file, folds, predictions, pooled, groups):
         "| Metric | Unweighted | Balanced |",
         "| --- | ---: | ---: |",
     ]
-    # Show how much each score varies across folds.
+    # I show how much each score varies across folds.
     for metric, label in METRIC_LABELS.items():
         scores = [folds.loc[folds.variant.eq(variant), metric] for variant in VARIANTS]
         values = [f"{score.mean():.4f} ± {score.std(ddof=1):.4f}" for score in scores]
@@ -147,7 +150,8 @@ def _write_report(path, train_file, folds, predictions, pooled, groups):
 
 
 def compare_class_weights(reports_dir):
-    # Resolve the path first so a link to the reserved split is caught too.
+    # I resolve the path first so a link to the reserved split is caught too.
+    """I cross-validate unweighted and balanced logistic regression on the same folds and save the results."""
     train_file = PROCESSED_DIR / "train.csv"
     resolved = train_file.resolve()
     if resolved.name.lower() == "test.csv" or resolved == (PROCESSED_DIR / "test.csv").resolve():
@@ -164,12 +168,12 @@ def compare_class_weights(reports_dir):
     if class_counts.min() < N_SPLITS:
         raise ValueError("Each class needs at least one applicant per validation fold.")
 
-    # Reuse the same folds and input features to isolate the effect of class weighting.
+    # I reuse the same folds and input features to isolate the effect of class weighting.
     X = select_model_inputs(data)
     y = labels.astype(int)
     splitter = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=RANDOM_STATE)
     splits = list(splitter.split(X, y))
-    # Keep identifiers and audit columns alongside the scores for later group checks.
+    # I keep identifiers and audit columns alongside the scores for later group checks.
     predictions = data[[ID_COL, *PROTECTED, TARGET]].copy()
     predictions["fold"] = 0
     fold_rows, pooled = [], {}
@@ -177,11 +181,11 @@ def compare_class_weights(reports_dir):
         # Empty positions make it possible to catch rows missed by the validation loop.
         probabilities = np.full(len(data), np.nan)
         for fold, (fit_rows, validation_rows) in enumerate(splits, start=1):
-            # Fit imputation, scaling and the model together on this fold's training rows.
+            # I fit imputation, scaling and the model together on this fold's training rows.
             candidate = build_model_pipeline().set_params(model__class_weight=weight)
             fitted = _fit(candidate, X.iloc[fit_rows], y.iloc[fit_rows])
             scores = fitted.predict_proba(X.iloc[validation_rows])[:, 1]
-            # Put held-out scores back in the original application order.
+            # I put held-out scores back in the original application order.
             probabilities[validation_rows] = scores
             predictions.loc[validation_rows, "fold"] = fold
             fold_rows.append({
@@ -193,14 +197,14 @@ def compare_class_weights(reports_dir):
             raise RuntimeError("Every applicant needs a finite held-out score.")
         predictions[f"{variant}_probability"] = probabilities
         predictions[f"{variant}_prediction"] = (probabilities >= THRESHOLD).astype(int)
-        # Pool held-out scores to count each applicant once at the provisional cutoff.
+        # I pool held-out scores to count each applicant once at the provisional cutoff.
         pooled[variant] = evaluate_predictions(y, probabilities)
 
     folds = pd.DataFrame(fold_rows)
     groups = errors_by_sex(predictions)
     reports_dir = Path(reports_dir)
     reports_dir.mkdir(parents=True, exist_ok=True)
-    # Save both the fold summaries and row-level scores for calibration and cutoff checks.
+    # I save both the fold summaries and row-level scores for calibration and cutoff checks.
     folds.to_csv(reports_dir / "class_weight_cv_folds.csv", index=False, float_format="%.10f")
     predictions.to_csv(reports_dir / "class_weight_oof_predictions.csv", index=False, float_format="%.10f")
     groups.to_csv(reports_dir / "class_weight_fairness_by_sex.csv", index=False, float_format="%.10f")
@@ -208,6 +212,7 @@ def compare_class_weights(reports_dir):
 
 
 def main():
+    """When I run this file from the terminal, I run the comparison and say where the report was saved."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reports-dir", type=Path, default=ROOT / "reports" / "04_class_weighting")
     args = parser.parse_args()

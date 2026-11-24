@@ -1,4 +1,4 @@
-"""Checks for the group and segment error review using small fictional prediction files."""
+"""My tests for the group and segment error review using small fictional prediction files."""
 
 import json
 
@@ -13,6 +13,7 @@ from src.studies.review_validation import newcombe_gap, wilson_interval
 
 @pytest.fixture
 def files(tmp_path):
+    """This gives me made-up saved predictions and development records for these tests."""
     rng = np.random.default_rng(7)
     rows = 120
     training = pd.DataFrame({
@@ -46,6 +47,7 @@ def files(tmp_path):
 
 
 def test_group_counts_rates_and_intervals_match_a_direct_calculation(files):
+    """I check group counts, rates and ranges match a direct calculation, including missing values."""
     data = review.load_predictions(files["predictions"], files["train"])
     groups = review.group_table(data)
     assert set(groups.audit_attribute) == set(PROTECTED)
@@ -64,6 +66,7 @@ def test_group_counts_rates_and_intervals_match_a_direct_calculation(files):
 
 
 def test_gaps_use_the_largest_group_as_reference_with_newcombe_intervals(files):
+    """I check gaps are measured against the largest group, with Newcombe ranges."""
     data = review.load_predictions(files["predictions"], files["train"])
     groups = review.group_table(data)
     gaps = review.gap_table(groups)
@@ -78,6 +81,7 @@ def test_gaps_use_the_largest_group_as_reference_with_newcombe_intervals(files):
 
 
 def test_bands_measure_distance_from_each_applicants_own_fold_cutoff(files):
+    """I check closeness to the cutoff uses each applicant's own fold cutoff."""
     data = review.load_predictions(files["predictions"], files["train"])
     bands = review.band_table(data)
     for (model, cap_label), block in bands.groupby(["model", "cap_label"]):
@@ -92,6 +96,7 @@ def test_bands_measure_distance_from_each_applicants_own_fold_cutoff(files):
 
 
 def test_mismatched_labels_or_inconsistent_flags_are_refused(files, tmp_path):
+    """I check predictions whose labels or flags disagree with the records are refused."""
     changed = files["frame"].copy()
     changed.loc[0, TARGET] = 1 - changed.loc[0, TARGET]
     changed.to_csv(tmp_path / "labels.csv", index=False)
@@ -109,7 +114,9 @@ def test_mismatched_labels_or_inconsistent_flags_are_refused(files, tmp_path):
 
 
 def test_reserved_test_split_is_refused_before_any_file_is_read(files, tmp_path, monkeypatch):
+    """I check the test file is refused before any data is read."""
     def refuse(*args, **kwargs):
+        """I make the test fail if any file is read."""
         pytest.fail("A file was read before the reserved path was refused.")
     monkeypatch.setattr(review.pd, "read_csv", refuse)
     with pytest.raises(ValueError, match="(?i)reserved.*test"):
@@ -118,6 +125,7 @@ def test_reserved_test_split_is_refused_before_any_file_is_read(files, tmp_path,
 
 
 def test_review_outputs_are_reproducible_and_record_that_nothing_was_fitted(files, tmp_path):
+    """I check two runs give identical outputs and record that no model was fitted."""
     first = review.run_review(files["predictions"], files["train"], tmp_path / "first")
     review.run_review(files["predictions"], files["train"], tmp_path / "second")
     names = {path.name for path in (tmp_path / "first").iterdir()}

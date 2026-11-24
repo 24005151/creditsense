@@ -1,4 +1,4 @@
-"""Check candidate cutoff selection, provenance guards and the error trade-off."""
+"""I check candidate cutoff selection, provenance guards and the error trade-off."""
 
 import numpy as np
 import pandas as pd
@@ -11,6 +11,7 @@ from src.studies.review_false_flags import build_policy, error_counts, validate_
 
 @pytest.fixture
 def examples():
+    """This gives me a small, made-up set of predictions and development records for these tests."""
     development = pd.DataFrame({
         ID_COL: [f"APP-{index:03d}" for index in range(50)],
         TARGET: [0] * 40 + [1] * 10,
@@ -25,6 +26,7 @@ def examples():
 
 
 def test_candidate_enforces_budget_and_exposes_more_missed_defaults(examples):
+    """I check the stricter cutoff stays within its false-flag budget and shows the extra missed defaults."""
     predictions, development = examples
     data = validate_predictions(predictions, development)
     policy = build_policy(data, "2026-11-19")
@@ -39,6 +41,7 @@ def test_candidate_enforces_budget_and_exposes_more_missed_defaults(examples):
 
 
 def test_threshold_ties_are_kept_together(examples):
+    """I check tied scores are flagged together, so the budget is never exceeded."""
     predictions, development = examples
     predictions.loc[1:3, "unweighted_probability"] = 0.7
     policy = build_policy(validate_predictions(predictions, development), "2026-11-19")
@@ -48,6 +51,7 @@ def test_threshold_ties_are_kept_together(examples):
 
 
 def test_validation_aligns_predictions_by_identity(examples):
+    """I check predictions are matched to applicants by ID, not by row order."""
     predictions, development = examples
     result = validate_predictions(predictions.sample(frac=1, random_state=4), development)
     assert result[ID_COL].tolist() == development[ID_COL].tolist()
@@ -55,6 +59,7 @@ def test_validation_aligns_predictions_by_identity(examples):
 
 @pytest.mark.parametrize("corruption", ["duplicate", "unknown_id", "wrong_label", "wrong_group", "wrong_fold", "bad_score"])
 def test_provenance_and_score_corruption_is_rejected(examples, corruption):
+    """I check duplicated, unknown or invalid predictions are refused."""
     predictions, development = examples
     if corruption == "duplicate":
         predictions.loc[0, ID_COL] = predictions.loc[1, ID_COL]
@@ -73,6 +78,7 @@ def test_provenance_and_score_corruption_is_rejected(examples, corruption):
 
 
 def test_scoring_rule_includes_ties_and_uses_correct_denominators(examples):
+    """I check a score equal to the cutoff is flagged and the rates use the right denominators."""
     predictions, _ = examples
     result = error_counts(predictions, 0.6)
     assert result["fp"] == 3
@@ -84,6 +90,7 @@ def test_scoring_rule_includes_ties_and_uses_correct_denominators(examples):
 
 
 def test_candidate_metrics_keep_group_denominators_and_gaps(examples):
+    """I check group rates use each group's own denominators and the gap is worked out correctly."""
     predictions, development = examples
     policy = build_policy(validate_predictions(predictions, development), "2026-11-19")
     candidate = policy["candidate"]

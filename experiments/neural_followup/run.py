@@ -1,4 +1,4 @@
-"""Run the declared neural tuning, sigmoid calibration and additive EBM study."""
+"""I run the declared neural tuning, sigmoid calibration and additive EBM study."""
 
 import argparse
 from contextvars import ContextVar
@@ -36,13 +36,15 @@ _ACTIVE_FIT = ContextVar("neural_followup_fit", default=None)
 
 
 def _hash_indices(index):
+    """This gives me a fingerprint of the row numbers a step was fitted on, so the audit can prove which rows it saw."""
     return hashlib.sha256(np.asarray(index, dtype="<i8").tobytes()).hexdigest()
 
 
 class AuditedFeatures(ApplicationFeatures):
-    """Record the raw fitting rows before any learned transformation."""
+    """I record the raw fitting rows before any learned transformation."""
 
     def fit(self, X, y=None):
+        """I fit the shared preparation, then record which rows it was fitted on."""
         fitted = super().fit(X, y)
         active = _ACTIVE_FIT.get()
         if active is not None:
@@ -53,9 +55,10 @@ class AuditedFeatures(ApplicationFeatures):
 
 
 class AuditedMLP(MLPClassifier):
-    """Count each fitted network, including calibration's internal clones."""
+    """I count each fitted network, including calibration's internal clones."""
 
     def fit(self, X, y, sample_weight=None):
+        """I fit the network, then record which rows it was fitted on and how long it took."""
         started = time.monotonic()
         fitted = super().fit(X, y, sample_weight=sample_weight)
         active = _ACTIVE_FIT.get()
@@ -69,22 +72,26 @@ class AuditedMLP(MLPClassifier):
 
 
 def _audit_pipeline(pipeline):
+    """I swap in the preparation step that records every fit, for the leakage audit."""
     pipeline.set_params(preprocessing__features=AuditedFeatures())
     return pipeline
 
 
 def make_mlp(config, seed):
+    """This gives me a neural-network pipeline for one declared width and penalty setting, with the given seed."""
     width, alpha = CONFIGS[config]
     return _audit_pipeline(build_model_pipeline(AuditedMLP(
         hidden_layer_sizes=(width,), alpha=alpha, random_state=seed, **MLP_PARAMETERS)))
 
 
 def make_logistic():
+    """This gives me the original logistic regression pipeline, with fit recording switched on."""
     return _audit_pipeline(make_candidates()["logistic_regression"])
 
 
 def make_ebm():
     # The experiment's dependency is optional for the live Gradio application.
+    """This gives me the additive EBM pipeline, without scaling, with fit recording switched on."""
     from interpret.glassbox import ExplainableBoostingClassifier
     pipeline = build_model_pipeline(ExplainableBoostingClassifier(**EBM_PARAMETERS))
     pipeline.set_params(preprocessing__columns__numeric__scaler="passthrough")
@@ -92,13 +99,15 @@ def make_ebm():
 
 
 def make_calibrated(seed, cv_seed):
-    # Wrap the full pipeline so each calibration split learns its own preprocessing.
+    # I wrap the full pipeline so each calibration split learns its own preprocessing.
+    """This gives me the fixed network with sigmoid calibration learned on three inner folds."""
     return CalibratedClassifierCV(
         estimator=make_mlp("h8_a1", seed), method="sigmoid", ensemble=False, n_jobs=1,
         cv=StratifiedKFold(3, shuffle=True, random_state=cv_seed))
 
 
 def fit_model(estimator, X, y, context, diagnostics):
+    """I fit one estimator, stopping on non-convergence and recording what was fitted and how long it took."""
     token = _ACTIVE_FIT.set((dict(context), diagnostics))
     started = time.monotonic()
     try:
@@ -118,6 +127,7 @@ def fit_model(estimator, X, y, context, diagnostics):
 
 
 def _cutoffs(y, scores, **context):
+    """This gives me the cutoff for each allowance from one set of held-out scores, with its errors."""
     if not np.isfinite(scores).all() or np.any((scores < 0) | (scores > 1)):
         raise ValueError("Each validation row needs a finite probability between zero and one.")
     rows = []
@@ -133,6 +143,7 @@ def _cutoffs(y, scores, **context):
 
 
 def configuration_scores(inner_rows):
+    """This gives me average inner-fold results for each network setting, best first."""
     frame = pd.DataFrame(inner_rows)
     primary = frame.loc[frame.cap.eq(CAPS[0]) & frame.model.str.startswith("mlp_grid_")]
     rows = []
@@ -148,10 +159,12 @@ def configuration_scores(inner_rows):
 
 
 def select_configuration(inner_rows):
+    """This gives me the network setting with the best inner-fold result."""
     return str(configuration_scores(inner_rows).iloc[0].config)
 
 
 def _inner_scores(factory, X, y, splits, context, diagnostics):
+    """This gives me held-out scores for every inner fold, each from a model fitted on the other inner folds."""
     scores = np.full(len(X), np.nan)
     for inner_fold, (training, validation) in enumerate(splits, 1):
         estimator = factory(inner_fold)
@@ -162,10 +175,12 @@ def _inner_scores(factory, X, y, splits, context, diagnostics):
 
 
 def _write_json(path, value):
+    """I save a value as strict JSON."""
     path.write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def _read_protocol(outer_splits, inner_splits, review_date):
+    """I load the saved plan and stop if the code no longer matches it."""
     declared = json.loads(PROTOCOL_FILE.read_text())
     if (declared["configs"] != {k: list(v) for k, v in CONFIGS.items()}
             or declared["seeds"] != list(SEEDS) or declared["mlp_parameters"] != MLP_PARAMETERS
@@ -179,6 +194,7 @@ def _read_protocol(outer_splits, inner_splits, review_date):
 
 def run_study(train_file, output_dir, outer_splits=5, inner_splits=3,
               review_date="2026-11-21", include_learning=True):
+    """I run the nested neural follow-up, calibration, EBM comparison and learning curves, then save everything."""
     from experiments.neural_followup.learning import run_learning_curves
     from experiments.neural_followup.reporting import write_outputs
 
@@ -219,6 +235,7 @@ def run_study(train_file, output_dir, outer_splits=5, inner_splits=3,
     learning = pd.DataFrame()
 
     def add_outer(name, seed, config, fitted, validation, fold, selected_cutoffs):
+        """I score one outer validation fold with a fitted model and record its decisions at the inner cutoffs."""
         scores = fitted.predict_proba(X.iloc[validation])[:, 1]
         table = data.iloc[validation][[ID_COL, *PROTECTED, TARGET]].copy()
         table["fold"], table["model"], table["seed"], table["config"] = fold, name, seed, config
@@ -328,6 +345,7 @@ def run_study(train_file, output_dir, outer_splits=5, inner_splits=3,
 
 
 def main():
+    """When I run this file from the terminal, I run the study and print the pooled results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")
     parser.add_argument("--output-dir", type=Path, default=DIRECTORY / "results")

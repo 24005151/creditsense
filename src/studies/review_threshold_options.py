@@ -1,4 +1,4 @@
-"""Compare saved development scores without fitting or changing the live policy."""
+"""I compare saved development scores without fitting or changing the live policy."""
 
 import argparse
 from hashlib import sha256
@@ -38,7 +38,7 @@ OUTPUT_FILES = (
 
 
 def guard_input_path(path, forbidden_paths=()):
-    """Reject the reserved test path before any file read, including aliases."""
+    """I reject the reserved test path before any file read, including aliases."""
     candidate = Path(path)
     resolved = candidate.resolve()
     forbidden = [FINAL_TEST_PATH, *map(Path, forbidden_paths)]
@@ -50,15 +50,17 @@ def guard_input_path(path, forbidden_paths=()):
 
 
 def read_input_csv(path, forbidden_paths=()):
+    """I read a CSV after checking it is an allowed input, keeping full number precision."""
     return pd.read_csv(guard_input_path(path, forbidden_paths), float_precision="round_trip")
 
 
 def file_hash(path):
+    """This gives me the SHA-256 fingerprint of an allowed input file."""
     return sha256(guard_input_path(path).read_bytes()).hexdigest()
 
 
 def validate_saved_scores(predictions, development, score_columns):
-    """Match every score, fold and audit value to the development identities."""
+    """I match every score, fold and audit value to the development identities."""
     if not set(PROTECTED).issubset(predictions.columns) or not set(PROTECTED).issubset(development.columns):
         raise ValueError("All five saved audit attributes are required.")
     if not score_columns or not set(score_columns).issubset(predictions.columns):
@@ -89,6 +91,7 @@ def validate_saved_scores(predictions, development, score_columns):
 
 
 def metric_counts(labels, scores, cutoff):
+    """This gives me confusion-matrix counts and rates at one cutoff, after checking labels and scores are valid."""
     labels, scores = np.asarray(labels), np.asarray(scores, dtype=float)
     if labels.ndim != 1 or scores.ndim != 1 or labels.shape != scores.shape:
         raise ValueError("Labels and scores must be aligned one-dimensional arrays.")
@@ -110,6 +113,7 @@ def metric_counts(labels, scores, cutoff):
 
 
 def audit_groups(data, attribute):
+    """This gives me the group each applicant belongs to for one audit attribute; age goes into fixed bands."""
     if attribute == "age_years":
         # Fixed descriptive age bands, independent of model scores and outcomes.
         values = pd.cut(data[attribute], [-np.inf, 25, 35, 45, 55, 65, np.inf], right=False,
@@ -119,6 +123,7 @@ def audit_groups(data, attribute):
 
 
 def fixed_cutoff_results(data, cutoffs=FIXED_CUTOFFS):
+    """This gives me errors at each fixed cutoff, overall and for every audit group."""
     rows, groups = [], []
     for cutoff in cutoffs:
         result = dict(cutoff=float(cutoff), **metric_counts(data[TARGET], data.unweighted_probability, cutoff))
@@ -138,6 +143,7 @@ def fixed_cutoff_results(data, cutoffs=FIXED_CUTOFFS):
 
 
 def matched_budget_results(development, models, max_false_flags):
+    """This gives me each model's errors at the cutoff that gives it the same false-flag allowance."""
     rows = []
     labels = development[TARGET].to_numpy()
     if not isinstance(max_false_flags, int) or not 0 <= max_false_flags <= int((labels == 0).sum()):
@@ -159,6 +165,7 @@ def matched_budget_results(development, models, max_false_flags):
 
 
 def review_route_results(data, candidate_cutoff):
+    """This gives me workload and outcomes in each score band above the candidate cutoff, for a review route."""
     boundaries = [0, candidate_cutoff, 0.6, 0.65, np.inf]
     labels = ["Below the current 55.75% candidate", "55.75% to below 60%", "60% to below 65%", "65% and above"]
     scores = data.unweighted_probability
@@ -181,6 +188,7 @@ def review_route_results(data, candidate_cutoff):
 
 
 def verify_current_policy(policy, source_paths, data):
+    """I check the saved logistic policy still matches the files it was built from."""
     if policy.get("status") != "provisional_development_candidate" or policy.get("test_set_used") is not False:
         raise ValueError("The current policy must remain a documented development candidate.")
     for key, path in [("source_predictions_sha256", source_paths["class_weight_predictions"]),
@@ -210,10 +218,12 @@ def verify_current_policy(policy, source_paths, data):
 
 
 def _percent(value):
+    """This gives me a rate as a percentage, or a dash when there is no value."""
     return f"{value:.2%}" if value is not None and pd.notna(value) else "—"
 
 
 def write_report(path, fixed, matched, route, study_date):
+    """I write the cutoff options report."""
     ref, current = fixed.iloc[0], fixed.iloc[1]
     lines = [
         "# Cutoff options and a proposed review route", "", f"Study date: {study_date}", "",
@@ -321,6 +331,7 @@ def write_report(path, fixed, matched, route, study_date):
 
 
 def plot_tradeoff(path, fixed):
+    """I plot false flags and caught defaults against the cutoff."""
     import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.5), layout="constrained")
@@ -342,8 +353,9 @@ def plot_tradeoff(path, fixed):
 
 
 def run_study(output_dir=REPORTS, protocol_path=PROTOCOL_PATH, source_paths=None):
+    """I run every comparison from saved predictions, after checking each input, and save the results."""
     paths = dict(SOURCE_NAMES if source_paths is None else source_paths)
-    # Resolve and guard every input before reading any of them.
+    # I resolve and guard every input before reading any of them.
     paths = {name: guard_input_path(path) for name, path in paths.items()}
     protocol_path = guard_input_path(protocol_path)
     protocol_hash = file_hash(protocol_path)
@@ -425,6 +437,7 @@ def run_study(output_dir=REPORTS, protocol_path=PROTOCOL_PATH, source_paths=None
 
 
 def main():
+    """When I run this file from the terminal, I run the study and summarise what was saved."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=REPORTS)
     parser.add_argument("--protocol", type=Path, default=PROTOCOL_PATH)

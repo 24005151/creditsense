@@ -1,8 +1,13 @@
-"""Test a loan-affordability ratio for both models and monotone shape constraints for the EBM.
+"""I test a loan-affordability ratio for both models and monotone shape constraints for the EBM.
 
-Six prespecified series share the nested folds and cutoff rule of the 21 November follow-up.
-Nothing here changes the live app, saved model, SHAP reference or cutoff policy, and the
-reserved test split is never read. Run from the project root with
+This is the study I used to choose the final model. Six series, fixed in protocol.json before fitting, share the
+nested folds and cutoff rule of the 21 November follow-up:
+- Outer level: five stratified folds (seed 42); each is held out once and never used for any choice.
+- Inner level: within the other four folds only, three inner folds give held-out scores, and each series' cutoffs
+  for the 5% and 2.5% allowances are chosen from them.
+- Each series is refitted on the four outer folds and its inner cutoffs are applied unchanged to the held-out fold.
+Nothing here changes the live app, saved model or cutoff policy, and the reserved test split is never read.
+Run from the project root with
 OMP_NUM_THREADS=1 python -m experiments.affordability_monotone.run
 """
 
@@ -31,6 +36,8 @@ from src.studies.tune_logistic_policy import validate_training_path
 DIRECTORY = ROOT / "experiments" / "affordability_monotone"
 PROTOCOL_FILE = DIRECTORY / "protocol.json"
 RESULTS_DIR = DIRECTORY / "results"
+# The six models compared: logistic regression and the EBM, each with and without the repayment ratio, and the EBM
+# with monotone constraints, with and without the ratio.
 SERIES = ("logistic_baseline", "logistic_affordability", "ebm_baseline", "ebm_affordability",
           "ebm_monotone", "ebm_affordability_monotone")
 LABELS = {"logistic_baseline": "Logistic baseline", "logistic_affordability": "Logistic + affordability",
@@ -39,23 +46,27 @@ LABELS = {"logistic_baseline": "Logistic baseline", "logistic_affordability": "L
 BASELINE_OF = {"logistic_baseline": "logistic_baseline", "logistic_affordability": "logistic_baseline",
                "ebm_baseline": "ebm_baseline", "ebm_affordability": "ebm_baseline",
                "ebm_monotone": "ebm_baseline", "ebm_affordability_monotone": "ebm_baseline"}
+# Each monotone EBM is a constrained copy of this unconstrained fit, so the pair differ only by the constraint.
 UNCONSTRAINED_OF = {"ebm_monotone": "ebm_baseline", "ebm_affordability_monotone": "ebm_affordability"}
-CAPS = (0.05, 0.025)
+CAPS = (0.05, 0.025)  # false-flag allowances: at most 5% or 2.5% of non-defaulters flagged
 CAP_LABELS = {0.05: "5pct", 0.025: "2_5pct"}
 AFFORDABILITY = "repayment_to_monthly_income"
 INCREASING = ("num_late_payments_24m", "existing_debt_gbp", "debt_to_annual_income", "monthly_expenses_gbp",
               "expenses_to_monthly_income", "loan_amount_gbp", AFFORDABILITY)
 DECREASING = ("annual_income_gbp", "savings_balance_gbp")
+# Loan effects I follow in every series, to see how the new ratio changes the term and amount effects.
 TRACKED_TERMS = ("loan_term_months", "loan_amount_gbp", AFFORDABILITY)
 
 
 class AffordabilityFeatures(ApplicationFeatures):
-    """Keep the existing features and optionally add the loan's monthly repayment share of income."""
+    """I keep the existing features and optionally add the loan's monthly repayment share of income."""
 
     def __init__(self, affordability=False):
+        """I choose whether to add the repayment-to-income ratio."""
         self.affordability = affordability
 
     def transform(self, X):
+        """I apply the shared preparation, then add the ratio if this series uses it."""
         frame = super().transform(X)
         if self.affordability:
             # Principal only: no interest rate is supplied, so this understates the true repayment.
@@ -65,6 +76,7 @@ class AffordabilityFeatures(ApplicationFeatures):
         return frame
 
     def get_feature_names_out(self, input_features=None):
+        """This gives me the shared column names, plus the ratio if this series uses it."""
         names = list(super().get_feature_names_out(input_features))
         if self.affordability:
             names.append(AFFORDABILITY)
@@ -72,19 +84,22 @@ class AffordabilityFeatures(ApplicationFeatures):
 
 
 def is_ebm(series):
+    """This tells me whether a series is one of the four EBMs."""
     return series.startswith("ebm")
 
 
 def make_pipeline(series):
-    """Return an unfitted pipeline for a non-monotone series."""
+    """This gives me an unfitted pipeline for a non-monotone series."""
     if series not in SERIES or series in UNCONSTRAINED_OF:
         raise ValueError("Monotone series are derived from a fitted EBM, not built directly.")
     if is_ebm(series):
+        # The EBM groups values into ranges, so it skips scaling; logistic regression keeps it.
         from interpret.glassbox import ExplainableBoostingClassifier
         pipeline = build_model_pipeline(ExplainableBoostingClassifier(**EBM_PARAMETERS))
         pipeline.set_params(preprocessing__columns__numeric__scaler="passthrough")
     else:
         pipeline = build_model_pipeline().set_params(model__C=1.0, model__class_weight=None)
+    # Series with "affordability" in the name add the repayment ratio to the numeric columns.
     affordability = "affordability" in series
     pipeline.set_params(preprocessing__features=AffordabilityFeatures(affordability))
     if affordability:
@@ -95,11 +110,12 @@ def make_pipeline(series):
 
 
 def input_names(pipeline):
+    """This gives me transformed input names without their preparation-step prefix, in model order."""
     return [name.split("__", 1)[1] for name in pipeline.named_steps["preprocessing"].get_feature_names_out()]
 
 
 def monotonize(pipeline):
-    """Apply the declared directions to a fitted additive EBM, in place."""
+    """I apply the declared directions to a fitted additive EBM, in place."""
     model = pipeline.named_steps["model"]
     for index, name in enumerate(input_names(pipeline)):
         if tuple(model.term_features_[index]) != (index,):
@@ -110,7 +126,7 @@ def monotonize(pipeline):
 
 
 def fit_all(X, y):
-    """Fit each distinct pipeline once; each monotone EBM is a constrained copy of its unconstrained fit."""
+    """I fit each distinct pipeline once; each monotone EBM is a constrained copy of its unconstrained fit."""
     fitted = {}
     for series in SERIES:
         if series in UNCONSTRAINED_OF:
@@ -121,13 +137,14 @@ def fit_all(X, y):
 
 
 def direction_changes(scores):
+    """I count how often a curve switches between rising and falling, ignoring flat steps."""
     steps = np.diff(np.asarray(scores, dtype=float))
     signs = np.sign(steps[np.abs(steps) > 1e-12])
     return int((np.diff(signs) != 0).sum())
 
 
 def term_diagnostics(fitted, fold):
-    """Record constrained-term shapes for EBMs and tracked loan effects for every series."""
+    """I record constrained-term shapes for EBMs and tracked loan effects for every series."""
     rows = []
     for series, pipeline in fitted.items():
         names, model = input_names(pipeline), pipeline.named_steps["model"]
@@ -150,7 +167,12 @@ def term_diagnostics(fitted, fold):
 
 
 def choose_inner_cutoffs(X, y, outer_fold, inner_splits=3):
-    """Use only outer training rows to set every series' two cutoffs."""
+    """I choose every series' two cutoffs using only the outer training rows passed in.
+
+    The rows are split into three inner folds. Each inner fold is scored by models fitted on the other two, giving
+    held-out scores for every outer training row, and each cutoff is chosen from those scores. The outer validation
+    rows are not passed to this function at all, so they cannot influence the cutoffs.
+    """
     y = y.astype(int)
     splits = list(StratifiedKFold(inner_splits, shuffle=True, random_state=RANDOM_STATE + outer_fold).split(X, y))
     scores = {series: np.full(len(X), np.nan) for series in SERIES}
@@ -164,6 +186,7 @@ def choose_inner_cutoffs(X, y, outer_fold, inner_splits=3):
             raise RuntimeError("Each inner validation row needs a finite held-out probability.")
         cutoffs[series] = {}
         for cap in CAPS:
+            # The allowance is counted on the inner rows: e.g. 5% of their non-defaulters, rounded down.
             budget = _budget(int(y.eq(0).sum()), cap)
             cutoff = float(cutoff_for_budget(scores[series], y.to_numpy(), budget))
             metrics = _metrics(y, scores[series], scores[series] >= cutoff)
@@ -176,6 +199,7 @@ def choose_inner_cutoffs(X, y, outer_fold, inner_splits=3):
 
 
 def _read_protocol(outer_splits, inner_splits, review_date):
+    """I load protocol.json and stop if the code no longer matches the plan fixed before fitting."""
     protocol = json.loads(PROTOCOL_FILE.read_text())
     if (protocol["series"] != list(SERIES) or protocol["ebm_parameters"] != EBM_PARAMETERS
             or protocol["affordability_feature"]["name"] != AFFORDABILITY
@@ -194,6 +218,7 @@ def _read_protocol(outer_splits, inner_splits, review_date):
 
 
 def _summaries(predictions, folds):
+    """This gives me pooled results for each series and allowance, with paired fold differences from its baseline."""
     rows = []
     for cap in CAPS:
         cap_label = CAP_LABELS[cap]
@@ -215,6 +240,7 @@ def _summaries(predictions, folds):
 
 
 def _gap_rows(groups):
+    """This gives me the Female minus Male and Renting minus Mortgage false-positive-rate gaps for each series."""
     rows = []
     for (series, cap_label), block in groups.groupby(["series", "cap_label"], sort=False):
         for attribute, first, second in [("sex", "Female", "Male"), ("housing_status", "Renting", "Mortgage")]:
@@ -229,6 +255,7 @@ def _gap_rows(groups):
 
 
 def _write_report(path, metadata, summary, gaps, terms):
+    """I write the affordability and monotone EBM report."""
     lines = ["# Affordability ratio and monotone EBM", "", f"Study date: {metadata['review_date']}", "",
              "The brief names affordability ratios as feature engineering to justify. My two ratios compare existing debt and "
              "expenses with income, but neither includes the loan being applied for. I also found that the EBM's learned curve "
@@ -316,6 +343,7 @@ def _write_report(path, metadata, summary, gaps, terms):
 
 
 def _findings(summary, gaps, terms):
+    """This gives me the headline findings for the report, worked out from the tables."""
     lines = []
     primary = summary.loc[summary.cap.eq(CAPS[0])].set_index("series")
     secondary = summary.loc[summary.cap.eq(CAPS[1])].set_index("series")
@@ -333,6 +361,7 @@ def _findings(summary, gaps, terms):
                      f"{first.average_precision_paired_mean_difference:+.4f} on average across folds.")
         lines.append("")
     def effect(series, term):
+        """This gives me the average loan effect: an EBM curve's first-to-last change, or the logistic coefficient."""
         block = terms.loc[terms.series.eq(series) & terms.term.eq(term)]
         return (block.last_bin_score - block.first_bin_score).mean() if is_ebm(series) else block.coefficient.mean()
     for family, name in [("logistic", "logistic regression"), ("ebm", "the EBM")]:
@@ -353,7 +382,9 @@ def _findings(summary, gaps, terms):
 
 def run_study(train_file=PROCESSED_DIR / "train.csv", output_dir=RESULTS_DIR, outer_splits=5, inner_splits=3,
               review_date="2026-11-22"):
+    """I run the nested comparison of all six series and save every result, the report and its provenance."""
     date.fromisoformat(review_date)
+    # I refuse the reserved test file before anything else happens.
     train_file = validate_training_path(train_file)
     if outer_splits < 2 or inner_splits < 2:
         raise ValueError("Both validation levels require at least two folds.")
@@ -366,9 +397,11 @@ def run_study(train_file=PROCESSED_DIR / "train.csv", output_dir=RESULTS_DIR, ou
     if not data[TARGET].isin([0, 1]).all() or data[TARGET].nunique() != 2:
         raise ValueError("Development labels must contain both 0 and 1 without missing values.")
     X, y = select_model_inputs(data), data[TARGET].astype(int)
+    # The outer folds use the project seed, so they are the same folds as the other studies and the final model.
     splits = list(StratifiedKFold(outer_splits, shuffle=True, random_state=RANDOM_STATE).split(X, y))
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    # Fingerprints of the code and data used, saved before fitting so the run can be traced afterwards.
     sources = ["experiments/affordability_monotone/run.py", "experiments/neural_followup/run.py",
                "src/core/config.py", "src/core/preprocessing.py", "src/model/train_baseline.py",
                "src/studies/compare_savings_features.py", "src/studies/review_validation.py",
@@ -392,8 +425,10 @@ def run_study(train_file=PROCESSED_DIR / "train.csv", output_dir=RESULTS_DIR, ou
             predictions[f"{series}_{CAP_LABELS[cap]}_cutoff"] = np.nan
             predictions[f"{series}_{CAP_LABELS[cap]}_prediction"] = -1
     fold_rows, inner_rows, term_rows = [], [], []
+    # The outer loop: choose cutoffs inside the training folds, refit, then score the untouched validation fold.
     for fold, (fit_rows, validation_rows) in enumerate(splits, 1):
         print(f"Outer fold {fold}/{outer_splits}: inner cutoffs for six series", flush=True)
+        # Only the outer training rows go in, so the validation fold plays no part in choosing the cutoffs.
         inner = choose_inner_cutoffs(X.iloc[fit_rows], y.iloc[fit_rows], fold, inner_splits)
         inner_rows.extend(inner["results"])
         fitted = fit_all(X.iloc[fit_rows], y.iloc[fit_rows])
@@ -403,6 +438,7 @@ def run_study(train_file=PROCESSED_DIR / "train.csv", output_dir=RESULTS_DIR, ou
             scores = pipeline.predict_proba(X.iloc[validation_rows])[:, 1]
             predictions.loc[validation_rows, f"{series}_probability"] = scores
             for cap in CAPS:
+                # I apply the cutoff chosen in the inner folds, unchanged.
                 cutoff = inner["cutoffs"][series][cap]
                 flags = (scores >= cutoff).astype(int)
                 prefix = f"{series}_{CAP_LABELS[cap]}"
@@ -412,6 +448,7 @@ def run_study(train_file=PROCESSED_DIR / "train.csv", output_dir=RESULTS_DIR, ou
                                       fit_rows=len(fit_rows), validation_rows=len(validation_rows), cutoff=cutoff,
                                       **_metrics(y.iloc[validation_rows], scores, flags)))
     folds, inner_results, terms = pd.DataFrame(fold_rows), pd.DataFrame(inner_rows), pd.DataFrame(term_rows)
+    # Pooled results: calibration and errors for every audit group, for each series and allowance.
     calibration, group_rows = [], []
     for series in SERIES:
         scores = predictions[f"{series}_probability"]
@@ -449,6 +486,7 @@ def run_study(train_file=PROCESSED_DIR / "train.csv", output_dir=RESULTS_DIR, ou
 
 
 def main():
+    """When I run this file from the terminal, I run the study and print the pooled results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")
     parser.add_argument("--output-dir", type=Path, default=RESULTS_DIR)

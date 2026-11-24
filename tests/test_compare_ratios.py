@@ -1,4 +1,4 @@
-"""Feature-isolation and fold-isolation checks for the ratio ablation."""
+"""My feature-isolation and fold-isolation tests for the ratio ablation."""
 
 from collections import Counter
 import hashlib
@@ -29,7 +29,8 @@ REPORT_FILES = {
 
 @pytest.fixture
 def applicants():
-    # Use synthetic records with both target classes and separate audit fields.
+    # I use synthetic records with both target classes and separate audit fields.
+    """This gives me a small set of made-up applications for fast test runs."""
     rows = []
     for index in range(20):
         no_account = index % 5 == 0
@@ -57,7 +58,8 @@ def applicants():
 
 
 def prediction_scores(labels, probabilities):
-    # Recalculate the exported scores directly from labels and probabilities.
+    # I recalculate the exported scores directly from labels and probabilities.
+    """This gives me expected scores at the 50% reference, worked out directly for comparison."""
     predicted = (np.asarray(probabilities) >= 0.5).astype(int)
     tn, fp, fn, tp = confusion_matrix(labels, predicted, labels=[0, 1]).ravel()
     return {
@@ -73,6 +75,7 @@ def prediction_scores(labels, probabilities):
 
 
 def test_variants_drop_only_the_two_ratio_features(applicants):
+    """I check the without-ratios variant drops only the two ratios."""
     variants = comparison.make_variants()
     assert set(variants) == VARIANTS
     with_ratios = variants["with_ratios"]
@@ -115,6 +118,7 @@ def test_variants_drop_only_the_two_ratio_features(applicants):
 
 @pytest.mark.parametrize("variant", sorted(VARIANTS))
 def test_validation_values_do_not_change_imputation_or_scaling(applicants, variant):
+    """I check records being scored never change the fill values or the scaling."""
     fit = applicants.iloc[:10].copy()
     fit["has_savings_account"] = "No"
     fit["savings_balance_gbp"] = 0.0
@@ -134,7 +138,7 @@ def test_validation_values_do_not_change_imputation_or_scaling(applicants, varia
     # The scaler should learn from the completed training values, including imputed balances.
     assert scaler.mean_[savings_position] == 60.0
     assert scaler.mean_[address_position] == pytest.approx(5.8)
-    # Save the training statistics before scoring validation rows with much larger values.
+    # I save the training statistics before scoring validation rows with much larger values.
     expected_mean, expected_scale = scaler.mean_.copy(), scaler.scale_.copy()
     validation = applicants.iloc[10:].copy()
     validation["has_savings_account"] = "Yes"
@@ -159,6 +163,7 @@ def test_validation_values_do_not_change_imputation_or_scaling(applicants, varia
 
 @pytest.mark.parametrize("kind", ["named", "mixed_case", "symlink", "configured_symlink"])
 def test_final_test_split_is_refused_before_reading(tmp_path, monkeypatch, kind):
+    """I check the test file is refused, under any spelling, before any data is read."""
     processed = tmp_path / "processed"
     processed.mkdir()
     monkeypatch.setattr(comparison, "PROCESSED_DIR", processed)
@@ -169,11 +174,12 @@ def test_final_test_split_is_refused_before_reading(tmp_path, monkeypatch, kind)
         target_dir.mkdir(exist_ok=True)
         final_test = target_dir / "test.csv"
         final_test.write_text("The final split must not be read.\n")
-        # Reject the path if it resolves to the reserved split, regardless of its name.
+        # I reject the path if it resolves to the reserved split, regardless of its name.
         supplied = tmp_path / "apparently_training.csv"
         supplied.symlink_to(final_test)
 
     def unexpected_read(*args, **kwargs):
+        """I make the test fail if any CSV is read before the refusal."""
         pytest.fail("The final test split must be refused before pd.read_csv is called.")
 
     monkeypatch.setattr(comparison.pd, "read_csv", unexpected_read)
@@ -183,18 +189,21 @@ def test_final_test_split_is_refused_before_reading(tmp_path, monkeypatch, kind)
 
 
 def test_reproducible_paired_oof_results_fit_only_training_folds(tmp_path, monkeypatch, applicants):
+    """I check two runs match exactly and every fit uses only its training fold."""
     training = tmp_path / "train.csv"
     applicants.to_csv(training, index=False)
     original_read_csv, original_fit = pd.read_csv, Pipeline.fit
     dataset_reads, fitted_pipelines = [], []
 
     def training_only(path, *args, **kwargs):
+        """I make the test fail if any file other than the training file is opened."""
         assert Path(path).resolve() == training.resolve(), "An unrequested dataset was opened."
         dataset_reads.append(Path(path).resolve())
         return original_read_csv(path, *args, **kwargs)
 
-    # Save which rows reached each real pipeline fit.
+    # I save which rows reached each real pipeline fit.
     def record_fit(self, records, y=None, **kwargs):
+        """I record the rows each pipeline was fitted on, then fit as normal."""
         fitted = original_fit(self, records, y, **kwargs)
         if "preprocessing" in self.named_steps:
             fitted_pipelines.append((records.copy(), self))
@@ -266,7 +275,7 @@ def test_reproducible_paired_oof_results_fit_only_training_folds(tmp_path, monke
         savings_median = holders.median()
         address_median = records["years_at_current_address"].median()
         assert features.savings_median_ == savings_median
-        # Rebuild the numeric inputs from the observed fit rows to check what the scaler learned.
+        # I rebuild the numeric inputs from the observed fit rows to check what the scaler learned.
         expected_numeric = records[NUMERIC_COLUMNS].copy()
         expected_numeric["savings_balance_gbp"] = expected_numeric["savings_balance_gbp"].fillna(savings_median)
         expected_numeric["years_at_current_address"] = expected_numeric["years_at_current_address"].fillna(address_median)
@@ -304,7 +313,7 @@ def test_reproducible_paired_oof_results_fit_only_training_folds(tmp_path, monke
     for filename, digest in metadata["source_sha256"].items():
         assert digest == hashlib.sha256((Path(comparison.__file__).parents[1] / filename).read_bytes()).hexdigest()
 
-    # Check the differences in the report using scores paired on the same fold.
+    # I check the differences in the report using scores paired on the same fold.
     report = (tmp_path / "first/ratio_ablation.md").read_text()
     table_rows = [
         [cell.strip() for cell in line.strip("|").split("|")]

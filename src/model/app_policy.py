@@ -1,4 +1,4 @@
-"""Load the provisional app cutoffs without reading development records."""
+"""I load the provisional app cutoffs without reading development records."""
 
 from functools import lru_cache
 from hashlib import sha256
@@ -15,7 +15,7 @@ MODEL_PATH = MODELS_DIR / "logistic_baseline.joblib"
 
 @lru_cache(maxsize=1)
 def load_app_policy(policy_path=POLICY_PATH, model_path=MODEL_PATH):
-    """Refuse a policy that is missing or belongs to a different saved model."""
+    """I refuse a policy that is missing or belongs to a different saved model."""
     policy = json.loads(Path(policy_path).read_text(encoding="utf-8"))
     if policy.get("status") != "provisional_development_candidate":
         raise ValueError("The app needs a documented provisional development policy.")

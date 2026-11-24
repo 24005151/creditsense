@@ -1,4 +1,4 @@
-"""Recount and present the separate development experiments."""
+"""I recount and present the separate development experiments."""
 
 from pathlib import Path
 
@@ -26,20 +26,23 @@ METRICS = ("tp", "fp", "fn", "tn", "precision", "recall", "false_positive_rate",
 
 
 def family(name):
+    """This gives me a model's family name, without its seed."""
     return name.rsplit("_seed_", 1)[0] if "_seed_" in name else name
 
 
 def model_order(name):
+    """This is the sort key that keeps each family together in a fixed order."""
     return FAMILY_ORDER.index(family(name)), name
 
 
 def label(name):
+    """This gives me a readable model name, with its seed if it has one."""
     base = LABELS[family(name)]
     return f"{base}, seed {name.rsplit('_', 1)[1]}" if "_seed_" in name else base
 
 
 def recount(labels, probabilities, predictions):
-    """Calculate saved-score metrics independently of the experiment runner."""
+    """I calculate saved-score metrics independently of the experiment runner."""
     labels = np.asarray(labels, dtype=int)
     probabilities = np.asarray(probabilities, dtype=float)
     predictions = np.asarray(predictions, dtype=int)
@@ -66,7 +69,7 @@ def recount(labels, probabilities, predictions):
 
 
 def summarise(predictions, folds):
-    """Validate row coverage and recount outcomes, groups and calibration bins."""
+    """I validate row coverage and recount outcomes, groups and calibration bins."""
     required = {ID_COL, TARGET, *PROTECTED, "model", "fold", "probability"}
     if not required.issubset(predictions):
         raise ValueError("Prediction evidence is missing required identity, audit or score columns.")
@@ -140,6 +143,7 @@ def summarise(predictions, folds):
 
 
 def plot_tradeoff(path, summary):
+    """I plot false flags against caught defaults for every model at both allowances."""
     figure, axes = plt.subplots(1, 2, figsize=(13, 6.5))
     markers = {42: "o", 43: "^", 44: "s"}
     for axis, (cap, _) in zip(axes, CAPS):
@@ -180,6 +184,7 @@ def plot_tradeoff(path, summary):
 
 
 def plot_learning(path, learning):
+    """I plot training and validation scores against training size for logistic regression and the fixed network."""
     figure, axes = plt.subplots(1, 2, figsize=(12, 5.8))
     work = learning.copy()
     work["series"] = np.where(work.model.eq("logistic_regression"), "Logistic", "Fixed MLP")
@@ -206,6 +211,7 @@ def plot_learning(path, learning):
 
 
 def plot_calibration(path, calibration):
+    """I plot predicted against observed default rates for each model."""
     figure, axis = plt.subplots(figsize=(8, 6.5))
     axis.plot([0, 1], [0, 1], linestyle="--", color="#777777", label="Perfect agreement")
     for name in sorted(calibration.model.unique(), key=model_order):
@@ -226,10 +232,12 @@ def plot_calibration(path, calibration):
 
 
 def _seed_cell(values, digits=1):
+    """This gives me a table cell giving the mean across seeds with its range."""
     return f"{values.mean():.{digits}f} [{values.min():.{digits}f}–{values.max():.{digits}f}]"
 
 
 def write_report(path, metadata, summary, selection, learning, events):
+    """I write the neural follow-up report."""
     when = metadata.get("date", metadata.get("review_date", "2026-11-21"))
     primary = summary.loc[summary.cap.eq(0.05)]
     fixed = primary.loc[primary.family.eq("mlp_fixed")]
@@ -295,6 +303,7 @@ def write_report(path, metadata, summary, selection, learning, events):
         neural = full.loc[full.model.str.startswith("mlp_")]
         logistic = full.loc[full.model.eq("logistic_regression")]
         def curve_mean(frame, partition, metric):
+            """This gives me the mean of one metric for one partition of the learning curves."""
             return float(frame.loc[frame.partition.eq(partition), metric].mean())
         interpretation = (
             f"At the full outer-training size, the fixed network's mean training average precision was {curve_mean(neural, 'training', 'average_precision'):.4f}, compared with {curve_mean(neural, 'validation', 'average_precision'):.4f} on validation. Its Brier scores were {curve_mean(neural, 'training', 'brier_score'):.4f} and {curve_mean(neural, 'validation', 'brier_score'):.4f}. This substantial training–validation gap is evidence of overfitting for the fixed eight-unit, alpha=1 configuration on these partitions. Logistic regression's corresponding AP values were {curve_mean(logistic, 'training', 'average_precision'):.4f} and {curve_mean(logistic, 'validation', 'average_precision'):.4f}. The curves diagnose the fixed network; they do not measure a training–validation gap for the tuned version."
@@ -305,7 +314,7 @@ def write_report(path, metadata, summary, selection, learning, events):
 
 
 def write_outputs(output_dir, metadata, predictions, folds, inner, selection, learning, events, ebm_terms):
-    """Save independently checked tables and readable experiment evidence."""
+    """I save independently checked tables and readable experiment evidence."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     summary, seeds, groups, calibration, paired = summarise(predictions, folds)

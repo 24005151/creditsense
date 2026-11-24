@@ -1,4 +1,4 @@
-"""Checks for individual scores, explanations and supported applicant inputs."""
+"""My tests for individual scores, explanations and supported applicant inputs."""
 
 from copy import deepcopy
 from math import exp
@@ -18,6 +18,7 @@ from src.model.predict_applicant import (
 
 @pytest.fixture
 def application():
+    """This gives me a fresh copy of the earlier flagged example for each test."""
     return deepcopy(FICTIONAL_APPLICANTS["Flagged example"])
 
 
@@ -26,6 +27,7 @@ def application():
     ("Lower-score example", 0.43269430, False),
 ])
 def test_saved_model_reproduces_both_fictional_examples(example, probability, flagged):
+    """I check the earlier logistic model still gives both examples their recorded scores."""
     result = assess_applicant(deepcopy(FICTIONAL_APPLICANTS[example]))
     assert result["probability"] == pytest.approx(probability, abs=1e-8)
     assert result["flagged"] == flagged
@@ -33,6 +35,7 @@ def test_saved_model_reproduces_both_fictional_examples(example, probability, fl
 
 
 def test_each_transformed_term_reconstructs_the_actual_score(application):
+    """I check the 47 logistic contributions add up to the model's own score."""
     result = assess_applicant(application)
     terms = result["contributions"]
     assert len(terms) == 47
@@ -51,6 +54,7 @@ def test_each_transformed_term_reconstructs_the_actual_score(application):
 
 
 def test_cutoff_tie_is_flagged_and_changing_cutoff_keeps_the_score(application):
+    """I check a score equal to the cutoff is flagged and changing the cutoff never changes the score."""
     original = assess_applicant(application)
     tied = assess_applicant(application, cutoff=original["probability"])
     higher = assess_applicant(application, cutoff=0.9)
@@ -61,15 +65,18 @@ def test_cutoff_tie_is_flagged_and_changing_cutoff_keeps_the_score(application):
 
 
 def test_scoring_keeps_the_record_and_fitted_imputation_unchanged(application, monkeypatch):
+    """I check scoring changes neither the submitted record nor the saved fill values."""
     original = deepcopy(application)
     pipeline = load_pipeline()
     features = pipeline.named_steps["preprocessing"].named_steps["features"]
     savings_median = features.savings_median_
 
     def refuse_fit(*args, **kwargs):
+        """I make the test fail if scoring tries to fit a model."""
         raise AssertionError("Applicant scoring must use the fitted model.")
 
     def refuse_data(*args, **kwargs):
+        """I make the test fail if scoring tries to read a data file."""
         raise AssertionError("Applicant scoring must not read training or final-test CSVs.")
 
     monkeypatch.setattr(LogisticRegression, "fit", refuse_fit)
@@ -80,6 +87,7 @@ def test_scoring_keeps_the_record_and_fitted_imputation_unchanged(application, m
 
 
 def test_missing_optional_values_use_saved_imputation(application):
+    """I check the two optional blanks are filled and still give a valid score."""
     application["savings_balance_gbp"] = None
     application["years_at_current_address"] = None
     result = assess_applicant(application)
@@ -108,12 +116,14 @@ def test_missing_optional_values_use_saved_imputation(application):
     ("loan_term_months", 1.5),
 ])
 def test_invalid_applications_are_rejected(application, field, value):
+    """I check each kind of invalid entry is refused."""
     application[field] = value
     with pytest.raises(ValueError):
         assess_applicant(application)
 
 
 def test_missing_required_input_is_rejected(application):
+    """I check a missing required field is refused."""
     del application["annual_income_gbp"]
     with pytest.raises(ValueError):
         assess_applicant(application)
@@ -125,12 +135,14 @@ def test_missing_required_input_is_rejected(application):
     {"employment_status": "Unemployed", "months_in_current_job": 1},
 ])
 def test_inconsistent_structural_zeros_are_rejected(application, changes):
+    """I check records that contradict a structural zero are refused."""
     application.update(changes)
     with pytest.raises(ValueError):
         assess_applicant(application)
 
 
 def test_recorded_structural_zeros_remain_valid(application):
+    """I check correct structural zeros are accepted."""
     application.update({
         "has_savings_account": "No", "savings_balance_gbp": 0,
         "employment_status": "Unemployed", "months_in_current_job": 0,
@@ -142,11 +154,13 @@ def test_recorded_structural_zeros_remain_valid(application):
 
 @pytest.mark.parametrize("cutoff", [-0.1, 1.1, float("nan"), float("inf")])
 def test_invalid_cutoffs_are_rejected(application, cutoff):
+    """I check cutoffs outside 0 to 1, or not numbers, are refused."""
     with pytest.raises(ValueError):
         assess_applicant(application, cutoff=cutoff)
 
 
 def test_model_loads_from_a_different_working_directory(application, tmp_path, monkeypatch):
+    """I check the saved model loads whichever folder the command starts in."""
     load_pipeline.cache_clear()
     monkeypatch.chdir(tmp_path)
     try:
@@ -157,6 +171,7 @@ def test_model_loads_from_a_different_working_directory(application, tmp_path, m
 
 
 def test_grouped_reasons_preserve_every_contribution(application):
+    """I check grouping into reasons keeps every contribution, so the totals still match."""
     result = assess_applicant(application)
     reasons = result["reasons"]
     assert len(reasons) == 19
@@ -169,6 +184,7 @@ def test_grouped_reasons_preserve_every_contribution(application):
 
 
 def test_imputation_notes_report_the_exact_saved_values(application):
+    """I check the notes about filled blanks quote the exact saved values."""
     pipeline = load_pipeline()
     preprocessor = pipeline.named_steps["preprocessing"]
     application["savings_balance_gbp"] = None
@@ -183,6 +199,7 @@ def test_imputation_notes_report_the_exact_saved_values(application):
 
 
 def test_a_positive_term_cannot_make_a_negative_group_an_adverse_reason(application):
+    """I check a group that lowers risk overall is never given as a decline reason."""
     pipeline = deepcopy(load_pipeline())
     model = pipeline.named_steps["model"]
     names = list(pipeline.named_steps["preprocessing"].get_feature_names_out())
@@ -201,6 +218,7 @@ def test_a_positive_term_cannot_make_a_negative_group_an_adverse_reason(applicat
 
 
 def test_intercept_only_flag_does_not_invent_adverse_input_reasons(application):
+    """I check no reasons are invented when only the intercept caused the flag."""
     pipeline = deepcopy(load_pipeline())
     model = pipeline.named_steps["model"]
     model.coef_[:] = 0
@@ -214,5 +232,6 @@ def test_intercept_only_flag_does_not_invent_adverse_input_reasons(application):
 
 @pytest.mark.parametrize("cutoff", [None, "unknown", 0, 1])
 def test_unsupported_cutoffs_raise_a_validation_error(application, cutoff):
+    """I check an unsupported cutoff gives a clear validation error."""
     with pytest.raises(ValueError, match="cutoff"):
         assess_applicant(application, cutoff=cutoff)

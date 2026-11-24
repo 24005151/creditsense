@@ -1,1 +1,1 @@
-"""Separate development experiments; the live application is unchanged."""
+"""This package holds my neural-network follow-up; the live application is unchanged."""

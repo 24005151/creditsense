@@ -1,1 +1,2 @@
-"""The saved logistic model: training, applicant scoring and the app's cutoff policy."""
+"""This package holds my models: the selected EBM and the earlier logistic model, with their training, scoring and
+cutoffs."""

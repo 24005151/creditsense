@@ -1,4 +1,4 @@
-"""Checks for the affordability-ratio and monotone-EBM study using small fictional records."""
+"""My tests for the affordability-ratio and monotone-EBM study using small fictional records."""
 
 from collections import Counter
 import hashlib
@@ -19,6 +19,7 @@ from experiments.affordability_monotone import run as study  # noqa: E402
 
 @pytest.fixture
 def applicants():
+    """This gives me a small set of made-up applications covering every category, for fast test runs."""
     rows = []
     for index in range(64):
         no_account = index % 7 == 0
@@ -45,6 +46,7 @@ def applicants():
 
 
 def test_affordability_ratio_is_the_monthly_principal_share_of_monthly_income(applicants):
+    """I check the ratio is the monthly principal divided by monthly income."""
     features = study.AffordabilityFeatures(affordability=True).fit(applicants)
     transformed = features.transform(applicants)
     expected = (applicants.loan_amount_gbp / applicants.loan_term_months) / (applicants.annual_income_gbp / 12)
@@ -55,6 +57,7 @@ def test_affordability_ratio_is_the_monthly_principal_share_of_monthly_income(ap
 
 @pytest.mark.parametrize("series", ["logistic_baseline", "logistic_affordability", "ebm_baseline", "ebm_affordability"])
 def test_pipelines_add_only_the_ratio_and_ignore_audit_identity_and_outcome(applicants, series):
+    """I check each series adds only the ratio and never uses the ID, label or audit attributes."""
     pipeline = study.make_pipeline(series).fit(applicants[study.INPUT_COLUMNS], applicants[TARGET])
     names = study.input_names(pipeline)
     assert len(names) == (48 if "affordability" in series else 47)
@@ -68,6 +71,7 @@ def test_pipelines_add_only_the_ratio_and_ignore_audit_identity_and_outcome(appl
 
 
 def test_monotone_copy_follows_declared_directions_and_leaves_the_original_fit_unchanged(applicants):
+    """I check each monotone copy follows its declared directions and leaves the unconstrained fit untouched."""
     fitted = study.fit_all(applicants[INPUT_COLUMNS], applicants[TARGET])
     for unconstrained, constrained in [("ebm_baseline", "ebm_monotone"), ("ebm_affordability", "ebm_affordability_monotone")]:
         original, monotone = fitted[unconstrained], fitted[constrained]
@@ -89,7 +93,9 @@ def test_monotone_copy_follows_declared_directions_and_leaves_the_original_fit_u
 
 
 def test_protocol_mismatch_and_reserved_test_path_are_refused_before_reading(tmp_path, monkeypatch):
+    """I check a changed plan or the test file is refused before any data is read."""
     def refuse(*args, **kwargs):
+        """I make the test fail if any CSV is read."""
         pytest.fail("A CSV was read before the run was refused.")
     monkeypatch.setattr(study.pd, "read_csv", refuse)
     with pytest.raises(ValueError, match="(?i)reserved.*test"):
@@ -101,10 +107,12 @@ def test_protocol_mismatch_and_reserved_test_path_are_refused_before_reading(tmp
 
 
 def test_reproducible_nested_run_fits_only_on_training_rows(tmp_path, monkeypatch, applicants):
+    """I check two runs match exactly and no model is ever fitted on its validation rows."""
     training = tmp_path / "train.csv"
     applicants.to_csv(training, index=False)
     original_fit, fit_rows = study._fit, []
     def record(pipeline, records, labels):
+        """I record which rows each fit used, then fit as normal."""
         fit_rows.append(frozenset(records.index))
         return original_fit(pipeline, records, labels)
     with monkeypatch.context() as patch:

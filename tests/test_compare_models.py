@@ -1,4 +1,4 @@
-"""Training-only comparison, fold isolation and saved-tree explanation checks."""
+"""My tests for the training-only comparison, fold isolation and saved-tree explanations."""
 
 from collections import Counter
 import hashlib
@@ -31,7 +31,7 @@ REPORT_FILES = {
 
 @pytest.fixture
 def applicants():
-    """Twenty valid records with observed, missing and structural-zero savings."""
+    """This gives me twenty valid records with observed, missing and structural-zero savings."""
     rows = []
     for index in range(20):
         no_account = index % 5 == 0
@@ -69,11 +69,12 @@ def applicants():
 
 @pytest.fixture
 def quick_candidates(monkeypatch):
-    """Keep integration checks small while still exercising nonconstant trees."""
+    """I keep integration checks small while still exercising nonconstant trees."""
     original = comparison.make_candidates
 
     # Small leaves let the trees split this fixture. Fewer trees and iterations keep the test quick.
     def make_small_candidates():
+        """This gives me the usual candidates, made small enough for a quick test run."""
         candidates = original()
         candidates["decision_tree"].set_params(model__min_samples_leaf=2)
         candidates["hist_gradient_boosting"].set_params(
@@ -89,6 +90,7 @@ def quick_candidates(monkeypatch):
 
 @pytest.mark.parametrize("kind", ["named", "mixed_case", "symlink", "configured_symlink"])
 def test_final_test_split_is_refused_before_any_csv_read(tmp_path, monkeypatch, kind):
+    """I check the test file is refused, by name or link, before any data is read."""
     processed = tmp_path / "processed"
     processed.mkdir()
     monkeypatch.setattr(comparison, "PROCESSED_DIR", processed)
@@ -106,6 +108,7 @@ def test_final_test_split_is_refused_before_any_csv_read(tmp_path, monkeypatch, 
         supplied.symlink_to(final_test)
 
     def unexpected_read(*args, **kwargs):
+        """I make the test fail if any CSV is read before the refusal."""
         pytest.fail("Final-test refusal must happen before pd.read_csv is called.")
 
     monkeypatch.setattr(comparison.pd, "read_csv", unexpected_read)
@@ -120,6 +123,7 @@ def test_final_test_split_is_refused_before_any_csv_read(tmp_path, monkeypatch, 
 def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
     tmp_path, monkeypatch, applicants, quick_candidates,
 ):
+    """I check two runs match exactly, read only the training file and give every model the same folds."""
     training = tmp_path / "train.csv"
     applicants.to_csv(training, index=False)
     real_read_csv = pd.read_csv
@@ -128,14 +132,16 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
     dataset_reads = []
 
     def training_only(path, *args, **kwargs):
+        """I make the test fail if any file other than the training file is opened."""
         assert Path(path).resolve() == training.resolve(), (
             "The comparison attempted to open a dataset other than its supplied training file."
         )
         dataset_reads.append(Path(path).resolve())
         return real_read_csv(path, *args, **kwargs)
 
-    # Record the real fit rows and the median learned from them.
+    # I record the real fit rows and the median learned from them.
     def record_feature_fit(self, records, y=None):
+        """I record the rows and fill value of each preparation fit, then fit as normal."""
         result = original_fit(self, records, y)
         fit_snapshots.append((records.copy(), self.savings_median_))
         return result
@@ -176,7 +182,7 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
     assert not summary.duplicated(["model", "metric"]).any()
     assert set(summary["model"]) == MODEL_NAMES
     assert np.isfinite(summary[["mean", "std", "pooled_oof"]]).all().all()
-    # Cross-check ROC-AUC and Brier score against the saved validation probabilities.
+    # I cross-check ROC-AUC and Brier score against the saved validation probabilities.
     indexed = summary.set_index(["model", "metric"])
     for name in MODEL_NAMES:
         probability = oof[f"{name}_probability"]
@@ -203,7 +209,7 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
         assert indexed.loc[(name, "roc_auc"), "std"] == pytest.approx(scores.std(ddof=1), abs=1e-9)
     np.testing.assert_allclose(oof["dummy_probability"], 0.5)
 
-    # Observe real fits instead of substituting a dummy estimator: every model
+    # I observe real fits instead of substituting a dummy estimator: every model
     # must fit on exactly the complement of the fold it subsequently predicts.
     expected_fit_groups = {
         frozenset(oof.index[oof["fold"].ne(fold)]) for fold in (1, 2)
@@ -262,6 +268,7 @@ def test_reproducible_oof_outputs_use_only_training_and_the_same_folds(
 
 @pytest.mark.parametrize("name", ["decision_tree", "hist_gradient_boosting", "random_forest"])
 def test_tree_preprocessing_learns_imputation_from_fit_rows_only(applicants, name, quick_candidates):
+    """I check the tree models learn their fill values from fitting rows only, ignoring structural zeros."""
     fit = applicants.iloc[:10].copy()
     # Two account holders determine the median; structural zeros must not enter it.
     fit["has_savings_account"] = "No"
@@ -310,6 +317,7 @@ def test_saved_tree_reloads_and_rules_use_gbp_units(
 ):
     # Only income varies, so a useful tree has an identifiable GBP split. The
     # fixed production leaf size is lowered by quick_candidates for this 20-row test.
+    """I check the saved tree reloads and its printed rules use pounds, not scaled values."""
     records = pd.concat([applicants.iloc[[1]]] * 20, ignore_index=True)
     records[ID_COL] = [f"INCOME-{index:03d}" for index in range(20)]
     records["annual_income_gbp"] = 10_000 + 1_000 * np.arange(20)
@@ -320,11 +328,12 @@ def test_saved_tree_reloads_and_rules_use_gbp_units(
     training = tmp_path / "train.csv"
     records.to_csv(training, index=False)
     saved = tmp_path / "tree.joblib"
-    # Capture the fitted pipeline at save time to check the round trip against it.
+    # I capture the fitted pipeline at save time to check the round trip against it.
     captured = []
     original_dump = joblib.dump
 
     def capture_dump(value, filename, *args, **kwargs):
+        """I keep a copy of the saved tree model, then save as normal."""
         if Path(filename) == saved:
             captured.append(value)
         return original_dump(value, filename, *args, **kwargs)
@@ -343,7 +352,7 @@ def test_saved_tree_reloads_and_rules_use_gbp_units(
     assert split_nodes.any()
     assert {names[index] for index in tree.tree_.feature[split_nodes]} == {"numeric__annual_income_gbp"}
     np.testing.assert_allclose(tree.tree_.threshold[split_nodes], [19_500.0])
-    # Check both branches in the report against the actual split in pounds.
+    # I check both branches in the report against the actual split in pounds.
     written_rules = (tmp_path / "reports/decision_tree_rules.txt").read_text()
     assert re.search(r"numeric__annual_income_gbp <= 19500(?:\.0+)?(?:\s|:)", written_rules)
     assert re.search(r"numeric__annual_income_gbp > 19500(?:\.0+)?(?:\s|\))", written_rules)
@@ -356,6 +365,7 @@ def test_tree_leaf_tie_explanation_uses_the_comparison_probability_cutoff(
 ):
     # Identical model inputs prevent splitting. A balanced training population
     # gives a 0.5 leaf probability, at which sklearn's class argmax chooses zero.
+    """I check a leaf exactly at the cutoff is described as flagged, matching the comparison."""
     records = pd.concat([applicants.iloc[[2]]] * 20, ignore_index=True)
     records[ID_COL] = [f"TIE-{index:03d}" for index in range(20)]
     records[TARGET] = [0, 1] * 10

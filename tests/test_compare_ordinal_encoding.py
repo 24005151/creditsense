@@ -1,4 +1,4 @@
-"""Independent encoding and nested-fold checks for the ordinal study using small fictional records."""
+"""My independent encoding and nested-fold tests for the ordinal study using small fictional records."""
 
 from collections import Counter
 import json
@@ -21,6 +21,7 @@ HISTORY = CATEGORIES["credit_history"]
 
 @pytest.fixture
 def applicants():
+    """This gives me a small set of made-up applications covering every category, for fast test runs."""
     rows = []
     for index in range(48):
         no_account = index % 7 == 0
@@ -47,6 +48,7 @@ def applicants():
 
 
 def test_scores_follow_the_protocol_scales_and_off_scale_levels_get_their_own_flag(applicants):
+    """I check each level gets its position on the planned scale and off-scale levels get their own flag."""
     features = comparison.OrdinalFeatures(("checking_account_status", "credit_history")).fit(applicants)
     transformed = features.transform(applicants)
     expected_checking = {"Overdrawn": (0, 0), "0 to 500 GBP": (1, 0), "500 GBP or more": (2, 0), "No account": (0, 1)}
@@ -65,6 +67,7 @@ def test_scores_follow_the_protocol_scales_and_off_scale_levels_get_their_own_fl
 
 
 def test_variants_replace_only_the_selected_categories(applicants):
+    """I check each variant changes only the categories it names."""
     assert tuple(comparison.VARIANTS) == VARIANTS
     fitted = {name: comparison.make_variant(name).fit(applicants, applicants[TARGET]) for name in VARIANTS}
     baseline = fitted["baseline"].named_steps["preprocessing"]
@@ -97,6 +100,7 @@ def test_variants_replace_only_the_selected_categories(applicants):
 
 
 def test_inner_cutoffs_keep_tied_scores_together(applicants):
+    """I check tied scores are flagged together when the inner cutoffs are chosen."""
     identical = pd.concat([applicants.iloc[[1]][INPUT_COLUMNS]] * 40, ignore_index=True)
     labels = pd.Series([0, 1] * 20)
     selected = comparison.choose_inner_cutoffs(identical, labels, outer_fold=1, inner_splits=2)
@@ -106,7 +110,9 @@ def test_inner_cutoffs_keep_tied_scores_together(applicants):
 
 
 def test_reserved_test_path_is_refused_before_any_csv_read(tmp_path, monkeypatch):
+    """I check the test file is refused before any data is read."""
     def refuse_read(*args, **kwargs):
+        """I make the test fail if any CSV is read."""
         pytest.fail("The reserved path reached the CSV reader.")
     monkeypatch.setattr(comparison.pd, "read_csv", refuse_read)
     with pytest.raises(ValueError, match="(?i)(reserved|final).*test"):
@@ -115,11 +121,13 @@ def test_reserved_test_path_is_refused_before_any_csv_read(tmp_path, monkeypatch
 
 
 def test_reproducible_nested_exports_exclude_validation_rows(tmp_path, monkeypatch, applicants):
+    """I check two runs match exactly, the plan is saved before fitting, and no fit uses validation rows."""
     training = tmp_path / "train.csv"
     applicants.to_csv(training, index=False)
     original_fit = comparison._fit
     fit_calls = []
     def record_fit(pipeline, records, labels):
+        """I check the plan was saved before this fit, record its rows, then fit as normal."""
         pending = json.loads((tmp_path / "first" / "ordinal_metadata.json").read_text())
         assert pending["status"] == "protocol saved before fitting"
         fit_calls.append(records.index.copy())

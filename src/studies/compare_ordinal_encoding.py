@@ -1,4 +1,4 @@
-"""Compare one-hot and ordinal encodings of the two ordered categories using nested folds.
+"""I compare one-hot and ordinal encodings of the two ordered categories using nested folds.
 
 The data dictionary describes credit_history as ordinal and checking_account_status as ordinal
 with a No account level that is not on its scale. This study tests whether encoding them as
@@ -51,12 +51,14 @@ VARIANT_COLUMNS = {"baseline": (), "ordinal_checking": ("checking_account_status
 
 
 class OrdinalFeatures(ApplicationFeatures):
-    """Keep the existing features and add an ordered score and off-scale flag per selected category."""
+    """I keep the existing features and add an ordered score and off-scale flag per selected category."""
 
     def __init__(self, ordinal_columns=()):
+        """I choose which of the two ordered categories get a position score instead of one-hot columns."""
         self.ordinal_columns = ordinal_columns
 
     def transform(self, X):
+        """I add each chosen category's position on its scale, with a separate flag for its off-scale level."""
         frame = super().transform(X)
         for column in self.ordinal_columns:
             spec = ORDINAL_SCALES[column]
@@ -68,6 +70,7 @@ class OrdinalFeatures(ApplicationFeatures):
         return frame
 
     def get_feature_names_out(self, input_features=None):
+        """This gives me the shared column names plus a score and a flag for each chosen category."""
         names = list(super().get_feature_names_out(input_features))
         for column in self.ordinal_columns:
             names.extend([ORDINAL_SCALES[column]["score"], ORDINAL_SCALES[column]["flag"]])
@@ -75,7 +78,7 @@ class OrdinalFeatures(ApplicationFeatures):
 
 
 def make_variant(name):
-    """Return an independent pipeline; the raw application inputs stay the same."""
+    """This gives me an independent pipeline; the raw application inputs stay the same."""
     if name not in VARIANTS:
         raise ValueError("Unknown ordinal encoding variant.")
     ordinal = VARIANT_COLUMNS[name]
@@ -92,7 +95,7 @@ def make_variant(name):
             selected.extend(ORDINAL_SCALES[column]["flag"] for column in ordinal)
         elif group == "categorical":
             selected = [column for column in selected if column not in ordinal]
-            # Rebuild the encoder so its fixed categories match the remaining one-hot columns.
+            # I rebuild the encoder so its fixed categories match the remaining one-hot columns.
             transformer = OneHotEncoder(categories=[CATEGORIES[column] for column in selected], drop="first",
                                         handle_unknown="error", sparse_output=False)
         changed.append((group, transformer, selected))
@@ -101,7 +104,7 @@ def make_variant(name):
 
 
 def choose_inner_cutoffs(X, y, outer_fold, inner_splits=3):
-    """Use only outer training rows to fit all four variants' two cutoffs."""
+    """I use only outer training rows to fit all four variants' two cutoffs."""
     y = y.astype(int)
     splits = list(StratifiedKFold(inner_splits, shuffle=True,
                                  random_state=RANDOM_STATE + outer_fold).split(X, y))
@@ -128,6 +131,7 @@ def choose_inner_cutoffs(X, y, outer_fold, inner_splits=3):
 
 
 def _read_protocol(outer_splits, inner_splits, review_date):
+    """I load the saved plan and stop if the code no longer matches it."""
     protocol = json.loads(PROTOCOL_FILE.read_text())
     scales = {column: dict(scale=spec["scale"], off_scale_level=spec["off_scale"], score_column=spec["score"],
                            flag_column=spec["flag"]) for column, spec in ORDINAL_SCALES.items()}
@@ -145,6 +149,7 @@ def _read_protocol(outer_splits, inner_splits, review_date):
 
 
 def _summaries(predictions, folds):
+    """This gives me pooled results for each variant and allowance, with paired fold differences from the baseline."""
     rows = []
     metrics = ["fp", "tp", "fn", "precision", "recall", "false_positive_rate", "average_precision", "roc_auc", "brier_score"]
     for cap in CAPS:
@@ -168,7 +173,7 @@ def _summaries(predictions, folds):
 
 
 def _level_rates(data):
-    """Describe development default rates by level; the scales were fixed before this table."""
+    """I describe development default rates by level; the scales were fixed before this table."""
     rows = []
     for column, spec in ORDINAL_SCALES.items():
         for level in [*spec["scale"], spec["off_scale"]]:
@@ -180,6 +185,7 @@ def _level_rates(data):
 
 
 def _write_report(path, metadata, summary, levels, feature_counts):
+    """I write the ordinal encoding report from the summary and level default rates."""
     lines = ["# Ordinal encoding comparison", "", f"Study date: {metadata['review_date']}", "",
              "The brief asks me to justify how I encode two categories that are genuinely ordinal and one level that sits "
              "outside its own scale. The data dictionary describes credit history as ordinal and current-account status as "
@@ -258,6 +264,7 @@ def _write_report(path, metadata, summary, levels, feature_counts):
 
 def run_comparison(train_file=PROCESSED_DIR / "train.csv", reports_dir=REPORTS_DIR,
                    outer_splits=5, inner_splits=3, review_date="2026-11-22"):
+    """I run the nested comparison of the four encodings and save every result and the report."""
     date.fromisoformat(review_date)
     train_file = validate_training_path(train_file)
     if outer_splits < 2 or inner_splits < 2:
@@ -361,6 +368,7 @@ def run_comparison(train_file=PROCESSED_DIR / "train.csv", reports_dir=REPORTS_D
 
 
 def main():
+    """When I run this file from the terminal, I run the comparison and print the pooled results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")
     parser.add_argument("--reports-dir", type=Path, default=REPORTS_DIR)

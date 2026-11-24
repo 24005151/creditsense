@@ -1,0 +1,688 @@
+application_id,reference_reasons,first_reason_stable,reason_set_stable,reasons_always_in_top_three,reason_count
+APP-000077,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-000717,Debt compared with income | Repayment history | Income,True,True,3,3
+APP-002098,Expenses compared with income | Repayment history | Debt compared with income,False,True,3,3
+APP-005168,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-004784,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-005642,Expenses compared with income | Repayment history | Loan purpose,True,True,3,3
+APP-000633,Debt compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-000684,Expenses compared with income | Dependants | Employment type,True,True,3,3
+APP-004708,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,False,2,3
+APP-001711,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-004559,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-003800,Debt compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-000169,Repayment history | Expenses compared with income | Employment type,True,True,3,3
+APP-000976,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-004892,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-004619,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-000359,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-001995,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001421,Loan repayment compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000948,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-002458,Expenses compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-004821,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-000452,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-001027,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003175,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-004409,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-004498,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-004668,Debt compared with income | Employment type | Repayment history,True,False,2,3
+APP-000926,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-000411,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-004986,Expenses compared with income | Debt compared with income | Loan purpose,True,False,2,3
+APP-001959,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-004403,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-002422,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004974,Repayment history | Loan repayment compared with income | Previous declined application,True,False,2,3
+APP-004829,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001986,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-003148,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-002889,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-000124,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003211,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000857,Loan repayment compared with income | Expenses compared with income | Loan purpose,True,False,2,3
+APP-000342,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-001982,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-003152,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-000237,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-003160,Expenses compared with income | Loan repayment compared with income | Loan length,True,True,3,3
+APP-001202,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-003885,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-003058,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001629,Expenses compared with income | Repayment history | Loan repayment compared with income,True,False,2,3
+APP-004450,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-000860,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-001918,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-003827,Repayment history | Debt compared with income | Time at current address,True,True,3,3
+APP-003073,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-000143,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-000731,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-004666,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-003899,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-004399,Expenses compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-001347,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003813,Expenses compared with income | Debt compared with income | Current account,True,False,2,3
+APP-002654,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-003831,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001349,Debt compared with income | Repayment history | Income,True,True,3,3
+APP-002507,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-005024,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-004242,Expenses compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-000382,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-005784,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-002785,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-005853,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-005734,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-003896,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-005505,Expenses compared with income | Repayment history | Income,True,False,2,3
+APP-005591,Expenses compared with income | Loan repayment compared with income | Previous declined application,True,True,3,3
+APP-003682,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-001169,Expenses compared with income | Employment type | Income,True,False,2,3
+APP-000377,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-001064,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004828,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-000590,Repayment history | Expenses compared with income | Income,True,True,3,3
+APP-005495,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005517,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-005380,Expenses compared with income | Dependants | Income,True,True,3,3
+APP-001382,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004031,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005538,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-004587,Expenses compared with income | Loan repayment compared with income | Repayment history,True,False,2,3
+APP-005541,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-003862,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-001281,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-000784,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-004753,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-002490,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-002535,Expenses compared with income | Employment type | Debt compared with income,True,False,2,3
+APP-004952,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-004762,Repayment history | Expenses compared with income | Loan repayment compared with income,True,False,2,3
+APP-001067,Expenses compared with income | Dependants | Income,True,True,3,3
+APP-001923,Repayment history | Debt compared with income | Previous declined application,True,True,3,3
+APP-000276,Expenses compared with income | Loan purpose | Income,True,False,2,3
+APP-005220,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-000720,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-002148,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-001182,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-002415,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000551,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-002240,Expenses compared with income | Repayment history | Loan purpose,True,True,3,3
+APP-001297,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-005833,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,False,2,3
+APP-003627,Expenses compared with income | Debt compared with income | Employment type,True,False,2,3
+APP-001935,Repayment history | Debt compared with income | Income,True,True,3,3
+APP-003757,Loan repayment compared with income | Repayment history | Loan purpose,True,True,3,3
+APP-004538,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-005626,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-003691,Expenses compared with income | Debt compared with income | Time in current job,True,True,3,3
+APP-003830,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-004510,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-000794,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,False,2,3
+APP-005890,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-004857,Repayment history | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-005261,Expenses compared with income | Repayment history | Debt compared with income,True,False,2,3
+APP-005953,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004213,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-005031,Debt compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-004004,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-003706,Repayment history | Expenses compared with income | Employment type,True,True,3,3
+APP-003852,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-001327,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-004542,Expenses compared with income | Loan repayment compared with income | Income,True,False,2,3
+APP-002584,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004095,Repayment history | Debt compared with income | Loan purpose,True,True,3,3
+APP-003069,Expenses compared with income | Repayment history | Debt compared with income,True,False,2,3
+APP-005848,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001364,Repayment history | Debt compared with income | Loan repayment compared with income,False,True,3,3
+APP-003350,Expenses compared with income | Income | Debt compared with income,True,True,3,3
+APP-003696,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-004810,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001871,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004750,Expenses compared with income | Income | Loan repayment compared with income,True,True,3,3
+APP-004355,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-005263,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003585,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-002871,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-004639,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,False,2,3
+APP-003592,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-003990,Expenses compared with income | Repayment history | Debt compared with income,True,False,2,3
+APP-004893,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-005336,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003998,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-000457,Loan repayment compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000085,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-000449,Debt compared with income | Loan repayment compared with income | Previous declined application,True,False,2,3
+APP-003151,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-004415,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-004416,Repayment history | Loan repayment compared with income | Employment type,True,True,3,3
+APP-002669,Expenses compared with income | Repayment history | Income,True,False,2,3
+APP-005630,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-001378,Expenses compared with income | Income | Loan purpose,True,True,3,3
+APP-005076,Repayment history | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-004281,Expenses compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-002888,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-005196,Repayment history | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-000619,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001321,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-005475,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-000993,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004034,Repayment history | Debt compared with income | Loan repayment compared with income,True,False,2,3
+APP-001157,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-001357,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-003695,Expenses compared with income | Dependants | Loan repayment compared with income,True,True,3,3
+APP-000042,Expenses compared with income | Loan repayment compared with income | Loan length,True,True,3,3
+APP-000664,Repayment history | Loan repayment compared with income | Expenses compared with income,True,True,3,3
+APP-003526,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004659,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,False,2,3
+APP-005311,Loan repayment compared with income | Expenses compared with income | Employment type,True,True,3,3
+APP-003834,Expenses compared with income | Previous declined application | Income,True,True,3,3
+APP-004935,Debt compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-004512,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-000373,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-002930,Expenses compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-002203,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-002828,Debt compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-003417,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-000242,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-003566,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-003921,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-004128,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-001212,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-003887,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-000332,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003727,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-003338,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000029,Expenses compared with income | Employment type | Debt compared with income,True,True,3,3
+APP-002644,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003709,Expenses compared with income | Dependants | Loan repayment compared with income,True,True,3,3
+APP-000364,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-002343,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-002796,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-001401,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-004570,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-005184,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-004859,Debt compared with income | Repayment history | Employment type,True,False,2,3
+APP-000116,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-000844,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001817,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-002842,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-000418,Repayment history | Employment type | Income,True,True,3,3
+APP-005453,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-001808,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-003460,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-000885,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000528,Repayment history | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-003840,Repayment history | Expenses compared with income | Loan repayment compared with income,True,True,3,3
+APP-001166,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-001722,Expenses compared with income | Debt compared with income | Employment type,False,True,3,3
+APP-001527,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-002226,Expenses compared with income | Loan repayment compared with income | Loan length,True,True,3,3
+APP-003703,Expenses compared with income | Repayment history | Income,True,False,2,3
+APP-004596,Expenses compared with income | Loan repayment compared with income | Loan length,True,True,3,3
+APP-004430,Loan repayment compared with income | Employment type | Income,True,True,3,3
+APP-005746,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003285,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-002440,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-003026,Repayment history | Debt compared with income | Income,True,True,3,3
+APP-002361,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-005690,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-000094,Expenses compared with income | Repayment history | Loan purpose,True,True,3,3
+APP-005751,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-002746,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003278,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-005819,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-002562,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-003056,Expenses compared with income | Debt compared with income | Repayment history,True,False,2,3
+APP-002192,Repayment history | Expenses compared with income | Employment type,False,False,2,3
+APP-005440,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-001425,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-003698,Expenses compared with income | Income | Loan purpose,True,True,3,3
+APP-001141,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-000182,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-000272,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-001098,Loan repayment compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005029,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-005398,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-000600,Expenses compared with income | Dependants | Loan repayment compared with income,True,True,3,3
+APP-004595,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-004706,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-000074,Expenses compared with income | Repayment history | Debt compared with income,True,False,2,3
+APP-000150,Expenses compared with income | Debt compared with income | Current account,True,True,3,3
+APP-002578,Expenses compared with income | Loan purpose | Debt compared with income,True,False,2,3
+APP-003414,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-000139,Expenses compared with income | Dependants | Loan repayment compared with income,True,True,3,3
+APP-000080,Expenses compared with income | Repayment history | Dependants,True,False,2,3
+APP-002383,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-002290,Expenses compared with income | Repayment history | Loan purpose,True,True,3,3
+APP-004858,Expenses compared with income | Income | Loan repayment compared with income,True,False,2,3
+APP-000098,Repayment history | Debt compared with income | Expenses compared with income,True,True,3,3
+APP-002294,Expenses compared with income | Debt compared with income | Dependants,True,False,2,3
+APP-002639,Loan repayment compared with income | Expenses compared with income | Repayment history,True,True,3,3
+APP-000667,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-000929,Repayment history | Expenses compared with income | Loan repayment compared with income,True,True,3,3
+APP-000545,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-001598,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-003008,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-002181,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-005964,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-002379,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-004739,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001213,Expenses compared with income | Debt compared with income | Current account,True,True,3,3
+APP-005999,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-003286,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-003624,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-002918,Expenses compared with income | Debt compared with income | Repayment history,True,False,2,3
+APP-005042,Repayment history | Expenses compared with income | Debt compared with income,True,False,2,3
+APP-002095,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-004756,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-002367,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-001420,Expenses compared with income | Debt compared with income | Repayment history,True,False,2,3
+APP-004237,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-003135,Repayment history | Debt compared with income | Current account,True,True,3,3
+APP-000270,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-002013,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-000420,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-003290,Expenses compared with income | Income | Region,True,False,2,3
+APP-004740,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-002292,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-004194,Expenses compared with income | Income | Loan purpose,True,True,3,3
+APP-002721,Repayment history | Expenses compared with income | Loan repayment compared with income,True,False,2,3
+APP-001307,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-000434,Expenses compared with income | Dependants | Income,True,True,3,3
+APP-001593,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-004039,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-000197,Expenses compared with income | Debt compared with income | Repayment history,False,True,3,3
+APP-003009,Repayment history | Debt compared with income | Employment type,True,True,3,3
+APP-001014,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-005423,Expenses compared with income | Repayment history | Loan purpose,True,True,3,3
+APP-004495,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-004149,Debt compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-005330,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-001126,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004053,Expenses compared with income | Income | Debt compared with income,True,True,3,3
+APP-004029,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-000348,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-001630,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003655,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-004625,Repayment history | Expenses compared with income | Loan repayment compared with income,True,True,3,3
+APP-002390,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-005223,Loan repayment compared with income | Debt compared with income | Income,True,True,3,3
+APP-004703,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-004978,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-004289,Expenses compared with income | Debt compared with income | Previous declined application,True,True,3,3
+APP-005898,Repayment history | Debt compared with income | Loan purpose,True,True,3,3
+APP-005389,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-000984,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-002898,Expenses compared with income | Employment type | Income,True,False,2,3
+APP-003650,Repayment history | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-003049,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-000659,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-004390,Expenses compared with income | Employment type | Loan purpose,True,False,2,3
+APP-002345,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-005752,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003676,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-000761,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-005163,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-000749,Expenses compared with income | Income | Loan repayment compared with income,True,True,3,3
+APP-004975,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-000997,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-002738,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005552,Repayment history | Debt compared with income | Loan purpose,True,True,3,3
+APP-003517,Expenses compared with income | Repayment history | Loan purpose,True,True,3,3
+APP-004224,Repayment history | Expenses compared with income | Loan repayment compared with income,True,True,3,3
+APP-004924,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,False,2,3
+APP-004026,Loan repayment compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-005668,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-004889,Expenses compared with income | Debt compared with income | Previous declined application,True,False,2,3
+APP-003508,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003802,Repayment history | Loan repayment compared with income | Previous declined application,True,False,2,3
+APP-000553,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-004492,Expenses compared with income | Loan repayment compared with income | Previous declined application,True,True,3,3
+APP-003077,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-001767,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-005982,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-002753,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000805,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-003271,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-001799,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-001070,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,False,2,3
+APP-002182,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-001973,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-005361,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-004831,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003786,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-002459,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-005659,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003000,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,False,2,3
+APP-001197,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-001049,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-000052,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-000891,Debt compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-001537,Debt compared with income | Expenses compared with income | Repayment history,True,True,3,3
+APP-001873,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-005045,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-004727,Repayment history | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-005600,Loan repayment compared with income | Debt compared with income | Income,True,True,3,3
+APP-001054,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-002670,Expenses compared with income | Loan repayment compared with income | Previous declined application,True,False,2,3
+APP-000338,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000626,Loan repayment compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005192,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-002575,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-005305,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-003792,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-001225,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-001538,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-003406,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-002302,Expenses compared with income | Debt compared with income | Current account,True,False,2,3
+APP-003375,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-004045,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-002873,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-000230,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004656,Repayment history | Previous declined application | Loan repayment compared with income,True,True,3,3
+APP-003536,Repayment history | Debt compared with income | Employment type,True,True,3,3
+APP-004461,Debt compared with income | Expenses compared with income | Loan repayment compared with income,True,True,3,3
+APP-001497,Expenses compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-002687,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-003940,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-004669,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005417,Repayment history | Debt compared with income | Time at current address,True,False,2,3
+APP-001403,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-001356,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-000675,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-000075,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-000719,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-001104,Expenses compared with income | Repayment history | Loan purpose,True,True,3,3
+APP-003050,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-002041,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-003469,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000748,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-002867,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-000427,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001562,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-001520,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,False,2,3
+APP-005356,Expenses compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-005478,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-005197,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000573,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-000889,Loan repayment compared with income | Income | Debt compared with income,True,True,3,3
+APP-000220,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-002223,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-004530,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-003079,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-001570,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004269,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-005239,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-002139,Repayment history | Debt compared with income | Loan repayment compared with income,False,True,3,3
+APP-000652,Repayment history | Expenses compared with income | Loan repayment compared with income,True,True,3,3
+APP-004082,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-003312,Repayment history | Loan repayment compared with income | Debt compared with income,True,False,2,3
+APP-003047,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-004331,Expenses compared with income | Dependants | Repayment history,True,True,3,3
+APP-000088,Expenses compared with income | Loan repayment compared with income | Loan length,True,True,3,3
+APP-003277,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-005100,Repayment history | Debt compared with income | Loan repayment compared with income,False,True,3,3
+APP-005455,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-005123,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-002334,Debt compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-002885,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-004337,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-002160,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-002620,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-000227,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-001825,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000998,Expenses compared with income | Income | Loan repayment compared with income,True,True,3,3
+APP-002756,Loan repayment compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005391,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-001222,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003086,Expenses compared with income | Loan repayment compared with income | Employment type,True,False,2,3
+APP-000641,Expenses compared with income | Repayment history | Debt compared with income,True,False,2,3
+APP-005650,Expenses compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-004914,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004540,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-002989,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-001115,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-005087,Loan repayment compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-002607,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003061,Loan repayment compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-003490,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-005701,Repayment history | Debt compared with income | Employment type,True,True,3,3
+APP-003115,Loan repayment compared with income | Debt compared with income | Loan purpose,True,False,1,3
+APP-002244,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-001437,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005679,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003755,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001922,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-002314,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-003363,Repayment history | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-003424,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-005791,Expenses compared with income | Debt compared with income | Dependants,True,True,3,3
+APP-005221,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-000175,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003415,Repayment history | Debt compared with income | Income,True,True,3,3
+APP-004007,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004314,Repayment history | Debt compared with income | Expenses compared with income,False,True,3,3
+APP-003553,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-005972,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-002858,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-000490,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-000119,Repayment history | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-005267,Expenses compared with income | Repayment history | Debt compared with income,True,False,2,3
+APP-004227,Repayment history | Expenses compared with income | Debt compared with income,False,True,3,3
+APP-000303,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-001597,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-003248,Debt compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-004304,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003035,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-000236,Loan repayment compared with income | Loan length | Debt compared with income,True,False,2,3
+APP-002705,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-002619,Repayment history | Previous declined application | Expenses compared with income,True,False,2,3
+APP-005636,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-004644,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-003632,Expenses compared with income | Dependants | Loan repayment compared with income,True,True,3,3
+APP-000010,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-003147,Debt compared with income | Expenses compared with income | Loan repayment compared with income,True,True,3,3
+APP-000274,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004397,Repayment history | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-005320,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-001105,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004586,Loan repayment compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003751,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-000888,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,False,1,3
+APP-004701,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-005881,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-000221,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-004273,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-005546,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-002218,Expenses compared with income | Repayment history | Debt compared with income,True,False,2,3
+APP-004042,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-003999,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-001650,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-004925,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004804,Expenses compared with income | Debt compared with income | Dependants,True,True,3,3
+APP-002853,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004036,Repayment history | Debt compared with income | Expenses compared with income,True,False,2,3
+APP-004333,Expenses compared with income | Repayment history | Employment type,True,False,2,3
+APP-004297,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-002384,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-000985,Repayment history | Dependants | Loan repayment compared with income,True,True,3,3
+APP-004931,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-004068,Expenses compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-001932,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-004909,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-001145,Expenses compared with income | Repayment history | Debt compared with income,True,False,2,3
+APP-005954,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-005113,Expenses compared with income | Repayment history | Income,True,False,2,3
+APP-004494,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-003989,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-000613,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-003637,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-001198,Expenses compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-005501,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-001898,Expenses compared with income | Debt compared with income | Income,True,False,2,3
+APP-000759,Repayment history | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-001146,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004899,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-005444,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005987,Debt compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-001164,Debt compared with income | Expenses compared with income | Loan repayment compared with income,False,True,3,3
+APP-002156,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-005592,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-002997,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-004905,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-004112,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-004171,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-000725,Repayment history | Expenses compared with income | Loan repayment compared with income,True,True,3,3
+APP-001173,Expenses compared with income | Repayment history | Debt compared with income,True,False,2,3
+APP-004737,Expenses compared with income | Debt compared with income | Loan purpose,True,False,2,3
+APP-003163,Debt compared with income | Expenses compared with income | Loan repayment compared with income,True,True,3,3
+APP-004322,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-003146,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-000168,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-005939,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003764,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-002406,Loan repayment compared with income | Employment type | Income,True,True,3,3
+APP-001228,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-000763,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004728,Expenses compared with income | Repayment history | Loan purpose,True,False,2,3
+APP-002288,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005482,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-005602,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-002413,Expenses compared with income | Loan repayment compared with income | Loan length,True,True,3,3
+APP-004056,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-001514,Expenses compared with income | Employment type | Income,True,False,2,3
+APP-003158,Expenses compared with income | Dependants | Repayment history,True,True,3,3
+APP-001937,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-001484,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-005342,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-000745,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-002653,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-002776,Debt compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-000136,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-000307,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-002254,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-004465,Repayment history | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-002401,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-003060,Expenses compared with income | Repayment history | Dependants,True,False,2,3
+APP-000620,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-002545,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-003705,Expenses compared with income | Debt compared with income | Current account,True,True,3,3
+APP-002351,Loan repayment compared with income | Repayment history | Employment type,False,True,3,3
+APP-001211,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-004387,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-005873,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-005529,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-002928,Repayment history | Expenses compared with income | Loan repayment compared with income,True,True,3,3
+APP-003890,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000226,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-003845,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-001938,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-004320,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003971,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-000932,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-004118,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005135,Expenses compared with income | Repayment history | Income,True,False,2,3
+APP-001557,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-001648,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-003715,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-002411,Loan repayment compared with income | Expenses compared with income | Loan purpose,False,True,3,3
+APP-003313,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-001576,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000053,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-004930,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-003823,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-005522,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-001936,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-005720,Loan repayment compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-001578,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-003904,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-004176,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-000711,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-004565,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-000299,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-004785,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-002919,Expenses compared with income | Dependants | Loan repayment compared with income,True,False,2,3
+APP-003154,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-002517,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-005069,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-005983,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004613,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-003104,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-003518,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-002128,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-005951,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-000555,Expenses compared with income | Loan repayment compared with income | Loan length,True,True,3,3
+APP-004879,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-000334,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-003098,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-005004,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-001410,Expenses compared with income | Debt compared with income | Employment type,True,True,3,3
+APP-003933,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-005369,Expenses compared with income | Income | Debt compared with income,True,False,2,3
+APP-002499,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004098,Expenses compared with income | Dependants | Loan repayment compared with income,True,True,3,3
+APP-002993,Repayment history | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-003925,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-000235,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-000115,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-004987,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004850,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-001965,Expenses compared with income | Repayment history | Dependants,True,True,3,3
+APP-005250,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-004820,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-003252,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-004383,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-003084,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-001507,Loan repayment compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-002937,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-000504,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003064,Repayment history | Debt compared with income | Previous declined application,True,False,2,3
+APP-001815,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-001912,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-003071,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-004525,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-000488,Expenses compared with income | Employment type | Income,True,True,3,3
+APP-004075,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-000092,Repayment history | Debt compared with income | Employment type,True,True,3,3
+APP-005409,Expenses compared with income | Repayment history | Income,True,False,2,3
+APP-002518,Expenses compared with income | Debt compared with income | Income,False,True,3,3
+APP-003734,Expenses compared with income | Repayment history | Dependants,True,True,3,3
+APP-004782,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-000843,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-001874,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-003652,Expenses compared with income | Employment type | Income,True,False,2,3
+APP-005373,Repayment history | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-002813,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,False,2,3
+APP-004156,Expenses compared with income | Income | Loan purpose,True,True,3,3
+APP-004698,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-000623,Expenses compared with income | Debt compared with income | Dependants,True,False,2,3
+APP-005054,Loan repayment compared with income | Expenses compared with income | Debt compared with income,True,True,3,3
+APP-000670,Repayment history | Expenses compared with income | Loan repayment compared with income,True,False,2,3
+APP-004549,Expenses compared with income | Debt compared with income | Repayment history,True,True,3,3
+APP-004131,Expenses compared with income | Loan purpose | Loan repayment compared with income,True,False,2,3
+APP-000058,Loan repayment compared with income | Debt compared with income | Expenses compared with income,True,True,3,3
+APP-003860,Expenses compared with income | Debt compared with income | Loan repayment compared with income,True,True,3,3
+APP-001968,Expenses compared with income | Loan repayment compared with income | Debt compared with income,True,True,3,3
+APP-003631,Expenses compared with income | Employment type | Repayment history,True,True,3,3
+APP-005072,Expenses compared with income | Loan repayment compared with income | Previous declined application,True,False,2,3
+APP-000397,Expenses compared with income | Repayment history | Loan repayment compared with income,True,True,3,3
+APP-005016,Expenses compared with income | Loan repayment compared with income | Income,True,True,3,3
+APP-004244,Expenses compared with income | Employment type | Loan repayment compared with income,True,True,3,3
+APP-002649,Expenses compared with income | Loan repayment compared with income | Employment type,True,True,3,3
+APP-002227,Expenses compared with income | Debt compared with income | Income,True,True,3,3
+APP-000996,Loan repayment compared with income | Debt compared with income | Loan purpose,True,True,3,3
+APP-004970,Loan repayment compared with income | Repayment history | Debt compared with income,True,False,2,3
+APP-002322,Expenses compared with income | Loan repayment compared with income | Loan purpose,True,True,3,3
+APP-002279,Expenses compared with income | Loan repayment compared with income | Dependants,True,False,2,3
+APP-005005,Expenses compared with income | Employment type | Loan repayment compared with income,True,False,2,3
+APP-002243,Expenses compared with income | Loan repayment compared with income | Region,True,False,2,3
+APP-003001,Expenses compared with income | Repayment history | Debt compared with income,True,True,3,3
+APP-002843,Expenses compared with income | Repayment history | Income,True,True,3,3
+APP-004181,Expenses compared with income | Employment type | Debt compared with income,True,False,2,3
+APP-000355,Debt compared with income | Expenses compared with income | Income,True,True,3,3
+APP-003736,Expenses compared with income | Loan repayment compared with income | Repayment history,True,True,3,3
+APP-005981,Expenses compared with income | Income | Current account,True,True,3,3
+APP-003273,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-004463,Expenses compared with income | Repayment history | Employment type,True,True,3,3
+APP-001296,Expenses compared with income | Debt compared with income | Dependants,True,False,2,3

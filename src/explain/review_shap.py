@@ -1,4 +1,4 @@
-"""Document the live SHAP calculation using the two fictional app examples."""
+"""I document the live SHAP calculation using the two fictional app examples."""
 
 import argparse
 import json
@@ -12,6 +12,7 @@ from src.model.predict_applicant import FICTIONAL_APPLICANTS, assess_applicant, 
 
 
 def review_shap(output_dir):
+    """I explain each fictional example with SHAP and save the worked report and tables."""
     pipeline = load_pipeline()
     reference = load_reference(pipeline)
     results = {
@@ -111,6 +112,7 @@ def review_shap(output_dir):
 
 
 def main():
+    """When I run this file from the terminal, I write the fictional SHAP examples."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "reports" / "10_explanations")
     args = parser.parse_args()

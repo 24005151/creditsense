@@ -1,4 +1,4 @@
-"""Compare fixed model settings using only the training split.
+"""I compare fixed model settings using only the training split.
 
 Run from the project root with: python -m src.studies.compare_models
 """
@@ -31,11 +31,11 @@ LABELS = {
 
 
 def make_candidates():
-    """Keep the initial settings fixed before inspecting comparison scores."""
+    """I keep the initial settings fixed before inspecting comparison scores."""
     candidates = {
         "dummy": build_model_pipeline(DummyClassifier(strategy="prior")),
         "logistic_regression": build_model_pipeline(),
-        # Keep this tree shallow enough to print the full rule list.
+        # I keep this tree shallow enough to print the full rule list.
         "decision_tree": build_model_pipeline(DecisionTreeClassifier(
             max_depth=3, min_samples_leaf=50, random_state=RANDOM_STATE,
         )),
@@ -58,13 +58,13 @@ def make_candidates():
 
 
 def tree_rules_text(pipeline):
-    """Show every rule in raw numeric units and use the comparison cutoff."""
+    """I show every rule in raw numeric units and use the comparison cutoff."""
     model = pipeline.named_steps["model"]
     tree = model.tree_
     features = pipeline.named_steps["preprocessing"].get_feature_names_out()
     preprocessing = pipeline.named_steps["preprocessing"]
     numeric = preprocessing.named_steps["columns"].named_transformers_["numeric"]
-    # Include the fitted fill values so the printed rules can be followed from raw inputs.
+    # I include the fitted fill values so the printed rules can be followed from raw inputs.
     savings_median = preprocessing.named_steps["features"].savings_median_
     address_median = numeric.named_steps["imputer"].statistics_[NUMERIC_COLUMNS.index("years_at_current_address")]
     default_index = model.classes_.tolist().index(1)
@@ -83,12 +83,13 @@ def tree_rules_text(pipeline):
     ]
 
     def visit(node, depth):
+        """I write one node of the tree, then its children, as indented if/else rules."""
         indent = "    " * depth
         # Matching child indices identify a leaf. Use its fitted class proportions.
         if tree.children_left[node] == tree.children_right[node]:
             weights = tree.value[node][0]
             probability = float(weights[default_index] / weights.sum())
-            # Use the comparison cutoff for the leaf flag, including exact ties.
+            # I use the comparison cutoff for the leaf flag, including exact ties.
             lines.append(
                 f"{indent}leaf: training_rows={tree.n_node_samples[node]}, "
                 f"default_probability={probability:.17g}, "
@@ -96,7 +97,7 @@ def tree_rules_text(pipeline):
             )
             return
         feature = features[tree.feature[node]]
-        # Keep full split precision for comparison with the inputs converted to float32 by the tree.
+        # I keep full split precision for comparison with the inputs converted to float32 by the tree.
         threshold = tree.threshold[node]
         lines.append(f"{indent}if {feature} <= {threshold:.17g}:")
         visit(tree.children_left[node], depth + 1)
@@ -108,6 +109,7 @@ def tree_rules_text(pipeline):
 
 
 def _write_comparison_report(reports_dir, summary, folds, pooled, metadata):
+    """I write the five-model comparison report from the fold and pooled results."""
     indexed = summary.set_index(["model", "metric"])
     names = list(LABELS)
     metric_labels = {
@@ -177,7 +179,7 @@ def _write_comparison_report(reports_dir, summary, folds, pooled, metadata):
         "| Benchmark | Candidate | ROC-AUC difference | Average-precision difference |",
         "| --- | --- | --- | --- |",
     ]
-    # Compare candidates with each ensemble on the same validation fold.
+    # I compare candidates with each ensemble on the same validation fold.
     for benchmark in ["random_forest", "hist_gradient_boosting"]:
         for name in ["logistic_regression", "decision_tree"]:
             cells = []
@@ -233,8 +235,9 @@ def _write_comparison_report(reports_dir, summary, folds, pooled, metadata):
 
 
 def run_comparison(train_file, reports_dir, tree_model_path, n_splits=5):
+    """I cross-validate all five models on the same folds and save the results and the tree's rules."""
     train_file, reports_dir, tree_model_path = map(Path, (train_file, reports_dir, tree_model_path))
-    # Check the supplied and resolved paths before opening the CSV.
+    # I check the supplied and resolved paths before opening the CSV.
     if train_file.name.lower() == "test.csv" or train_file.resolve().name.lower() == "test.csv" or train_file.resolve() == (PROCESSED_DIR / "test.csv").resolve():
         raise ValueError("The final test split cannot be used for model comparison.")
     data = pd.read_csv(train_file)
@@ -246,14 +249,14 @@ def run_comparison(train_file, reports_dir, tree_model_path, n_splits=5):
     if not data[TARGET].isin([0, 1]).all() or data[TARGET].nunique() != 2:
         raise ValueError("Training labels must contain both 0 and 1, without missing values.")
     y = data[TARGET].astype(int)
-    # Require both classes in each validation fold for the ranking metrics.
+    # I require both classes in each validation fold for the ranking metrics.
     if n_splits < 2 or y.value_counts().min() < n_splits:
         raise ValueError("Each class needs at least one applicant per validation fold.")
     X = select_model_inputs(data)
-    # Build the splits once so every candidate is scored on the same held-out rows.
+    # I build the splits once so every candidate is scored on the same held-out rows.
     splits = list(StratifiedKFold(n_splits, shuffle=True, random_state=RANDOM_STATE).split(X, y))
     candidates = make_candidates()
-    # Keep identifiers and audit groups alongside the scores for later group comparisons.
+    # I keep identifiers and audit groups alongside the scores for later group comparisons.
     out_of_fold = data[[ID_COL, *PROTECTED, TARGET]].copy()
     out_of_fold["fold"] = 0
     rows, calibration_rows, pooled = [], [], {}
@@ -261,12 +264,12 @@ def run_comparison(train_file, reports_dir, tree_model_path, n_splits=5):
         # A missing entry after the fold loop would indicate a row without a validation score.
         probabilities = np.full(len(data), np.nan)
         for fold, (fit_rows, validation_rows) in enumerate(splits, 1):
-            # Fit a fresh preprocessing pipeline and estimator on each fold's fit rows.
+            # I fit a fresh preprocessing pipeline and estimator on each fold's fit rows.
             fitted = _fit(clone(candidate), X.iloc[fit_rows], y.iloc[fit_rows])
             predictions = fitted.predict_proba(X.iloc[validation_rows])[:, 1]
             probabilities[validation_rows] = predictions
             out_of_fold.loc[validation_rows, "fold"] = fold
-            # Read the imputation values from this fold so they can be checked alongside the scores.
+            # I read the imputation values from this fold so they can be checked alongside the scores.
             preprocessing = fitted.named_steps["preprocessing"]
             numeric = preprocessing.named_steps["columns"].named_transformers_["numeric"]
             rows.append({
@@ -283,17 +286,17 @@ def run_comparison(train_file, reports_dir, tree_model_path, n_splits=5):
         pooled[name] = evaluate_predictions(y, probabilities)
         calibration_rows.extend(calibration_table(y, probabilities, name))
     folds = pd.DataFrame(rows)
-    # Keep the spread across folds and the pooled metrics as separate summaries.
+    # I keep the spread across folds and the pooled metrics as separate summaries.
     summary = pd.DataFrame([
         {"model": name, "metric": metric, "mean": folds.loc[folds.model.eq(name), metric].mean(),
          "std": folds.loc[folds.model.eq(name), metric].std(ddof=1), "pooled_oof": pooled[name][metric]}
         for name in candidates for metric in METRICS
     ])
-    # Refit the shallow tree on all training rows for the rule example and saved pipeline.
+    # I refit the shallow tree on all training rows for the rule example and saved pipeline.
     tree_pipeline = _fit(clone(candidates["decision_tree"]), X, y)
     tree_preprocessing = tree_pipeline.named_steps["preprocessing"]
     tree_numeric = tree_preprocessing.named_steps["columns"].named_transformers_["numeric"]
-    # Record the settings and input and source hashes to trace the results back to this run.
+    # I record the settings and input and source hashes to trace the results back to this run.
     metadata = {
         "training_file": train_file.name, "training_file_sha256": hashlib.sha256(train_file.read_bytes()).hexdigest(),
         "training_rows": len(data), "default_count": int(y.sum()), "default_rate": float(y.mean()),
@@ -327,13 +330,14 @@ def run_comparison(train_file, reports_dir, tree_model_path, n_splits=5):
     (reports_dir / "decision_tree_rules.txt").write_text(tree_rules_text(tree_pipeline))
     _write_comparison_report(reports_dir, summary, folds, pooled, metadata)
     joblib.dump(tree_pipeline, tree_model_path, compress=3)
-    # Verify that the saved tree and preprocessing produce the same scores when reloaded.
+    # I verify that the saved tree and preprocessing produce the same scores when reloaded.
     reloaded = joblib.load(tree_model_path)
     np.testing.assert_array_equal(tree_pipeline.predict_proba(X), reloaded.predict_proba(X))
     return summary
 
 
 def main():
+    """When I run this file from the terminal, I run the comparison and print the mean results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")
     parser.add_argument("--reports-dir", type=Path, default=ROOT / "reports" / "02_model_comparison")

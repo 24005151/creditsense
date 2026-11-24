@@ -1,4 +1,4 @@
-"""Nested development comparison of logistic settings and false-flag cutoffs.
+"""This is my nested development comparison of logistic settings and false-flag cutoffs.
 
 Run with python -m src.studies.tune_logistic_policy. No selected model is saved and the
 live app, current policy and reserved test split are left outside this study.
@@ -31,19 +31,22 @@ PROTOCOL_FILE = ROOT / "reports" / "07_cutoff_options" / "false_flag_study_proto
 
 
 class Log1pRatioFeatures(ApplicationFeatures):
-    """Retain every original feature and add two diminishing ratio terms."""
+    """I retain every original feature and add two diminishing ratio terms."""
 
     def transform(self, X):
+        """I apply the shared preparation, then add log-transformed versions of the two ratios."""
         frame = super().transform(X)
         for ratio, derived in zip(RATIO_COLUMNS, LOG_COLUMNS):
             frame[derived] = np.log1p(frame[ratio])
         return frame
 
     def get_feature_names_out(self, input_features=None):
+        """This gives me the shared column names plus the two log-ratio columns."""
         return np.concatenate([super().get_feature_names_out(input_features), LOG_COLUMNS])
 
 
 def make_candidate(feature_variant, C):
+    """I build one logistic candidate from the declared grid of settings and feature variants."""
     if feature_variant not in FEATURE_VARIANTS or C not in C_GRID:
         raise ValueError("Candidate settings must come from the declared study grid.")
     pipeline = build_model_pipeline().set_params(model__C=C)
@@ -58,6 +61,7 @@ def make_candidate(feature_variant, C):
 
 
 def error_metrics(labels, probabilities, predictions):
+    """This gives me confusion-matrix counts, rates, average precision and Brier score for one set of decisions."""
     labels, probabilities, predictions = map(np.asarray, (labels, probabilities, predictions))
     tn, fp, fn, tp = confusion_matrix(labels, predictions, labels=[0, 1]).ravel()
     return dict(tn=int(tn), fp=int(fp), fn=int(fn), tp=int(tp),
@@ -70,13 +74,15 @@ def error_metrics(labels, probabilities, predictions):
 
 
 def selection_key(candidate):
-    """All quantities come only from the current outer training rows."""
+    """This gives me the sort order for choosing settings: most defaults caught, then fewest false flags, then
+    highest average precision, then the original features, then the smaller C. Every value comes from the
+    current outer training rows only."""
     return (-candidate["tp"], candidate["fp"], -candidate["average_precision"],
             candidate["feature_variant"] != FEATURE_VARIANTS[0], candidate["C"])
 
 
 def choose_inner_candidate(X, y, outer_fold, inner_splits=3):
-    """Select settings and cutoffs without receiving outer validation labels."""
+    """I select settings and cutoffs without receiving outer validation labels."""
     y = y.astype(int)
     splits = list(StratifiedKFold(inner_splits, shuffle=True,
                                  random_state=RANDOM_STATE + outer_fold).split(X, y))
@@ -104,6 +110,7 @@ def choose_inner_candidate(X, y, outer_fold, inner_splits=3):
 
 
 def validate_training_path(train_file):
+    """I refuse the reserved test file, by name or by resolved path, before any rows are read."""
     path = Path(train_file)
     resolved = path.resolve()
     if path.name.lower() == "test.csv" or resolved.name.lower() == "test.csv" or resolved == (PROCESSED_DIR / "test.csv").resolve():
@@ -112,6 +119,7 @@ def validate_training_path(train_file):
 
 
 def _protocol(outer_splits, inner_splits, review_date):
+    """I load the saved plan and stop if the code no longer matches it."""
     reference = json.loads(PROTOCOL_FILE.read_text())
     if (reference["logistic_C_grid"] != list(C_GRID)
             or reference["feature_variants"] != list(FEATURE_VARIANTS)
@@ -135,6 +143,7 @@ def _protocol(outer_splits, inner_splits, review_date):
 
 
 def _write_report(path, metadata, pooled, folds):
+    """I write the nested logistic study report."""
     selected, baseline = pooled["selected"], pooled["baseline"]
     lines = ["# Nested logistic settings and cutoff study", "",
              f"Study date: {metadata['review_date']}", "",
@@ -153,6 +162,7 @@ def _write_report(path, metadata, pooled, folds):
                        ("Default recall", "recall"), ("False-positive rate", "false_positive_rate"),
                        ("Average precision", "average_precision"), ("Brier score", "brier_score")]:
         def formatted(result):
+            """I format one value for the report table: counts as whole numbers, rates to four places."""
             value = result[key]
             return str(value) if key in {"fp", "tp", "fn", "tn"} else f"{value:.4f}"
         lines.append(f"| {label} | {formatted(baseline)} | {formatted(selected)} |")
@@ -175,6 +185,7 @@ def _write_report(path, metadata, pooled, folds):
 
 def run_tuning(train_file=PROCESSED_DIR / "train.csv", reports_dir=ROOT / "reports" / "08_nested_logistic",
                outer_splits=5, inner_splits=3, review_date="2026-11-20"):
+    """I run the nested search: choose settings and cutoffs in inner folds, then test them on outer folds."""
     date.fromisoformat(review_date)
     train_file = validate_training_path(train_file)
     if outer_splits < 2 or inner_splits < 2:
@@ -269,6 +280,7 @@ def run_tuning(train_file=PROCESSED_DIR / "train.csv", reports_dir=ROOT / "repor
 
 
 def main():
+    """When I run this file from the terminal, I run the study and print the pooled results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")
     parser.add_argument("--reports-dir", type=Path, default=ROOT / "reports" / "08_nested_logistic")

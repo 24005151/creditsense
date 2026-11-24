@@ -5,6 +5,9 @@
 # The small fitted comparison models are stored directly in Git.
 models/logistic_baseline.joblib -filter -diff -merge -text
 models/decision_tree_comparison.joblib -filter -diff -merge -text
+# The selected model and its seed refits are small enough to store directly in Git.
+models/ebm_final.joblib -filter -diff -merge -text
+models/ebm_seed_checks.joblib -filter -diff -merge -text
 
 # Store the small validation chart directly in Git.
 reports/05_calibration_cutoffs/figures/validation_calibration.png -filter -diff -merge -text

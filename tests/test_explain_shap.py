@@ -1,4 +1,4 @@
-"""Check SHAP additivity, its reference and live scoring without data access."""
+"""I check SHAP additivity, its reference and live scoring without data access."""
 
 from copy import deepcopy
 import hashlib
@@ -20,6 +20,7 @@ from src.model.predict_applicant import FICTIONAL_APPLICANTS, load_pipeline
 
 @pytest.fixture
 def shap_setup(tmp_path):
+    """This gives me the saved logistic model, a small background and a SHAP reference built in a temporary folder."""
     pipeline = load_pipeline()
     background = pd.DataFrame([
         deepcopy(FICTIONAL_APPLICANTS["Flagged example"]),
@@ -40,6 +41,7 @@ def shap_setup(tmp_path):
 
 
 def test_reference_preserves_every_supplied_background_row_mean(shap_setup):
+    """I check the SHAP reference stores the exact mean of every transformed column."""
     pipeline, background, reference, reference_path, model_path = shap_setup
     transformed = pipeline.named_steps["preprocessing"].transform(background)
     np.testing.assert_array_equal(reference["transformed_mean"], transformed.mean(axis=0))
@@ -58,6 +60,7 @@ def test_reference_preserves_every_supplied_background_row_mean(shap_setup):
      "employment_status": "Unemployed", "months_in_current_job": 0},
 ])
 def test_shap_reconstructs_the_actual_logistic_score_and_probability(shap_setup, changes):
+    """I check the SHAP reference plus SHAP values gives exactly the model's score and probability."""
     pipeline, _, reference, _, _ = shap_setup
     record = {**FICTIONAL_APPLICANTS["Flagged example"], **changes}
     frame = pd.DataFrame([record])
@@ -79,6 +82,7 @@ def test_shap_reconstructs_the_actual_logistic_score_and_probability(shap_setup,
 
 
 def test_shap_uses_a_background_offset_instead_of_relabelling_raw_terms(shap_setup):
+    """I check SHAP values are measured from the average applicant, not the raw logistic terms relabelled."""
     pipeline, background, reference, _, _ = shap_setup
     result = explain_application(pipeline, background.iloc[[0]], reference)
     model = pipeline.named_steps["model"]
@@ -91,8 +95,10 @@ def test_shap_uses_a_background_offset_instead_of_relabelling_raw_terms(shap_set
 
 
 def test_explanation_is_repeatable_without_training_or_csv_reads(shap_setup, monkeypatch):
+    """I check SHAP repeats exactly and never fits a model or reads data."""
     pipeline, background, _, reference_path, model_path = shap_setup
     def refuse(*args, **kwargs):
+        """I make the test fail if SHAP fits a model or reads data."""
         raise AssertionError("Live SHAP must not fit a model or read applicant CSVs.")
     monkeypatch.setattr(LogisticRegression, "fit", refuse)
     monkeypatch.setattr(pd, "read_csv", refuse)
@@ -117,6 +123,7 @@ def test_explanation_is_repeatable_without_training_or_csv_reads(shap_setup, mon
     ("feature_names", ["wrong_name"] * 47),
 ])
 def test_corrupt_or_mismatched_reference_is_rejected(shap_setup, field, value):
+    """I check a corrupted or mismatched SHAP reference is refused."""
     pipeline, background, original, _, _ = shap_setup
     reference = deepcopy(original)
     reference[field] = value
@@ -125,6 +132,7 @@ def test_corrupt_or_mismatched_reference_is_rejected(shap_setup, field, value):
 
 
 def test_reference_cannot_explain_a_modified_pipeline(shap_setup):
+    """I check the reference is refused if the model has been changed."""
     pipeline, background, reference, _, _ = shap_setup
     changed = deepcopy(pipeline)
     changed.named_steps["model"].coef_[0, 0] += 1
@@ -133,6 +141,7 @@ def test_reference_cannot_explain_a_modified_pipeline(shap_setup):
 
 
 def test_model_file_hash_mismatch_is_rejected_even_with_same_fitted_state(shap_setup):
+    """I check the reference is refused for a different model file, even with the same fitted values."""
     pipeline, _, _, reference_path, model_path = shap_setup
     joblib.dump(pipeline, model_path, compress=2)
     with pytest.raises(ValueError, match="model artifact"):
@@ -140,6 +149,7 @@ def test_model_file_hash_mismatch_is_rejected_even_with_same_fitted_state(shap_s
 
 
 def test_malformed_reference_json_is_rejected(shap_setup):
+    """I check an unreadable reference file is refused."""
     pipeline, _, _, reference_path, model_path = shap_setup
     reference_path.write_text("{invalid", encoding="utf-8")
     with pytest.raises(ValueError, match="SHAP reference"):
@@ -147,6 +157,7 @@ def test_malformed_reference_json_is_rejected(shap_setup):
 
 
 def test_missing_reference_keys_are_rejected(shap_setup):
+    """I check a reference with missing fields is refused."""
     pipeline, background, _, _, _ = shap_setup
     with pytest.raises(ValueError, match="SHAP reference"):
         explain_application(pipeline, background.iloc[[0]], {})
@@ -154,12 +165,14 @@ def test_missing_reference_keys_are_rejected(shap_setup):
 
 @pytest.mark.parametrize("rows", [0, 2])
 def test_live_explanation_requires_one_application(shap_setup, rows):
+    """I check an explanation is given for exactly one application at a time."""
     pipeline, background, reference, _, _ = shap_setup
     with pytest.raises(ValueError, match="exactly one"):
         explain_application(pipeline, background.iloc[:rows], reference)
 
 
 def test_reference_creation_rejects_reserved_test_path_before_reading_it(shap_setup, tmp_path):
+    """I check the reference cannot be built from the test file."""
     pipeline, background, _, _, model_path = shap_setup
     with pytest.raises(ValueError, match="reserved final test"):
         create_reference(pipeline, background, model_path=model_path,
@@ -167,7 +180,9 @@ def test_reference_creation_rejects_reserved_test_path_before_reading_it(shap_se
 
 
 def test_reference_command_rejects_test_csv_before_any_data_access(tmp_path, monkeypatch):
+    """I check the command refuses the test file before opening any data."""
     def refuse(*args, **kwargs):
+        """I make the test fail if the reserved file is opened."""
         raise AssertionError("The reserved CSV must not be opened.")
     monkeypatch.setattr(pd, "read_csv", refuse)
     monkeypatch.setattr(sys, "argv", ["explain_shap", "--train-file", str(tmp_path / "test.csv")])

@@ -1,4 +1,4 @@
-"""Check that tuning choices stay inside the nested development folds."""
+"""I check that tuning choices stay inside the nested development folds."""
 
 import json
 
@@ -14,6 +14,7 @@ from src.core.preprocessing import INPUT_COLUMNS
 
 @pytest.fixture
 def applicants():
+    """This gives me a small set of made-up applications for fast test runs."""
     rows = []
     for i in range(48):
         row = dict(num_dependents=i % 3, months_in_current_job=12 + i,
@@ -32,6 +33,7 @@ def applicants():
 
 
 def test_new_terms_preserve_original_values_and_exclude_audits(applicants):
+    """I check the log-ratio variant only adds columns and never uses the audit attributes."""
     original = study.make_candidate("original_ratios", 1.0).fit(applicants, applicants[TARGET])
     extra = study.make_candidate("original_ratios_plus_log1p_ratios", 1.0).fit(applicants, applicants[TARGET])
     original_pre = original.named_steps["preprocessing"]
@@ -53,6 +55,7 @@ def test_new_terms_preserve_original_values_and_exclude_audits(applicants):
 
 
 def test_selection_ties_use_declared_priority():
+    """I check ties between settings are broken in the order declared in the plan."""
     row = dict(tp=10, fp=2, average_precision=0.8, feature_variant="original_ratios", C=0.1)
     worse = [dict(row, tp=9), dict(row, fp=3), dict(row, average_precision=0.7),
              dict(row, feature_variant=study.FEATURE_VARIANTS[1]), dict(row, C=1.0)]
@@ -60,6 +63,7 @@ def test_selection_ties_use_declared_priority():
 
 
 def test_cutoff_keeps_ties_and_can_choose_no_flags():
+    """I check the cutoff keeps ties together and can flag no one if the budget requires it."""
     scores = np.array([0.8, 0.8, 0.9, 0.4])
     labels = np.array([0, 0, 1, 1])
     cutoff = study.cutoff_for_budget(scores, labels, 1)
@@ -70,6 +74,7 @@ def test_cutoff_keeps_ties_and_can_choose_no_flags():
 
 @pytest.mark.parametrize("linked", [False, True])
 def test_reserved_path_rejected_before_read(tmp_path, monkeypatch, linked):
+    """I check the test file, or a link to it, is refused before reading."""
     reserved = tmp_path / "test.csv"
     reserved.write_text("must not read")
     path = reserved
@@ -82,6 +87,7 @@ def test_reserved_path_rejected_before_read(tmp_path, monkeypatch, linked):
 
 
 def test_nested_isolation_reproduction_and_counts(applicants, tmp_path, monkeypatch):
+    """I check the nested study never fits on validation rows, reproduces exactly and counts correctly."""
     train = tmp_path / "train.csv"
     applicants.to_csv(train, index=False)
     original_fit = study._fit
@@ -90,6 +96,7 @@ def test_nested_isolation_reproduction_and_counts(applicants, tmp_path, monkeypa
     active_reports = [tmp_path / "first"]
 
     def record_fit(pipeline, X, y):
+        """I check the plan was saved before this fit and the inputs are right, then fit as normal."""
         declared = json.loads((active_reports[0] / "tuning_metadata.json").read_text())
         assert declared["status"] == "protocol saved before fitting"
         assert declared["protocol"]["logistic_C_grid"] == [0.1, 1.0, 10.0]
@@ -100,6 +107,7 @@ def test_nested_isolation_reproduction_and_counts(applicants, tmp_path, monkeypa
     def record_selection(X, y, outer_fold, inner_splits):
         # This helper receives only outer training data. No outer labels or scores
         # are available when it selects the six settings and their cutoffs.
+        """I record which rows chose the inner settings, then choose as normal."""
         selections.append((outer_fold, set(X.index), set(y.index)))
         return original_choose(X, y, outer_fold, inner_splits)
 

@@ -1,4 +1,4 @@
-"""Find single changes an applicant could make that would bring a flagged score below the cutoff.
+"""I find single changes an applicant could make that would bring a flagged score below the cutoff.
 
 Each change re-scores the application through the saved pipeline with one input altered and
 everything else held fixed. It describes the model's calculation, not a promise of approval.
@@ -19,14 +19,20 @@ SEARCH_STEPS = 30        # Bisection halves the gap each step, well below £1 fo
 
 
 def _risk(pipeline, frame, column, value):
+    """I re-score the application with one input changed and everything else kept the same."""
     changed = frame.copy()
     changed.loc[changed.index[0], column] = value
     return float(pipeline.predict_proba(changed)[0, 1])
 
 
 def _largest_passing_amount(pipeline, frame, column, lower, cutoff):
-    """Return the largest whole-£100 amount whose score falls below the cutoff, if one exists."""
+    """This gives me the largest whole-£100 amount whose score falls below the cutoff, if one exists.
+
+    Bisection keeps one amount that passes and one that fails and halves the gap each step. It relies on risk rising
+    with the amount, which the final model's monotone constraints guarantee for the loan amount and existing debt.
+    """
     current = float(frame.iloc[0][column])
+    # No suggestion if even the smallest allowed amount would still be declined.
     if not current > lower or _risk(pipeline, frame, column, float(lower)) >= cutoff:
         return None
     passing, failing = float(lower), current
@@ -37,24 +43,28 @@ def _largest_passing_amount(pipeline, frame, column, lower, cutoff):
         else:
             failing = middle
     value = max(float(lower), math.floor(passing / STEP_GBP) * STEP_GBP)
-    # Re-score the rounded amount so the suggestion is checked, not just interpolated.
+    # I re-score the rounded amount so the suggestion is checked, not just interpolated.
     if value >= current or _risk(pipeline, frame, column, value) >= cutoff:
         return None
     return value
 
 
 def _nearest_passing_term(pipeline, frame, cutoff):
+    """I try every other supported term and return the one closest to the request that would pass, if any."""
     current = int(frame.iloc[0]["loan_term_months"])
     passing = [term for term in LOAN_TERMS
                if term != current and _risk(pipeline, frame, "loan_term_months", float(term)) < cutoff]
     if not passing:
         return None
-    # Suggest the supported term closest to the one requested.
+    # I suggest the supported term closest to the one requested.
     return min(passing, key=lambda term: (abs(term - current), term))
 
 
 def actionable_changes(pipeline, frame, cutoff):
-    """Return each single actionable change that brings this application's score below the cutoff."""
+    """This gives me each single actionable change that brings this application's score below the cutoff.
+
+    Each change is tried on its own; combinations are not suggested, so each one is enough by itself.
+    """
     row = frame.iloc[0]
     changes = []
     amount = _largest_passing_amount(pipeline, frame, "loan_amount_gbp", LOAN_AMOUNT_FLOOR, cutoff)

@@ -1,4 +1,4 @@
-"""Checks for leakage, structural zeros and the saved prediction pipeline."""
+"""My tests for leakage, structural zeros and the saved prediction pipeline."""
 
 import joblib
 import numpy as np
@@ -16,7 +16,8 @@ from src.core.preprocessing import (
 
 @pytest.fixture
 def applicants():
-    # Include missing savings alongside recorded zeros for applicants without accounts.
+    # I include missing savings alongside recorded zeros for applicants without accounts.
+    """This gives me eight made-up applications with known values, so expected results can be worked out by hand."""
     frame = pd.DataFrame({
         "num_dependents": [0, 1, 2, 0, 1, 2, 0, 1],
         "months_in_current_job": [0, 12, 24, 36, 48, 60, 72, 84],
@@ -43,6 +44,7 @@ def applicants():
 
 
 def test_account_holder_median_preserves_structural_zeros(applicants):
+    """I check the savings fill value comes from account holders only and recorded zeros stay zero."""
     features = ApplicationFeatures().fit(applicants.iloc[:4])
     # The two observed account-holder balances give a median of 200.
     assert features.savings_median_ == 200
@@ -54,6 +56,8 @@ def test_account_holder_median_preserves_structural_zeros(applicants):
 
 
 def test_validation_values_do_not_change_fitted_imputation(applicants):
+    """I check scoring other records never changes the fill values learned in fitting, which is how leakage is
+    avoided."""
     pipeline = build_model_pipeline().fit(applicants.iloc[:4], [0, 1, 0, 1])
     preprocessor = pipeline.named_steps["preprocessing"]
     features = preprocessor.named_steps["features"]
@@ -73,6 +77,7 @@ def test_validation_values_do_not_change_fitted_imputation(applicants):
 
 
 def test_each_fold_fits_its_own_savings_imputation(applicants):
+    """I check each cross-validation fold learns its own fill value from its own training rows."""
     labels = pd.Series([0, 1] * 4)
     candidate = build_model_pipeline()
     medians = []
@@ -89,16 +94,18 @@ def test_each_fold_fits_its_own_savings_imputation(applicants):
 
 
 def test_income_ratios_use_matching_units(applicants):
+    """I check debt is compared with yearly income and expenses with monthly income."""
     transformed = ApplicationFeatures().fit_transform(applicants)
-    # Compare the debt balance with annual income and expenses with monthly income.
+    # I compare the debt balance with annual income and expenses with monthly income.
     assert transformed.loc[0, "debt_to_annual_income"] == pytest.approx(0.25)
     assert transformed.loc[0, "expenses_to_monthly_income"] == pytest.approx(0.5)
 
 
 @pytest.mark.parametrize("value", [0, -1, np.nan, np.inf, "unknown"])
 def test_invalid_income_is_rejected_before_ratio_division(applicants, value):
+    """I check zero, negative or non-numeric income is refused before any ratio is calculated."""
     invalid = applicants.copy()
-    # Allow the fixture to store the text case so the pipeline has to reject it.
+    # I allow the fixture to store the text case so the pipeline has to reject it.
     invalid["annual_income_gbp"] = invalid["annual_income_gbp"].astype(object)
     invalid.loc[0, "annual_income_gbp"] = value
     with pytest.raises(ValueError, match="annual_income_gbp"):
@@ -111,6 +118,7 @@ def test_invalid_income_is_rejected_before_ratio_division(applicants, value):
     ("employment_status", None),
 ])
 def test_missing_or_unsupported_categories_are_rejected(applicants, column, value):
+    """I check a blank or unknown category is refused."""
     invalid = applicants.copy()
     invalid.loc[0, column] = value
     with pytest.raises(ValueError, match=column):
@@ -119,6 +127,7 @@ def test_missing_or_unsupported_categories_are_rejected(applicants, column, valu
 
 @pytest.mark.parametrize("balance", [np.nan, 100])
 def test_no_account_balance_must_be_recorded_zero(applicants, balance):
+    """I check someone with no savings account must have a recorded zero balance."""
     invalid = applicants.copy()
     invalid.loc[0, "savings_balance_gbp"] = balance
     with pytest.raises(ValueError, match="without a savings account"):
@@ -126,6 +135,7 @@ def test_no_account_balance_must_be_recorded_zero(applicants, balance):
 
 
 def test_id_target_and_protected_attributes_do_not_enter_predictions(applicants):
+    """I check the ID, label and audit attributes never reach the model."""
     records = applicants.copy()
     for column in [ID_COL, TARGET, *PROTECTED]:
         records[column] = "unused"
@@ -133,7 +143,7 @@ def test_id_target_and_protected_attributes_do_not_enter_predictions(applicants)
     assert selected.columns.tolist() == INPUT_COLUMNS
     pipeline = build_model_pipeline().fit(selected, [0, 1] * 4)
     expected = pipeline.predict_proba(records)
-    # Change only excluded fields to check whether they can affect the score.
+    # I change only excluded fields to check whether they can affect the score.
     for column in [ID_COL, TARGET, *PROTECTED]:
         records[column] = "changed"
     np.testing.assert_array_equal(expected, pipeline.predict_proba(records))
@@ -142,6 +152,7 @@ def test_id_target_and_protected_attributes_do_not_enter_predictions(applicants)
 
 
 def test_outside_scale_categories_remain_separate(applicants):
+    """I check No credits taken and No account keep their own columns rather than joining a scale."""
     pipeline = build_model_pipeline().fit(applicants, [0, 1] * 4)
     names = pipeline.named_steps["preprocessing"].get_feature_names_out()
     assert "categorical__credit_history_No credits taken" in names
@@ -153,6 +164,7 @@ def test_outside_scale_categories_remain_separate(applicants):
 
 
 def test_saved_pipeline_reproduces_probabilities(applicants, tmp_path):
+    """I check a saved and reloaded pipeline gives identical probabilities."""
     pipeline = build_model_pipeline().fit(applicants, [0, 1] * 4)
     path = tmp_path / "baseline.joblib"
     joblib.dump(pipeline, path)
@@ -162,6 +174,7 @@ def test_saved_pipeline_reproduces_probabilities(applicants, tmp_path):
 
 
 def test_cannot_fit_without_observed_account_holder_balance(applicants):
+    """I check fitting stops if there is no observed balance to learn the fill value from."""
     invalid = applicants.copy()
     invalid.loc[invalid["has_savings_account"].eq("Yes"), "savings_balance_gbp"] = np.nan
     with pytest.raises(ValueError, match="observed savings balance"):
@@ -170,6 +183,7 @@ def test_cannot_fit_without_observed_account_holder_balance(applicants):
 
 @pytest.mark.parametrize("term", [12, 24, 36, 48, 60, 72])
 def test_supported_loan_terms_pass_pipeline_validation(applicants, term):
+    """I check every allowed loan term can be scored."""
     pipeline = build_model_pipeline().fit(applicants, [0, 1] * 4)
     records = applicants.iloc[:1].copy()
     records["loan_term_months"] = term
@@ -178,6 +192,7 @@ def test_supported_loan_terms_pass_pipeline_validation(applicants, term):
 
 @pytest.mark.parametrize("term", [18, 84, 24.5])
 def test_unsupported_loan_terms_are_rejected_during_fit_and_prediction(applicants, term):
+    """I check any other loan term is refused when fitting and when scoring."""
     pipeline = build_model_pipeline().fit(applicants, [0, 1] * 4)
     records = applicants.copy()
     records["loan_term_months"] = term

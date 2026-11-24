@@ -1,4 +1,4 @@
-"""Explain the saved logistic score with development-referenced SHAP values.
+"""I explain the saved logistic score with development-referenced SHAP values.
 
 The independent-feature linear explanation needs only transformed background
 means. Those means are saved during development, so live scoring never reads
@@ -30,10 +30,12 @@ METHOD = "linear_interventional_transformed_features"
 
 
 def _fingerprint(pipeline):
+    """This gives me a fingerprint of the fitted pipeline, so a reference cannot be used with a different model."""
     return joblib.hash(pipeline, hash_name="sha1")
 
 
 def _check_model(pipeline):
+    """I stop unless the pipeline ends in the binary logistic model, with class 1 meaning default."""
     model = pipeline.named_steps["model"]
     if (not isinstance(model, LogisticRegression)
             or model.classes_.tolist() != [0, 1] or model.coef_.shape[0] != 1):
@@ -42,7 +44,7 @@ def _check_model(pipeline):
 
 
 def create_reference(pipeline, development_frame, *, model_path, development_path=None):
-    """Record all supplied development rows' transformed means and provenance.
+    """I record all supplied development rows' transformed means and provenance.
 
     The input must be the development split used to fit the saved pipeline.
     This function transforms those rows; it does not refit any preprocessing.
@@ -56,7 +58,7 @@ def create_reference(pipeline, development_frame, *, model_path, development_pat
             raise ValueError("The reserved final test split cannot provide the SHAP background.")
     if development_frame.empty:
         raise ValueError("The SHAP background needs development applications.")
-    # Tie the reference to the complete fitted pipeline, including preprocessing.
+    # I tie the reference to the complete fitted pipeline, including preprocessing.
     if _fingerprint(joblib.load(model_path)) != _fingerprint(pipeline):
         raise ValueError("The SHAP pipeline does not match the saved model artifact.")
     preprocessor = pipeline.named_steps["preprocessing"]
@@ -88,7 +90,7 @@ def create_reference(pipeline, development_frame, *, model_path, development_pat
 
 def write_reference(pipeline, development_frame, reference_path=REFERENCE_PATH,
                     *, model_path=MODEL_PATH, development_path=None):
-    """Save a compact SHAP reference beside its matching model artifact."""
+    """I save a compact SHAP reference beside its matching model artifact."""
     reference = create_reference(
         pipeline, development_frame, model_path=model_path, development_path=development_path,
     )
@@ -99,6 +101,7 @@ def write_reference(pipeline, development_frame, reference_path=REFERENCE_PATH,
 
 
 def _validate_reference(pipeline, reference):
+    """I check a saved SHAP reference has the right version, column names and finite means."""
     model = _check_model(pipeline)
     names = pipeline.named_steps["preprocessing"].get_feature_names_out().tolist()
     try:
@@ -125,7 +128,7 @@ def _validate_reference(pipeline, reference):
 
 
 def load_reference(pipeline, reference_path=REFERENCE_PATH, model_path=MODEL_PATH):
-    """Load and validate a reference without reading development or test CSVs."""
+    """I load and validate a reference without reading development or test CSVs."""
     try:
         reference = json.loads(Path(reference_path).read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
@@ -141,12 +144,14 @@ def load_reference(pipeline, reference_path=REFERENCE_PATH, model_path=MODEL_PAT
 def _linear_explainer(coefficients, intercept, means):
     # One mean row preserves the exact full-background expectation for a linear
     # model. It is a summary, not a claim that the mean is a real applicant.
+    """This gives me a SHAP explainer for the logistic model, using the development means as its single background
+    row."""
     masker = shap.maskers.Independent(np.asarray(means, dtype=float)[None, :])
     return shap.LinearExplainer((np.asarray(coefficients), intercept), masker)
 
 
 def explain_application(pipeline, frame, reference):
-    """Return genuine SHAP values for one application's class-1 log-odds.
+    """This gives me genuine SHAP values for one application's class-1 log-odds.
 
     Independent transformed-feature masking does not preserve relationships
     between ratios and their source inputs, or among one-hot categories. These
@@ -184,12 +189,13 @@ def explain_application(pipeline, frame, reference):
 
 
 def main():
+    """When I run this file from the terminal, I rebuild the SHAP reference from the development data."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")
     parser.add_argument("--model-path", type=Path, default=MODEL_PATH)
     parser.add_argument("--reference-path", type=Path)
     args = parser.parse_args()
-    # Reject the reserved file before reading any of its rows.
+    # I reject the reserved file before reading any of its rows.
     if (args.train_file.name.lower() == "test.csv"
             or args.train_file.resolve() == (PROCESSED_DIR / "test.csv").resolve()):
         raise ValueError("The reserved final test split cannot provide the SHAP background.")

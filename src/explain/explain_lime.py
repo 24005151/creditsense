@@ -1,4 +1,4 @@
-"""Fit a local LIME approximation to the saved model's class-1 probability.
+"""I fit a local LIME approximation to the saved model's class-1 probability.
 
 The development reference stores aggregate transformed-feature statistics.
 LIME perturbs that space independently, so sampled vectors need not describe
@@ -32,10 +32,12 @@ DEFAULT_SAMPLES = 5000
 
 
 def _fingerprint(pipeline):
+    """This gives me a fingerprint of the fitted pipeline, so a reference cannot be used with a different model."""
     return joblib.hash(pipeline, hash_name="sha1")
 
 
 def _check_model(pipeline):
+    """I stop unless the pipeline ends in the binary logistic model, with class 1 meaning default."""
     model = pipeline.named_steps["model"]
     if (not isinstance(model, LogisticRegression)
             or model.classes_.tolist() != [0, 1] or model.coef_.shape[0] != 1):
@@ -44,11 +46,13 @@ def _check_model(pipeline):
 
 
 def _categorical_indices(names):
+    """This gives me positions of the 0/1 columns, which LIME must sample as categories rather than numbers."""
     return [index for index, name in enumerate(names)
             if name.startswith(("binary__", "categorical__"))]
 
 
 def _guard_development_path(path):
+    """I refuse the reserved test file as a source for the LIME reference."""
     path = Path(path)
     if (path.name.lower() == "test.csv"
             or path.resolve() == (PROCESSED_DIR / "test.csv").resolve()):
@@ -57,7 +61,7 @@ def _guard_development_path(path):
 
 
 def create_reference(pipeline, development_frame, *, model_path, development_path=None):
-    """Save full-development moments and frequencies without storing its rows."""
+    """I save full-development moments and frequencies without storing its rows."""
     _check_model(pipeline)
     model_path = Path(model_path)
     if development_path is not None:
@@ -108,6 +112,7 @@ def create_reference(pipeline, development_frame, *, model_path, development_pat
 
 def write_reference(pipeline, development_frame, reference_path=REFERENCE_PATH,
                     *, model_path=MODEL_PATH, development_path=None):
+    """I build the LIME reference from development data and save it as JSON."""
     reference = create_reference(
         pipeline, development_frame, model_path=model_path, development_path=development_path,
     )
@@ -118,6 +123,7 @@ def write_reference(pipeline, development_frame, reference_path=REFERENCE_PATH,
 
 
 def _validate_reference(pipeline, reference):
+    """I check a saved LIME reference has the right shape and values for this model."""
     _check_model(pipeline)
     names = pipeline.named_steps["preprocessing"].get_feature_names_out().tolist()
     expected_categorical = _categorical_indices(names)
@@ -156,6 +162,7 @@ def _validate_reference(pipeline, reference):
 
 
 def load_reference(pipeline, reference_path=REFERENCE_PATH, model_path=MODEL_PATH):
+    """I load the saved LIME reference, refusing it if it belongs to a different model file."""
     try:
         reference = json.loads(Path(reference_path).read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
@@ -167,7 +174,7 @@ def load_reference(pipeline, reference_path=REFERENCE_PATH, model_path=MODEL_PAT
 
 
 def _make_explainer(reference, seed):
-    """Reconstruct LIME's reference from moments rather than applicant rows."""
+    """I reconstruct LIME's reference from moments rather than applicant rows."""
     means = np.asarray(reference["means"], dtype=float)
     stds = np.asarray(reference["stds"], dtype=float)
     categorical = reference["categorical_indices"]
@@ -202,7 +209,7 @@ def _make_explainer(reference, seed):
 
 
 def _independent_neighborhood_check(model, instance, reference, explainer, weights, intercept, seed):
-    """Check the fitted surrogate on fresh samples from the same sampling scheme."""
+    """I check the fitted surrogate on fresh samples from the same sampling scheme."""
     count = 1000
     check_seed = (seed + 1000003) % (2 ** 32)
     rng = np.random.RandomState(check_seed)
@@ -231,7 +238,7 @@ def _independent_neighborhood_check(model, instance, reference, explainer, weigh
 
 def explain_application(pipeline, frame, reference, *, seed=RANDOM_STATE,
                         num_samples=DEFAULT_SAMPLES, evaluate_neighborhood=False):
-    """Explain one valid application; the LIME surrogate is not the risk model."""
+    """I explain one valid application; the LIME surrogate is not the risk model."""
     _validate_reference(pipeline, reference)
     if type(seed) is not int or not 0 <= seed < 2 ** 32:
         raise ValueError("The LIME seed must be an integer between zero and 2**32 - 1.")
@@ -290,6 +297,7 @@ def explain_application(pipeline, frame, reference, *, seed=RANDOM_STATE,
 
 
 def main():
+    """When I run this file from the terminal, I rebuild the LIME reference from the development data."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")
     parser.add_argument("--model-path", type=Path, default=MODEL_PATH)

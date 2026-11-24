@@ -15,7 +15,7 @@ This is my credit default risk project for COM300 Applied Artificial Intelligenc
 
 I'm running the app locally in Gradio because of the Hugging Face issues. Dr Kovvuri approved this and confirmed that it is marked the same as a hosted Space. The three attempts are in `notes/deployment_log.md`.
 
-I have compared the logistic baseline, shallow tree, random forest and gradient-boosting benchmark using training-data cross-validation, with data preparation fitted inside each fold. The local app uses the saved logistic pipeline to score an applicant, show its exact calculation and SHAP explanation, and produce a draft applicant notice. On 20 November I selected SHAP for the app after comparing it with LIME. I have kept the LIME experiment and results as separate comparison evidence. Formal feedback is on Monday 23 November. Logistic regression, the cutoff and the proposed decline policy remain provisional. [Explanation choice](reports/10_explanations/explanation_selection.md)
+I compared a dummy benchmark, logistic regression, a shallow tree, random forest, gradient boosting, neural networks and an additive Explainable Boosting Machine (EBM) using cross-validation on the development data, with data preparation fitted inside each fold. After formal feedback on 23 November I selected the EBM with a loan affordability ratio and monotone constraints. The local app now uses that model to score an applicant, show its exact calculation and produce a plain-English notice. The earlier logistic model, its SHAP explanation and the LIME comparison remain as comparison evidence. The reserved test split is still unused. [Final model and cutoff](reports/14_final_model/final_model.md)
 
 ## Setup (macOS)
 
@@ -27,25 +27,23 @@ Open the repository folder in VS Code and run these steps from its integrated te
 4. `python -m pytest`
 5. `python app.py`, then open http://127.0.0.1:7860
 
+The saved final model is in `models/`. To rebuild it and its cutoff from the development split, run `OMP_NUM_THREADS=1 python -m src.model.train_final_model` before starting the app.
+
 ## Local application
 
-Enter the 20 applicant inputs or load one of the fictional examples. The app loads `models/logistic_baseline.joblib`, which includes the fitted data preparation and logistic regression, and the matching saved SHAP reference. Scoring and explanation use these artifacts without fitting or reading either data split.
+Enter the 20 applicant inputs or load one of the two fictional examples. The app loads `models/ebm_final.joblib`, which holds the fitted data preparation and the selected EBM, and its cutoff policy from `reports/14_final_model/final_model_policy.json`. The policy records the model's SHA-256 value, and the app refuses a cutoff saved for a different model. Scoring does not fit a model or read either data split.
 
-The result shows the estimated risk of default within 24 months and whether it meets the selected provisional cutoff. The app starts with the lower-false-flag candidate of approximately 55.75%; the original 50% reference remains selectable. The exact candidate cutoff is 0.5575354620, loaded from `reports/06_false_flags/false_flag_policy.json` and checked against the saved model. Choosing a cutoff changes the flag, not the estimated probability.
+The selected model is an additive EBM with the repayment-to-income ratio and monotone constraints. My design constraint is intrinsic interpretability, stated as a test the saved model passes: every prediction is an intercept plus one contribution per input with no interaction terms; risk can only rise with late payments, existing debt, the two existing ratios, monthly expenses, the loan amount and the repayment ratio, and can only fall with income and savings; and the contributions reproduce the score exactly. The cutoff of about 55.00% flags no more than 5% of development non-defaulters in the held-out predictions: 511 of 1,226 defaults caught and 178 of 3,574 non-defaulters wrongly declined. [Final model and cutoff](reports/14_final_model/final_model.md)
 
-The technical calculation retains all 47 transformed values multiplied by their fitted coefficients. These contributions plus the intercept reproduce the model's log-odds score. A separate SHAP view explains the same score relative to a development reference. Its baseline plus all 47 SHAP values also reconstructs that score. The SHAP values are measured in log-odds, not percentage points.
+The app shows each result two ways. The technical explanation states the output scale (log-odds of default within two years, converted to a probability), the baseline (the model's intercept, which is the score of an average development applicant because every input's contributions average zero across the development records) and the exact contribution of each of the 48 transformed inputs. Because the model is additive, these contributions equal its SHAP values against the average applicant. They describe how the model scores an application, not what causes default.
 
-The SHAP reference contains the means of the 47 transformed columns across the 4,800 development records, with feature names and model provenance. It contains no individual applicant records. I use `shap.LinearExplainer` with an independent reference assumption. I group related transformed terms into 19 reason groups for readability; these are grouped transformed-feature explanations, rather than a claim to have calculated SHAP values for the original 20 inputs. The independent assumption does not account for dependencies between inputs, including income and its derived ratios. Neither explanation establishes causation. [SHAP method and limitations](reports/10_explanations/shap_explanations.md)
+The applicant notice gives the decision first, then the main reasons in everyday words, with no scores, probabilities or field names. A reason is listed only if four refits of the model with other seeds also put it in their top three; 95.7% of the reasons for declined development applicants pass that check. The notice then explains how to correct wrong information, how to ask a member of staff to review the decision, and which single changes would have been enough for approval, each checked by re-scoring the application. [Reason stability](reports/15_explanation_stability/explanation_stability.md)
 
-I selected SHAP because its reference and all contributions reconstruct this logistic model's log-odds exactly. In the five-seed comparison, the fictional flagged application's actual risk was 58.4521%, while LIME's local probability approximation ranged from 52.0078% to 55.3975%. Its leading positive reason groups also varied. The output scales and baselines differ, so this comparison supports my choice for this model and setup rather than a claim that SHAP is always better. The app now presents SHAP and uses its grouped reasons for the applicant notice. [Explanation choice](reports/10_explanations/explanation_selection.md) · [SHAP and LIME comparison](reports/10_explanations/explanation_comparison.md)
+The fictional declined example scores 59.16% and is declined. Its reasons are the credit record, debt compared with income and the loan purpose. The approved example differs only in existing debt (£5,000 instead of £19,000) and scores 42.01%.
 
-The fictional flagged example scores 58.45%. Changing its existing debt from £19,000 to £5,000 gives 43.27%, with all other entered details unchanged. Both are demonstrations using the saved development model.
+Leave savings blank only for an account holder whose balance is unknown. Blank savings and address tenure use the typical values fitted in the saved pipeline, and the notice says which value was used. Applicants without a savings account need a recorded zero balance, and unemployed applicants need zero current-job tenure. Required fields, unsupported categories and invalid numbers produce a validation message, and loan terms are restricted to 12, 24, 36, 48, 60 or 72 months.
 
-When an application is flagged, the notice also says what could change the result and how to ask for a person to review the decision. Each suggestion re-scores the application through the saved model with one input changed and everything else held fixed. I only use inputs an applicant could change when reapplying: the requested amount, the loan term, existing debt and adding a guarantor. Amounts are rounded down to a whole £100 and checked again before they are shown. At the 55.75% candidate, the flagged example would fall below the cutoff with a loan of £10,700 or less, a 60-month term, existing debt of £16,400 or less, or a guarantor. These describe the model's calculation, not a promise of approval. The model scores a longer term as lower risk, so this explanation also shows a pattern I need to be able to justify.
-
-Leave savings blank only for an account holder whose balance is unknown. Blank savings and address tenure use the medians already fitted in the saved pipeline, and the result explains when those values were used. Applicants without a savings account need a recorded zero balance, and unemployed applicants need zero current-job tenure. Required fields, unsupported categories and invalid numeric entries produce a validation message. Loan terms are restricted to the dictionary values of 12, 24, 36, 48, 60 or 72 months in both the form and pipeline validation.
-
-The scoring code does not write applicant records to project files. Use fictional records for this local coursework prototype. The live SHAP explanation uses its saved reference without reading training or test CSVs or fitting a local surrogate. The final model, cutoff and decline policy still need justification before the reserved test evaluation.
+The software tests check the code's behaviour, such as exact explanations, notice wording rules and the cutoff policy. They do not measure how well the model predicts; that comes from the held-out results and, at the end, the reserved test split.
 
 ## EDA in VS Code
 
@@ -62,7 +60,7 @@ The workspace settings point Python at `.venv/bin/python`; an existing notebook 
 | --- | --- |
 | `app.py` | Local applicant form and displayed results |
 | `src/core/` | Settings, data preparation and the reproducible train/test split |
-| `src/model/` | Baseline training, applicant scoring and the app's cutoff policy |
+| `src/model/` | The selected EBM, its training and cutoff, applicant scoring and notices, and the earlier logistic baseline |
 | `src/explain/` | SHAP and LIME explanations and their comparison |
 | `src/studies/` | Model comparisons, cutoff and fairness reviews and the development failure case |
 | `tests/` | Checks for the split, pipelines, comparisons and app |
@@ -265,6 +263,16 @@ python -m src.studies.review_group_errors
 This reads the saved outer held-out predictions from the follow-up above for logistic regression, the EBM and gradient boosting. It fits no model. It reports false-positive and false-negative rates with Wilson intervals for all five audit attributes, gaps against the largest group with Newcombe intervals, errors within five application inputs and outcomes close to the cutoff. [Group and segment errors](reports/12_group_errors/group_errors.md)
 
 At the 5% allowance, the largest gap is by housing status, not sex. Logistic regression falsely flags 9.4% of non-defaulting renters against 1.6% of mortgage holders, while it misses 83.5% of defaulting mortgage holders against 51.5% of defaulting renters. Renters' development default rate is 36.4%, against 12.9% for mortgage holders. The EBM narrows the sex gap from 3.56 to 2.56 points but widens the renter and mortgage-holder gap from 7.73 to 8.28 points. More than 10% of non-defaulting unemployed, zero-hours and past-delay applicants are falsely flagged. Applicants just either side of the cutoff have observed default rates of 49.3% and 61.3%.
+
+## Proxy check and fairness response
+
+```bash
+OMP_NUM_THREADS=1 python -m src.studies.review_proxy_fairness
+```
+
+This checks which inputs reveal the five audit attributes, splits the selected model's score gaps exactly into reason groups, compares predicted and observed default rates by group and tests three responses before and after on the same folds and cutoff rule. The plan, including the rule for removing an input and the test it had to pass, was fixed before any refit. It reads development data only, and the saved model and app are unchanged. [Proxy check and fairness response](reports/16_proxy_fairness/proxy_fairness.md) · [Protocol](reports/16_proxy_fairness/proxy_fairness_protocol.json)
+
+Together the inputs identify housing status with a held-out AUC of 0.88 but sex with only 0.56. Among applicants who repaid, 88% of the score gap between renters and mortgage holders comes from expenses compared with income. Removing years at the current address, the strongest proxy that is not an affordability or credit-record input, moved the housing gap by only 0.15 points, so I kept the selected model. I rejected separate cutoffs by group. My response is a person checking close declines and declines of unemployed and zero-hours applicants, which would reach 119 of the 178 development false flags, plus monitoring of group gaps.
 
 ## Ordinal encoding comparison
 

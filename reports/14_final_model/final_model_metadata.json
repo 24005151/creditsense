@@ -1,0 +1,219 @@
+{
+  "constrained_vs_unconstrained": {
+    "2_5pct": {
+      "constrained_fp": 85,
+      "constrained_tp": 404,
+      "fold_fp_difference_max": 4,
+      "fold_fp_difference_min": -4,
+      "fold_tp_difference_max": 6,
+      "fold_tp_difference_min": -6,
+      "folds_with_lower_ap": 5,
+      "free_fp": 86,
+      "free_tp": 404,
+      "mean_ap_difference": -0.004363852446951188
+    },
+    "5pct": {
+      "constrained_fp": 181,
+      "constrained_tp": 523,
+      "fold_fp_difference_max": 3,
+      "fold_fp_difference_min": -1,
+      "fold_tp_difference_max": 3,
+      "fold_tp_difference_min": -3,
+      "folds_with_lower_ap": 5,
+      "free_fp": 176,
+      "free_tp": 523,
+      "mean_ap_difference": -0.004363852446951188
+    },
+    "free_direction_changes": {
+      "annual_income_gbp": 9.2,
+      "debt_to_annual_income": 5.2,
+      "existing_debt_gbp": 8.4,
+      "expenses_to_monthly_income": 25.6,
+      "loan_amount_gbp": 32.2,
+      "monthly_expenses_gbp": 74.4,
+      "num_late_payments_24m": 0.2,
+      "repayment_to_monthly_income": 10.0,
+      "savings_balance_gbp": 19.0
+    }
+  },
+  "constraint": {
+    "interactions": 0,
+    "monotone_terms": {
+      "annual_income_gbp": {
+        "direction": "decreasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "debt_to_annual_income": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "existing_debt_gbp": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "expenses_to_monthly_income": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "loan_amount_gbp": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "monthly_expenses_gbp": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "num_late_payments_24m": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "repayment_to_monthly_income": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "savings_balance_gbp": {
+        "direction": "decreasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      }
+    },
+    "passed": true,
+    "single_input_terms": true,
+    "terms": 48
+  },
+  "cutoff": 0.5499752098111433,
+  "decreasing": [
+    "annual_income_gbp",
+    "savings_balance_gbp"
+  ],
+  "ebm_parameters": {
+    "early_stopping_rounds": 50,
+    "inner_bags": 0,
+    "interactions": 0,
+    "learning_rate": 0.02,
+    "max_rounds": 5000,
+    "n_jobs": 1,
+    "outer_bags": 8,
+    "random_state": 42
+  },
+  "experiment_max_difference": 2.220446049250313e-16,
+  "false_flag_budget": 178,
+  "final_test_used": false,
+  "folds": 5,
+  "gaps": {
+    "housing": [
+      0.0830789513716343,
+      0.06653129615740373,
+      0.10033677464514908
+    ],
+    "sex": [
+      0.029541716366375793,
+      0.015229960122499643,
+      0.044335910185237755
+    ]
+  },
+  "increasing": [
+    "num_late_payments_24m",
+    "existing_debt_gbp",
+    "debt_to_annual_income",
+    "monthly_expenses_gbp",
+    "expenses_to_monthly_income",
+    "loan_amount_gbp",
+    "repayment_to_monthly_income"
+  ],
+  "input_columns": [
+    "num_dependents",
+    "months_in_current_job",
+    "annual_income_gbp",
+    "monthly_expenses_gbp",
+    "years_at_current_address",
+    "existing_debt_gbp",
+    "num_existing_credit_lines",
+    "num_late_payments_24m",
+    "savings_balance_gbp",
+    "loan_amount_gbp",
+    "loan_term_months",
+    "has_savings_account",
+    "has_guarantor",
+    "previous_application_declined",
+    "region",
+    "employment_status",
+    "credit_history",
+    "checking_account_status",
+    "loan_purpose",
+    "application_channel"
+  ],
+  "logistic_candidate": {
+    "fn": 750,
+    "fp": 178,
+    "tp": 476
+  },
+  "model_file": "models/ebm_final.joblib",
+  "model_sha256": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+  "money": {
+    "false_flag_loans": 1403400.0,
+    "missed_default_loans": 7741600.0
+  },
+  "protected_excluded": [
+    "age_years",
+    "sex",
+    "marital_status",
+    "residency_status",
+    "housing_status"
+  ],
+  "ratio": "repayment_to_monthly_income",
+  "review_date": "2026-11-23",
+  "selected": {
+    "applicants": 4800,
+    "decline_rate": 0.14354166666666668,
+    "declined": 689,
+    "default_rate": 0.2554166666666667,
+    "defaults": 1226,
+    "false_negative_rate": 0.5831973898858075,
+    "false_positive_rate": 0.049804141018466704,
+    "fn": 715,
+    "fp": 178,
+    "non_defaults": 3574,
+    "precision": 0.7416545718432511,
+    "recall": 0.4168026101141925,
+    "tn": 3396,
+    "tp": 511
+  },
+  "selected_at_50": {
+    "applicants": 4800,
+    "decline_rate": 0.16854166666666667,
+    "declined": 809,
+    "default_rate": 0.2554166666666667,
+    "defaults": 1226,
+    "false_negative_rate": 0.5277324632952691,
+    "false_positive_rate": 0.06435366536094013,
+    "fn": 647,
+    "fp": 230,
+    "non_defaults": 3574,
+    "precision": 0.715698393077874,
+    "recall": 0.4722675367047308,
+    "tn": 3344,
+    "tp": 579
+  },
+  "source_sha256": {
+    "core/config.py": "cbbb2f8bfb38c73193e057f3387bd557b055d9d1bd43626ea53aa2968b289e04",
+    "core/preprocessing.py": "5bf3a8c454a2e327edbd2b68632dca978b57d7ca5dcf9cdc996da11f46428cfb",
+    "model/final_model.py": "bb516cfb4fb0aeabff3715e525b664979ee3988e02636809051d7c5d3e483578",
+    "model/train_final_model.py": "d2cffacf638a9430f1228f32ac4ae202af6ff471d2d0442e84d083bac201e009"
+  },
+  "training_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+  "versions": {
+    "interpret-core": "0.7.8",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.7.2"
+  }
+}

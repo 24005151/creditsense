@@ -1,0 +1,39 @@
+{
+  "cutoff": 0.5499752098111433,
+  "default_count": 1226,
+  "false_flag_budget": 178,
+  "false_positive_rate_cap": 0.05,
+  "held_out": {
+    "applicants": 4800,
+    "decline_rate": 0.14354166666666668,
+    "declined": 689,
+    "default_rate": 0.2554166666666667,
+    "defaults": 1226,
+    "false_negative_rate": 0.5831973898858075,
+    "false_positive_rate": 0.049804141018466704,
+    "fn": 715,
+    "fp": 178,
+    "non_defaults": 3574,
+    "precision": 0.7416545718432511,
+    "recall": 0.4168026101141925,
+    "tn": 3396,
+    "tp": 511
+  },
+  "model": "ebm_affordability_monotone",
+  "model_file": "models/ebm_final.joblib",
+  "model_sha256": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+  "non_default_count": 3574,
+  "review_date": "2026-11-23",
+  "schema_version": 1,
+  "seed_models_sha256": "c73f0f288f5f0244eabc863a7cfc73a67f38786ebae7f98ba9afb595e0296d62",
+  "selection_data": "pooled held-out predictions from five stratified folds (seed 42)",
+  "stability_seeds": [
+    43,
+    44,
+    45,
+    46
+  ],
+  "status": "selected_development_model",
+  "test_set_used": false,
+  "training_rows": 4800
+}

@@ -1,4 +1,4 @@
-"""Compare a fixed small MLP with logistic and boosting development benchmarks.
+"""I compare a fixed small MLP with logistic and boosting development benchmarks.
 
 Run with python -m experiments.neural_network.run. This command saves no fitted
 model and changes no live application, explanation reference or lending policy.
@@ -43,9 +43,10 @@ METRICS = ("tp", "fp", "fn", "tn", "precision", "recall", "false_positive_rate",
 
 
 class ExperimentFitError(RuntimeError):
-    """Stop the declared study and retain the exact failed fitting context."""
+    """I stop the declared study and retain the exact failed fitting context."""
 
     def __init__(self, context, cause):
+        """I keep the failed fit's details so the error says exactly where the experiment stopped."""
         self.context = context
         self.cause = cause
         self.completed_fit_diagnostics = []
@@ -53,7 +54,7 @@ class ExperimentFitError(RuntimeError):
 
 
 def make_model(name):
-    """Return a fresh fixed pipeline, without selecting settings from outcomes."""
+    """This gives me a fresh fixed pipeline, without selecting settings from outcomes."""
     if name not in MODEL_NAMES:
         raise ValueError("Unknown neural-experiment model name.")
     if name in {"logistic_regression", "hist_gradient_boosting"}:
@@ -63,6 +64,7 @@ def make_model(name):
 
 
 def _metrics(labels, scores, flags):
+    """This gives me error counts and rates for one set of decisions, including the missed-default rate."""
     result = error_metrics(labels, scores, flags)
     defaults, non_defaults = result["tp"] + result["fn"], result["tn"] + result["fp"]
     result.update(applicants=defaults + non_defaults, defaults=defaults, non_defaults=non_defaults,
@@ -71,10 +73,12 @@ def _metrics(labels, scores, flags):
 
 
 def _budget(non_defaults, cap):
+    """This gives me the false-flag allowance for a number of non-defaulters, rounded down so it is never exceeded."""
     return non_defaults * (5 if cap == 0.05 else 25) // (100 if cap == 0.05 else 1000)
 
 
 def _fit_context(model, outer_fold, level, fit_rows, inner_fold=None):
+    """This gives me a record of which model, fold and level a fit belongs to, for error messages and diagnostics."""
     context = dict(model=model, seed=int(model.rsplit("_", 1)[1]) if model.startswith("mlp_") else None,
                    outer_fold=outer_fold, level=level, fit_rows=fit_rows)
     if inner_fold is not None:
@@ -83,6 +87,7 @@ def _fit_context(model, outer_fold, level, fit_rows, inner_fold=None):
 
 
 def _checked_fit(pipeline, X, y, context):
+    """I fit a pipeline, stopping on non-convergence and saying which fit failed."""
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", ConvergenceWarning)
@@ -92,6 +97,7 @@ def _checked_fit(pipeline, X, y, context):
 
 
 def _diagnostics(fitted, context):
+    """This gives me iterations, loss and input count for one fitted model."""
     model = fitted.named_steps["model"]
     iterations = getattr(model, "n_iter_", None)
     if iterations is not None:
@@ -105,7 +111,7 @@ def _diagnostics(fitted, context):
 
 
 def choose_inner_cutoffs(X, y, outer_fold, inner_splits=3):
-    """Fit five separate benchmarks and cutoffs using only outer training rows."""
+    """I fit five separate benchmarks and cutoffs using only outer training rows."""
     y = y.astype(int)
     splits = list(StratifiedKFold(inner_splits, shuffle=True,
                                  random_state=RANDOM_STATE + outer_fold).split(X, y))
@@ -138,6 +144,7 @@ def choose_inner_cutoffs(X, y, outer_fold, inner_splits=3):
 
 
 def _read_protocol(outer_splits, inner_splits, review_date):
+    """I load the saved plan and stop if the code no longer matches it."""
     protocol = json.loads(PROTOCOL_FILE.read_text())
     declared_mlp = dict(protocol["mlp"])
     seeds = declared_mlp.pop("random_states")
@@ -156,6 +163,7 @@ def _read_protocol(outer_splits, inner_splits, review_date):
 
 
 def _relative(path):
+    """This gives me a path relative to the project folder where possible, for the saved provenance."""
     try:
         return str(Path(path).resolve().relative_to(ROOT))
     except ValueError:
@@ -163,10 +171,13 @@ def _relative(path):
 
 
 def _write_metadata(path, metadata):
+    """I save the provenance as strict JSON."""
     path.write_text(json.dumps(metadata, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def _summaries(predictions, folds):
+    """This gives me pooled results for each model and allowance, with paired fold differences from logistic
+    regression."""
     rows = []
     for cap in CAPS:
         cap_label = CAP_LABELS[cap]
@@ -191,6 +202,7 @@ def _summaries(predictions, folds):
 
 
 def _seed_summary(summary):
+    """This gives me the mean and range of each result across the three network seeds."""
     rows = []
     for cap in CAPS:
         seeds = summary.loc[summary.cap.eq(cap) & summary.model.str.startswith("mlp_seed_")]
@@ -206,6 +218,7 @@ def _seed_summary(summary):
 
 
 def _plot_tradeoff(path, summary, applicants):
+    """I plot false flags against caught defaults for every model at both allowances."""
     figure, axes = plt.subplots(1, 2, figsize=(13, 6.3))
     colours = ["#176491", "#b04c31", "#36805b", "#8257a6", "#a17a1c"]
     markers = ["o", "s", "^", "D", "v"]
@@ -240,6 +253,7 @@ def _plot_tradeoff(path, summary, applicants):
 
 
 def _write_report(path, metadata, summary, seeds):
+    """I write the neural-network benchmark report."""
     lines = ["# Separate neural-network benchmark", "", f"Study date: {metadata['review_date']}", "",
              "I tested a small neural network as a separate offline benchmark, alongside the original logistic regression and histogram gradient boosting. I kept the live app, saved model, provisional cutoff and SHAP reference unchanged. I did not load the reserved test split.", "",
              "## Fixed plan and model", "",
@@ -268,6 +282,7 @@ def _write_report(path, metadata, summary, seeds):
     for row in seeds.loc[seeds.metric.isin(["fp", "tp", "recall", "false_positive_rate", "average_precision", "brier_score"])].itertuples(index=False):
         percentage = row.metric in {"recall", "false_positive_rate"}
         def formatted(value):
+            """I format one value for the report table, as a percentage or to four places."""
             return f"{value:.2%}" if percentage else f"{value:.4f}"
         lines.append(f"| {row.cap:.1%} | {row.metric} | {formatted(row.mean)} | {formatted(row.sample_std)} | {formatted(row.minimum)} to {formatted(row.maximum)} |")
     lines += ["", "## Limits and implications for the project", "",
@@ -283,6 +298,7 @@ def _write_report(path, metadata, summary, seeds):
 
 def run_experiment(train_file=PROCESSED_DIR / "train.csv", output_dir=EXPERIMENT_DIR / "results",
                    outer_splits=5, inner_splits=3, review_date="2026-11-20"):
+    """I run the nested benchmark of the network and its comparators, then save every result."""
     date.fromisoformat(review_date)
     train_file = validate_training_path(train_file)
     if outer_splits < 2 or inner_splits < 2:
@@ -414,6 +430,7 @@ def run_experiment(train_file=PROCESSED_DIR / "train.csv", output_dir=EXPERIMENT
 
 
 def main():
+    """When I run this file from the terminal, I run the benchmark and print the pooled results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")
     parser.add_argument("--output-dir", type=Path, default=EXPERIMENT_DIR / "results")

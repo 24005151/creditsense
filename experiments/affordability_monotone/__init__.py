@@ -1,1 +1,1 @@
-"""Affordability-ratio and monotone-EBM development study; the live application is unchanged."""
+"""This package holds my affordability-ratio and monotone-EBM study; the live application is unchanged."""

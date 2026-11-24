@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-23",
+  "status": "plan fixed before any mitigation refit",
+  "model": "ebm_affordability_monotone, the selected model saved in models/ebm_final.joblib with its policy in reports/14_final_model",
+  "data": "Development split only (data/processed/train.csv). The reserved test split is refused.",
+  "prior_look": "Before writing this plan I looked once, informally, at how strongly each raw input on its own was associated with sex and with renting. That look is why the plan checks all five attributes and states the removal rule in advance.",
+  "audit_attributes": ["age_years", "sex", "marital_status", "residency_status", "housing_status"],
+  "proxy_strength": {
+    "inputs": "The 20 application inputs plus the three ratios the selected model uses (debt to annual income, expenses to monthly income, repayment to monthly income).",
+    "single_input_method": "For each input and attribute, five stratified folds on the attribute (seed 42). On the fitting rows, numeric inputs are split into ten quantile bins (missing values form their own bin) and categories are used as they are; each bin's group shares are smoothed with 10 pseudo-records at the overall shares. Held-out rows receive their bin's shares, and unseen bins the overall shares.",
+    "combined_method": "The selected model's preprocessing, refitted inside each of five stratified folds (seed 42), followed by (a) standardised multinomial logistic regression and (b) histogram gradient boosting with default settings and seed 42.",
+    "measure": "ROC-AUC on held-out rows: female against male for sex, and the average one-against-rest AUC across groups for the other attributes. 0.5 means the inputs reveal nothing about the group; 1.0 means they reveal it exactly.",
+    "labels": {"strong": "AUC of at least 0.70", "moderate": "0.60 to under 0.70", "weak": "under 0.60"},
+    "risk_score_check": "The selected model's saved held-out risk scores, as a single input, one group against the rest."
+  },
+  "score_gap_decomposition": {
+    "model": "The saved final model, fitted on all development records, which is the model the app uses.",
+    "comparisons": [["housing_status", "Renting", "Mortgage"], ["sex", "Female", "Male"]],
+    "populations": ["development non-defaulters, the denominator of the false-positive rate", "all development applicants"],
+    "method": "Mean contribution of each reason group in the first group minus the second. Because the model is additive, the differences sum exactly to the gap in mean log-odds."
+  },
+  "calibration_by_group": {
+    "predictions": "The selected model's saved five-fold held-out predictions (reports/14_final_model/final_model_oof_predictions.csv).",
+    "groups": ["sex", "housing_status"],
+    "score_bands": [0.0, 0.25, 0.45, "cutoff", "cutoff + 0.10", 1.0],
+    "question": "Within the same band, do the groups default at the rates the model predicts? If a group defaults more than predicted, the model is not overstating that group's risk."
+  },
+  "cutoff_rule": "Flag no more than 5% of development non-defaulters (178 of 3,574) in pooled five-fold held-out predictions, using src.studies.review_validation.cutoff_for_budget.",
+  "folds": {"n_splits": 5, "shuffle": true, "random_state": 42, "stratified_on": "default_within_24m"},
+  "mitigations": {
+    "remove_proxy_input": {
+      "rule": "Among inputs that describe circumstances or stability rather than money or credit record, remove the one with the strongest single-input association with housing status. The candidates are fixed here.",
+      "candidates": ["num_dependents", "months_in_current_job", "years_at_current_address", "employment_status", "region", "loan_purpose", "application_channel", "has_guarantor"],
+      "kept_for_creditworthiness": ["annual_income_gbp", "monthly_expenses_gbp", "existing_debt_gbp", "savings_balance_gbp", "has_savings_account", "loan_amount_gbp", "loan_term_months", "debt_to_annual_income", "expenses_to_monthly_income", "repayment_to_monthly_income", "num_late_payments_24m", "credit_history", "num_existing_credit_lines", "checking_account_status", "previous_application_declined"],
+      "method": "Set the input to one constant value before fitting and scoring, so its term contributes nothing. Refit the selected model on the same five folds with the same settings and constraints, then apply the same cutoff rule. The unchanged model is refitted the same way as the before case and must reproduce the saved held-out predictions.",
+      "adoption_test": "Adopt only if the Renting minus Mortgage false-positive-rate gap falls by at least 1.0 point, caught defaults fall by no more than 5, and the constraint test still passes. Otherwise keep the selected model and report the result."
+    },
+    "separate_cutoffs_by_group": {
+      "method": "Within each group, the lowest cutoff that flags no more than 5% of that group's non-defaulters, on the same held-out predictions. Calculated for sex and for housing status.",
+      "status": "Illustration only, rejected in advance: it would use the audit attribute in each decision, which for sex is direct discrimination under the Equality Act 2010, and the cutoffs are chosen and measured on the same predictions."
+    },
+    "human_review_of_close_declines": {
+      "band": "Declines scoring from the cutoff up to 10 points above it.",
+      "segments": "Declines of unemployed or zero-hours applicants, the two segments with the highest false-positive rates.",
+      "measure": "Workload and the share of each group's false flags that would reach a person. Reviewer decisions have no measured outcomes, so no error rates after review are claimed."
+    }
+  },
+  "final_model_refit": false,
+  "live_app_changed": false,
+  "test_set_used": false,
+  "limitations": [
+    "All results are development results on synthetic data.",
+    "Association with an audit attribute does not show that an input is unfair; income and expenses are required for an affordability assessment.",
+    "The binned single-input method can miss a relationship that only appears together with other inputs; the combined method covers that.",
+    "The group intervals hold the scores and cutoff fixed and are not adjusted for the number of comparisons."
+  ]
+}

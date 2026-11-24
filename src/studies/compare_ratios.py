@@ -1,4 +1,4 @@
-"""Compare logistic regression with and without the two income ratios.
+"""I compare logistic regression with and without the two income ratios.
 
 Run from the project root with: python -m src.studies.compare_ratios
 """
@@ -25,9 +25,9 @@ LABELS = {"with_ratios": "With both ratios", "without_ratios": "Without the rati
 
 
 def make_variants():
-    """Change only the numeric columns supplied to the logistic estimator."""
+    """I change only the numeric columns supplied to the logistic estimator."""
     variants = {name: build_model_pipeline() for name in LABELS}
-    # Leave the feature generator in both variants and drop the two ratios at the numeric selector.
+    # I leave the feature generator in both variants and drop the two ratios at the numeric selector.
     # The original income, debt and expense inputs still reach both models.
     columns = variants["without_ratios"].named_steps["preprocessing"].named_steps["columns"]
     columns.set_params(transformers=[
@@ -38,6 +38,7 @@ def make_variants():
 
 
 def _write_report(reports_dir, summary, folds, pooled, metadata):
+    """I write the income-ratio report from the fold and pooled results."""
     indexed = summary.set_index(["variant", "metric"])
     metric_labels = {
         "roc_auc": "ROC-AUC", "average_precision": "Average precision",
@@ -91,7 +92,7 @@ def _write_report(reports_dir, summary, folds, pooled, metadata):
         "| --- | --- | --- |",
     ]
     for metric in METRICS:
-        # Match the two scores by fold before taking their difference.
+        # I match the two scores by fold before taking their difference.
         paired = folds.pivot(index="fold", columns="variant", values=metric)
         differences = paired["with_ratios"] - paired["without_ratios"]
         lines.append(f"| {metric_labels[metric]} | {differences.mean():+.4f} | {differences.std(ddof=1):.4f} |")
@@ -141,8 +142,9 @@ def _write_report(reports_dir, summary, folds, pooled, metadata):
 
 
 def run_ratio_comparison(train_file, reports_dir, n_splits=5):
+    """I cross-validate logistic regression with and without the two income ratios on the same folds."""
     train_file, reports_dir = map(Path, (train_file, reports_dir))
-    # Check the filename and resolved path so the holdout stays reserved.
+    # I check the filename and resolved path so the holdout stays reserved.
     if train_file.name.lower() == "test.csv" or train_file.resolve().name.lower() == "test.csv" or train_file.resolve() == (PROCESSED_DIR / "test.csv").resolve():
         raise ValueError("The final test split cannot be used for the ratio comparison.")
     data = pd.read_csv(train_file)
@@ -158,25 +160,25 @@ def run_ratio_comparison(train_file, reports_dir, n_splits=5):
     if n_splits < 2 or y.value_counts().min() < n_splits:
         raise ValueError("Each class needs at least one applicant per validation fold.")
     X = select_model_inputs(data)
-    # Use the same fit and validation rows so ratio inclusion is the only change.
+    # I use the same fit and validation rows so ratio inclusion is the only change.
     splits = list(StratifiedKFold(n_splits, shuffle=True, random_state=RANDOM_STATE).split(X, y))
     variants = make_variants()
-    # Keep the audit columns in the prediction export, separate from the model inputs.
+    # I keep the audit columns in the prediction export, separate from the model inputs.
     out_of_fold = data[[ID_COL, *PROTECTED, TARGET]].copy()
     out_of_fold["fold"] = 0
     rows, calibration_rows, pooled, variant_metadata = [], [], {}, {}
     for name, candidate in variants.items():
-        # Track coverage by starting each variant with a missing score for every row.
+        # I track coverage by starting each variant with a missing score for every row.
         probabilities = np.full(len(data), np.nan)
         for fold, (fit_rows, validation_rows) in enumerate(splits, 1):
-            # Learn imputation, scaling and model coefficients on the fit rows of this fold.
+            # I learn imputation, scaling and model coefficients on the fit rows of this fold.
             fitted = _fit(clone(candidate), X.iloc[fit_rows], y.iloc[fit_rows])
             predictions = fitted.predict_proba(X.iloc[validation_rows])[:, 1]
             probabilities[validation_rows] = predictions
             out_of_fold.loc[validation_rows, "fold"] = fold
             preprocessing = fitted.named_steps["preprocessing"]
             numeric = preprocessing.named_steps["columns"].named_transformers_["numeric"]
-            # Record the fitted feature count and imputation values alongside the fold metrics.
+            # I record the fitted feature count and imputation values alongside the fold metrics.
             features = preprocessing.get_feature_names_out().tolist()
             rows.append({
                 "variant": name, "fold": fold, "fit_rows": len(fit_rows), "validation_rows": len(validation_rows),
@@ -194,7 +196,7 @@ def run_ratio_comparison(train_file, reports_dir, n_splits=5):
         for row in calibration_table(y, probabilities, name):
             row["variant"] = row.pop("model")
             calibration_rows.append(row)
-        # Save which ratio features reached the estimator and the settings used for this variant.
+        # I save which ratio features reached the estimator and the settings used for this variant.
         variant_metadata[name] = {
             "include_ratios": name == "with_ratios", "feature_names": features,
             "transformed_feature_count": len(features),
@@ -202,13 +204,13 @@ def run_ratio_comparison(train_file, reports_dir, n_splits=5):
             "model_parameters": candidate.named_steps["model"].get_params(),
         }
     folds = pd.DataFrame(rows)
-    # Summarise the fold scores and the metrics calculated from all held-out predictions.
+    # I summarise the fold scores and the metrics calculated from all held-out predictions.
     summary = pd.DataFrame([
         {"variant": name, "metric": metric, "mean": folds.loc[folds.variant.eq(name), metric].mean(),
          "std": folds.loc[folds.variant.eq(name), metric].std(ddof=1), "pooled_oof": pooled[name][metric]}
         for name in variants for metric in METRICS
     ])
-    # Save the input hash and source hashes for tracing this run.
+    # I save the input hash and source hashes for tracing this run.
     metadata = {
         "training_file": train_file.name, "training_file_sha256": hashlib.sha256(train_file.read_bytes()).hexdigest(),
         "training_rows": len(data), "default_count": int(y.sum()), "default_rate": float(y.mean()),
@@ -233,6 +235,7 @@ def run_ratio_comparison(train_file, reports_dir, n_splits=5):
 
 
 def main():
+    """When I run this file from the terminal, I run the comparison and print the mean results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")
     parser.add_argument("--reports-dir", type=Path, default=ROOT / "reports" / "03_income_ratios")

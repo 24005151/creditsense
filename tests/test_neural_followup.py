@@ -1,4 +1,4 @@
-"""Check the follow-up studies using small fictional applicant records."""
+"""I check the follow-up studies using small fictional applicant records."""
 
 import hashlib
 import json
@@ -20,6 +20,7 @@ from src.core.preprocessing import ApplicationFeatures, INPUT_COLUMNS
 
 @pytest.fixture
 def applicants():
+    """This gives me a small set of made-up applications covering every category, for fast test runs."""
     records = []
     for position in range(48):
         no_account = position % 7 == 0
@@ -50,12 +51,15 @@ def applicants():
 
 
 def strict_json(path):
+    """I read a JSON file, failing if it contains non-standard values such as NaN."""
     def reject_constant(value):
+        """I make the test fail on a non-standard JSON value."""
         raise AssertionError(f"Nonstandard JSON constant {value} in {path}")
     return json.loads(Path(path).read_text(), parse_constant=reject_constant)
 
 
 def independent_metrics(labels, probabilities, flags):
+    """This gives me error counts and rates worked out directly, to check the study's own figures."""
     labels, probabilities, flags = map(np.asarray, (labels, probabilities, flags))
     tp = int(((labels == 1) & (flags == 1)).sum())
     fp = int(((labels == 0) & (flags == 1)).sum())
@@ -70,6 +74,7 @@ def independent_metrics(labels, probabilities, flags):
 
 
 def assert_metrics(actual, expected):
+    """I check each expected figure matches to ten decimal places."""
     for name, value in expected.items():
         assert actual[name] == pytest.approx(value, abs=1e-10), name
 
@@ -79,6 +84,7 @@ def assert_metrics(actual, expected):
     ("h8_a1", 8, 1), ("h8_a10", 8, 10),
 ])
 def test_declared_mlp_settings_remain_small_and_seeded(config, width, alpha):
+    """I check each network setting is the small, seeded one declared in the plan."""
     pipeline = study.make_mlp(config, 43)
     parameters = pipeline.named_steps["model"].get_params()
     assert parameters["hidden_layer_sizes"] == (width,)
@@ -90,6 +96,7 @@ def test_declared_mlp_settings_remain_small_and_seeded(config, width, alpha):
 
 
 def test_calibration_wraps_whole_pipeline_and_keeps_single_refitted_estimator():
+    """I check calibration wraps the whole pipeline and keeps one refitted network."""
     calibrated = study.make_calibrated(44, 102)
     assert isinstance(calibrated, CalibratedClassifierCV)
     assert calibrated.method == "sigmoid" and calibrated.ensemble is False
@@ -104,6 +111,7 @@ def test_calibration_wraps_whole_pipeline_and_keeps_single_refitted_estimator():
 
 
 def test_ebm_is_additive_and_uses_unscaled_numeric_features():
+    """I check the EBM has no interaction terms and skips scaling."""
     pytest.importorskip("interpret")
     pipeline = study.make_ebm()
     estimator = pipeline.named_steps["model"]
@@ -115,6 +123,7 @@ def test_ebm_is_additive_and_uses_unscaled_numeric_features():
 
 
 def selection_rows():
+    """This gives me made-up inner results where every setting ties, for the selection tests."""
     return [dict(model=f"mlp_grid_seed_{seed}", config=config, seed=seed,
                  cap=cap, tp=10, fp=2, average_precision=0.6)
             for config in study.CONFIGS for seed in (42, 43, 44)
@@ -122,6 +131,7 @@ def selection_rows():
 
 
 def test_selection_uses_all_seeds_and_primary_allowance():
+    """I check the network setting is chosen from all seeds at the main 5% allowance."""
     records = selection_rows()
     for row in records:
         if row["config"] == "h4_a1":
@@ -138,6 +148,7 @@ def test_selection_uses_all_seeds_and_primary_allowance():
     ("fp", "h8_a1", 1), ("average_precision", "h8_a1", 0.7),
 ])
 def test_selection_uses_declared_metric_tiebreaks(metric, winner, value):
+    """I check ties are broken by the measures declared in the plan, in order."""
     records = selection_rows()
     for row in records:
         if row["config"] == winner:
@@ -146,10 +157,12 @@ def test_selection_uses_declared_metric_tiebreaks(metric, winner, value):
 
 
 def test_selection_prefers_smaller_then_more_regularised_network_on_complete_ties():
+    """I check a complete tie goes to the smaller, more regularised network."""
     assert study.select_configuration(selection_rows()) == "h4_a10"
 
 
 def test_selection_refuses_missing_seed_instead_of_choosing_best_available():
+    """I check selection stops if a seed is missing, rather than choosing from incomplete results."""
     rows = [row for row in selection_rows()
             if not (row["config"] == "h4_a10" and row["seed"] == 43)]
     with pytest.raises(ValueError, match="three.*seeds"):
@@ -158,6 +171,7 @@ def test_selection_refuses_missing_seed_instead_of_choosing_best_available():
 
 @pytest.mark.parametrize("kind", ["name", "mixed_case", "symlink", "configured_alias"])
 def test_reserved_test_input_is_refused_before_csv_read(tmp_path, monkeypatch, kind):
+    """I check the test file is refused, under any spelling or link, before reading."""
     if kind in {"name", "mixed_case"}:
         supplied = tmp_path / ("test.csv" if kind == "name" else "TeSt.CsV")
     elif kind == "symlink":
@@ -174,6 +188,7 @@ def test_reserved_test_input_is_refused_before_csv_read(tmp_path, monkeypatch, k
         (processed / "test.csv").symlink_to(supplied)
         monkeypatch.setitem(study.validate_training_path.__globals__, "PROCESSED_DIR", processed)
     def refuse_read(*args, **kwargs):
+        """I make the test fail if any CSV is read."""
         pytest.fail("A reserved test path reached the CSV reader.")
     monkeypatch.setattr(study.pd, "read_csv", refuse_read)
     with pytest.raises(ValueError, match="(?i)(reserved|final).*test"):
@@ -183,9 +198,11 @@ def test_reserved_test_input_is_refused_before_csv_read(tmp_path, monkeypatch, k
 
 
 def test_calibration_preprocessing_is_refitted_within_each_calibration_split(applicants, monkeypatch):
+    """I check calibration refits the preparation inside each of its own splits."""
     observed, events = [], []
     original = ApplicationFeatures.fit
     def capture_fit(self, records, labels=None):
+        """I record the rows each preparation fit used, then fit as normal."""
         observed.append(records.index.to_numpy().copy())
         return original(self, records, labels)
     monkeypatch.setattr(ApplicationFeatures, "fit", capture_fit)
@@ -208,12 +225,14 @@ def test_calibration_preprocessing_is_refitted_within_each_calibration_split(app
 
 
 def test_nested_study_keeps_fit_rows_private_and_recounts_outer_results(tmp_path, monkeypatch, applicants):
+    """I check no fit sees its validation rows and the saved outer results recount exactly."""
     pytest.importorskip("interpret")
     training, output = tmp_path / "train.csv", tmp_path / "results"
     applicants.to_csv(training, index=False)
     observed, reads = [], []
     original_fit, original_read = ApplicationFeatures.fit, pd.read_csv
     def capture_fit(self, records, labels=None):
+        """I check the plan was saved before this fit and record its rows, then fit as normal."""
         active = study._ACTIVE_FIT.get()
         assert active is not None
         pending = strict_json(output / "metadata.json")
@@ -228,6 +247,7 @@ def test_nested_study_keeps_fit_rows_private_and_recounts_outer_results(tmp_path
         assert self.savings_median_ == pytest.approx(holders.median())
         return fitted
     def read_training_only(path, *args, **kwargs):
+        """I make the test fail if any file other than the training file is opened."""
         assert Path(path).resolve() == training.resolve()
         reads.append(Path(path).resolve())
         return original_read(path, *args, **kwargs)
@@ -346,12 +366,14 @@ def test_nested_study_keeps_fit_rows_private_and_recounts_outer_results(tmp_path
 
 
 def test_previous_evidence_directory_is_preserved_before_any_fit(tmp_path, monkeypatch, applicants):
+    """I check an existing results folder is never overwritten."""
     training, output = tmp_path / "train.csv", tmp_path / "results"
     applicants.to_csv(training, index=False)
     output.mkdir()
     sentinel = output / "earlier-results.txt"
     sentinel.write_text("Earlier evidence remains available.\n")
     def refuse_fit(*args, **kwargs):
+        """I make the test fail if a fit starts."""
         pytest.fail("A fit started before refusing an existing evidence directory.")
     monkeypatch.setattr(study, "fit_model", refuse_fit)
     with pytest.raises(FileExistsError, match="preserve previous evidence"):
@@ -361,10 +383,12 @@ def test_previous_evidence_directory_is_preserved_before_any_fit(tmp_path, monke
 
 
 def test_convergence_failure_is_recorded_without_reporting_partial_success(tmp_path, monkeypatch, applicants):
+    """I check a failed fit is recorded and stops the run, with no partial results reported."""
     pytest.importorskip("interpret")
     training, output = tmp_path / "train.csv", tmp_path / "failed"
     applicants.to_csv(training, index=False)
     def warn_instead_of_fit(self, X, y, sample_weight=None):
+        """This pretends the network failed to converge."""
         warnings.warn("Forced follow-up convergence failure", ConvergenceWarning)
         return self
     monkeypatch.setattr(study.AuditedMLP, "fit", warn_instead_of_fit)

@@ -6,6 +6,9 @@ My model comparison, calibration and cutoff review, and worked applicant explana
 
 | Report | Purpose |
 | --- | --- |
+| [Final model and cutoff](14_final_model/final_model.md) | The selected EBM, its constraint test, cutoff, held-out errors and what they mean, and results by group |
+| [Reason stability](15_explanation_stability/explanation_stability.md) | Whether the notice reasons stay the same when the model is refitted with other seeds |
+| [Proxy check and fairness response](16_proxy_fairness/proxy_fairness.md) | Which inputs reveal the audit attributes, where the score gaps come from, three responses tested before and after, and my fairness response |
 | [Model comparison](02_model_comparison/model_comparison.md) | Five models evaluated on the same development folds |
 | [Calibration and cutoffs](05_calibration_cutoffs/calibration_and_cutoffs.md) | Predicted risk, candidate cutoffs, group errors and uncertainty |
 | [False-flag review](06_false_flags/false_flag_review.md) | Lower-false-flag candidate, missed defaults and group error trade-offs |
@@ -26,7 +29,7 @@ My model comparison, calibration and cutoff review, and worked applicant explana
 | [Income ratios](03_income_ratios/ratio_ablation.md) | Logistic regression with and without both income ratios |
 | [Original baseline](01_baseline/baseline_results.md) | First comparison of logistic regression with the dummy benchmark |
 
-The initial model comparison records the work at that stage. Its later comparisons and checks are documented in the separate reports above. On 19 November I added SHAP, LIME and a provisional lower-false-flag cutoff candidate. On 20 November I selected SHAP for live app explanations and retained LIME as an offline comparison. The app still offers the approximately 55.75% candidate and the 50% reference. Final model and cutoff selection remain open for formal feedback on Monday 23 November 2026.
+The initial model comparison records the work at that stage. Its later comparisons and checks are documented in the separate reports above. After formal feedback on 23 November I selected the additive EBM with the affordability ratio and monotone constraints, and the app now uses it with a cutoff of about 55.00%. The earlier logistic model, its SHAP explanation, the LIME comparison and the 55.75% logistic candidate remain as comparison evidence. The reserved test split has not been used. The proxy check found that the inputs reveal housing status strongly and sex only weakly. Removing the strongest removable proxy barely changed the housing gap, so the selected model is unchanged, and my response relies on review of close declines and on monitoring.
 
 ## Supporting outputs
 
@@ -47,6 +50,9 @@ Each study has its own numbered folder, in the order the work was done. A folder
 | `11_failure_case/` | The development failure example, its inputs, contributions and reconstruction metadata (`failure_case_*`) |
 | `12_group_errors/` | Group, gap, segment and cutoff-distance tables built from the saved nested predictions, with no new fits (`group_*`, `segment_errors.csv`, `cutoff_bands.csv`) |
 | `13_ordinal_encoding/` | Ordinal encoding protocol, level default rates and nested outer-fold results (`ordinal_*`) |
+| `14_final_model/` | The selected model's report, cutoff policy used by the app, held-out predictions and group results (`final_model_*`) |
+| `15_explanation_stability/` | Seed-stability results for the notice reasons (`reason_stability.csv`, `stability_metadata.json`) |
+| `16_proxy_fairness/` | The plan fixed before any refit (`proxy_fairness_protocol.json`), proxy strength for single inputs and all inputs (`proxy_*`), the exact split of the score gaps, calibration by group, the responses tested (`mitigation_*`) and the review workload |
 
 `cv_folds` files contain the results for each fold. `cv_summary` files contain averages, fold variation and pooled prediction metrics. `oof_predictions` files contain predictions for records excluded from the fit that produced them. Metadata files record settings and data and source hashes for the recorded run.
 

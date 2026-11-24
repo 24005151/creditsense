@@ -1,0 +1,35 @@
+{
+  "adoption_test": {
+    "max_lost_defaults": 5,
+    "min_gap_reduction": 0.01
+  },
+  "after_constraint_passed": true,
+  "baseline_reproduction_max_difference": 2.220446049250313e-16,
+  "cutoff": 0.5499752098111433,
+  "false_flag_budget": 178,
+  "final_model_refit": false,
+  "housing_gap_reduction": 0.0015060088230819946,
+  "live_app_changed": false,
+  "lost_defaults": -2,
+  "median_expenses_share_of_income_non_defaulters": {
+    "Living with family": 0.6034949763747913,
+    "Mortgage": 0.5699953521067249,
+    "Owner": 0.5712890625,
+    "Renting": 0.8249468462083629
+  },
+  "model_sha256": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+  "packages": {
+    "interpret-core": "0.7.8",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.7.2"
+  },
+  "protocol_sha256": "dbc9a751fd3b9e1cbeba3b0448a1a863ea68fed6a0c2743cd8cfcdd89946247c",
+  "removal_adopted": false,
+  "removed_input": "years_at_current_address",
+  "removed_input_housing_auc": 0.6896133722180455,
+  "review_date": "2026-11-23",
+  "status": "plan saved before any mitigation refit",
+  "test_set_used": false,
+  "training_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb"
+}

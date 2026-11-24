@@ -1,4 +1,4 @@
-"""Check that the failure example uses a held-out fit and preserves its evidence."""
+"""I check that the failure example uses a held-out fit and preserves its evidence."""
 
 from pathlib import Path
 
@@ -10,6 +10,7 @@ from src.core.config import ID_COL, PROCESSED_DIR
 
 
 def test_failure_report_excludes_the_applicant_from_the_fold_fit(tmp_path, monkeypatch):
+    """I check the failure example's model was fitted without that applicant, and the test file is never opened."""
     read_csv = pd.read_csv
     data = read_csv(PROCESSED_DIR / "train.csv")
     selected_index = data.index[data[ID_COL].eq("APP-004069")][0]
@@ -18,12 +19,14 @@ def test_failure_report_excludes_the_applicant_from_the_fold_fit(tmp_path, monke
     reads = []
 
     def development_reads_only(path, *args, **kwargs):
+        """I make the test fail if the reserved test file is opened; otherwise read the file and note its name."""
         name = Path(path).name
         assert name != "test.csv", "The reserved test set must not be opened."
         reads.append(name)
         return read_csv(path, *args, **kwargs)
 
     def record_fit(pipeline, X, y):
+        """I record which rows the fold model was fitted on, then fit it as normal."""
         fit_indices.extend(X.index.tolist())
         return fit(pipeline, X, y)
 
@@ -54,6 +57,7 @@ def test_failure_report_excludes_the_applicant_from_the_fold_fit(tmp_path, monke
 
 
 def test_failure_selection_refuses_to_invent_an_error():
+    """I check the review stops if there is no real false flag to show."""
     predictions = pd.DataFrame({
         ID_COL: ["APP-example"], "default_within_24m": [1],
         "logistic_regression_probability": [0.8],

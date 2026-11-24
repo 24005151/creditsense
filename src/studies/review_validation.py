@@ -1,4 +1,9 @@
-"""Check calibration and compare cutoffs using saved validation predictions."""
+"""I check calibration and compare cutoffs using saved validation predictions.
+
+This study was for the earlier logistic model, but three helpers here are shared by later work, including the final
+model: cutoff_for_budget (how every cutoff in the project is chosen), wilson_interval (the range for a group's rate)
+and newcombe_gap (the range for the gap between two groups' rates).
+"""
 
 import argparse
 from math import hypot, sqrt
@@ -16,18 +21,24 @@ from src.core.config import ID_COL, ROOT, TARGET
 from src.model.train_baseline import THRESHOLD, calibration_table
 
 
-# Use the saved predictions from the same five folds as the weighting comparison.
+# I use the saved predictions from the same five folds as the weighting comparison.
 PREDICTIONS_FILE = ROOT / "reports" / "04_class_weighting" / "class_weight_oof_predictions.csv"
-Z_95 = NormalDist().inv_cdf(0.975)
+Z_95 = NormalDist().inv_cdf(0.975)  # about 1.96, for 95% ranges
 
 
 def cutoff_for_budget(scores, labels, max_false_flags):
-    """Choose the lowest score cutoff within a cap on false flags."""
+    """I choose the lowest score cutoff that flags no more than max_false_flags non-defaulters.
+
+    A lower cutoff flags more people, so it catches more defaults but also wrongly flags more people who repaid. I want
+    the lowest cutoff that stays within the allowance. Sorting the non-defaulters' scores from highest to lowest, the
+    score at position max_false_flags is the first one that must not be flagged. The cutoff is the lowest score of
+    any applicant above it, so every tie at the excluded score stays unflagged and the allowance is never exceeded.
+    """
     # Only applicants labelled non-defaulting can count as false flags.
     negative_scores = np.sort(scores[labels == 0])[::-1]
     if max_false_flags == len(negative_scores):
         return 0.0
-    # Exclude the first score beyond the budget, including all ties at that score.
+    # I exclude the first score beyond the budget, including all ties at that score.
     excluded_score = negative_scores[max_false_flags]
     # The lowest score above that boundary gives the most flags within the cap.
     eligible_scores = scores[scores > excluded_score]
@@ -35,16 +46,17 @@ def cutoff_for_budget(scores, labels, max_false_flags):
 
 
 def cutoff_results(data):
+    """This gives me errors for both logistic variants at three false-flag allowances, overall and by sex."""
     labels = data[TARGET].to_numpy()
     non_defaults = int((labels == 0).sum())
-    # Use the false flags from the unweighted model at the starting cutoff as the reference.
+    # I use the false flags from the unweighted model at the starting cutoff as the reference.
     reference = int(
         (data["unweighted_probability"].ge(THRESHOLD) & data[TARGET].eq(0)).sum()
     )
-    # Round the percentage budgets down so they never exceed the stated rate.
+    # I round the percentage budgets down so they never exceed the stated rate.
     budgets = {"5% cap": non_defaults * 5 // 100, "Reference cap": reference,
                "10% cap": non_defaults * 10 // 100}
-    # Choose cutoffs on the full sample, then apply them to each audit group.
+    # I choose cutoffs on the full sample, then apply them to each audit group.
     groups = [("overall", "", data)]
     groups.extend(
         ("sex", sex if pd.notna(sex) else "Missing", group)
@@ -76,6 +88,7 @@ def cutoff_results(data):
 
 
 def _plot_calibration(path, bins):
+    """I draw predicted against observed default rates for each risk band."""
     fig, ax = plt.subplots(figsize=(7.2, 6.1), layout="constrained")
     # The diagonal is where mean predicted and observed rates agree.
     ax.plot([0, 1], [0, 1], "--", color="#737b86", linewidth=1.3, label="Perfect calibration")
@@ -98,7 +111,11 @@ def _plot_calibration(path, bins):
 
 
 def wilson_interval(events, total):
-    """Return the 95% Wilson score interval for a count and its denominator."""
+    """This gives me the 95% Wilson score interval for a count and its denominator.
+
+    I use Wilson rather than the simple normal range because it stays between 0 and 1 and behaves sensibly for
+    small groups and rates near zero, such as a handful of false flags among owners.
+    """
     if total == 0:
         return np.nan, np.nan
     rate = events / total
@@ -111,7 +128,11 @@ def wilson_interval(events, total):
 
 
 def newcombe_gap(first_count, first_total, second_count, second_total):
-    """Return the signed gap and Newcombe method 10 interval for two groups."""
+    """This gives me the gap between two groups' rates (first minus second) with its Newcombe 95% range.
+
+    Newcombe's method 10 builds the range for a difference from each group's Wilson range, so it inherits their
+    good behaviour for small counts. A range that excludes zero suggests the gap is not just sampling noise.
+    """
     if first_total == 0 or second_total == 0:
         return np.nan, np.nan, np.nan
     first = first_count / first_total
@@ -119,13 +140,14 @@ def newcombe_gap(first_count, first_total, second_count, second_total):
     first_lower, first_upper = wilson_interval(first_count, first_total)
     second_lower, second_upper = wilson_interval(second_count, second_total)
     gap = first - second
-    # Combine the Wilson distances on opposite sides of the two estimates.
+    # I combine the Wilson distances on opposite sides of the two estimates.
     lower = gap - hypot(first - first_lower, second_upper - second)
     upper = gap + hypot(first_upper - first, second - second_lower)
     return gap, lower, upper
 
 
 def _rate_interval(count, total):
+    """This gives me a rate with its Wilson range, for the report."""
     if total == 0:
         return "—"
     lower, upper = wilson_interval(count, total)
@@ -133,6 +155,7 @@ def _rate_interval(count, total):
 
 
 def _gap_interval(first_count, first_total, second_count, second_total):
+    """This gives me a gap between two groups with its Newcombe range, in percentage points."""
     gap, lower, upper = newcombe_gap(first_count, first_total, second_count, second_total)
     if pd.isna(gap):
         return "—"
@@ -140,10 +163,12 @@ def _gap_interval(first_count, first_total, second_count, second_total):
 
 
 def _rate(value):
+    """This gives me a rate as a percentage, or a dash when there is no value."""
     return f"{value:.2%}" if pd.notna(value) else "—"
 
 
 def _write_report(path, data, bins, cutoffs):
+    """I write the calibration, cutoff and fairness report."""
     observed_rate = data[TARGET].mean()
     lines = [
         "# Calibration, cutoffs and fairness",
@@ -260,14 +285,15 @@ def _write_report(path, data, bins, cutoffs):
 
 
 def review_validation(reports_dir):
-    # Keep the saved score precision because a cutoff can equal an observed score.
+    # I keep the saved score precision because a cutoff can equal an observed score.
+    """I load the saved held-out predictions, check them, and build the calibration and cutoff results."""
     data = pd.read_csv(PREDICTIONS_FILE, float_precision="round_trip")
     if data[ID_COL].isna().any() or not data[ID_COL].is_unique:
         raise ValueError("Validation predictions need a unique ID per applicant.")
     if not data[TARGET].isin([0, 1]).all() or data[TARGET].nunique() != 2:
         raise ValueError("Validation predictions need both binary labels.")
     rows = []
-    # Check the score range before assigning rows to the shared calibration bins.
+    # I check the score range before assigning rows to the shared calibration bins.
     for variant in VARIANTS:
         scores = data[f"{variant}_probability"]
         if not scores.between(0, 1).all():
@@ -279,7 +305,7 @@ def review_validation(reports_dir):
     reports_dir = Path(reports_dir)
     figures_dir = reports_dir / "figures"
     figures_dir.mkdir(parents=True, exist_ok=True)
-    # Save the chart with its bin counts and the cutoff results.
+    # I save the chart with its bin counts and the cutoff results.
     bins.to_csv(reports_dir / "validation_calibration.csv", index=False, float_format="%.10f")
     cutoffs.to_csv(reports_dir / "validation_cutoffs.csv", index=False, float_format="%.10f")
     _plot_calibration(figures_dir / "validation_calibration.png", bins)
@@ -287,6 +313,7 @@ def review_validation(reports_dir):
 
 
 def main():
+    """When I run this file from the terminal, I run the review and say where the report was saved."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reports-dir", type=Path, default=ROOT / "reports" / "05_calibration_cutoffs")
     args = parser.parse_args()

@@ -1,7 +1,8 @@
-"""Create the train/test split.
+"""I split the supplied applications into development and reserved test files.
 
+I split first, before any exploration or modelling, so the reserved records can never influence a choice.
 Usage: python -m src.core.make_split
-Writes data/processed/train.csv and data/processed/test.csv.
+Writes data/processed/train.csv (4,800 rows) and data/processed/test.csv (1,200 rows).
 """
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -10,20 +11,21 @@ from src.core.config import PROCESSED_DIR, RANDOM_STATE, RAW_FILE, TARGET, TEST_
 
 
 def main():
+    """I read the supplied file, split it 80/20 keeping the default rate equal, and write the two files."""
     df = pd.read_csv(RAW_FILE)
 
-    # Stratify by the label to keep the default rate close in both sets.
-    # The fixed seed keeps the same applications in each split on a rerun.
+    # Stratifying on the label keeps the default rate (about 25.5%) the same in both files.
+    # The fixed seed means a rerun puts exactly the same applications in each file.
     train, test = train_test_split(
         df, test_size=TEST_SIZE, stratify=df[TARGET], random_state=RANDOM_STATE
     )
 
-    # Write the two splits separately so training can read its own file.
+    # Two separate files, so development code only ever needs to open train.csv.
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     train.to_csv(PROCESSED_DIR / "train.csv", index=False)
     test.to_csv(PROCESSED_DIR / "test.csv", index=False)
 
-    # Show the row counts and label rates to check the split.
+    # I print the sizes and default rates as a quick check that stratification worked.
     print(f"train: {len(train)} rows, default rate {train[TARGET].mean():.3f}")
     print(f"test:  {len(test)} rows, default rate {test[TARGET].mean():.3f}")
 

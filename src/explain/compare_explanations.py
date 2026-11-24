@@ -1,4 +1,4 @@
-"""Compare SHAP and LIME on documented inputs without final-test evaluation."""
+"""I compare SHAP and LIME on documented inputs without final-test evaluation."""
 
 import argparse
 from copy import deepcopy
@@ -26,7 +26,7 @@ COMPARE_COLUMNS = ["reason", "shap_log_odds", "lime_probability_contribution", "
 
 
 def group_contributions(values, value_column):
-    """Sum the same transformed features into the app's documented reason groups."""
+    """I sum the same transformed features into the app's documented reason groups."""
     required = {"feature", value_column}
     if not required.issubset(values.columns) or not values["feature"].is_unique:
         raise ValueError("Each transformed feature needs one explanation value.")
@@ -37,7 +37,7 @@ def group_contributions(values, value_column):
 
 
 def positive_top_groups(values, top_k=3, zero_tolerance=ZERO_TOLERANCE):
-    """Return positive groups, breaking equal-value ties by reason name."""
+    """This gives me positive groups, breaking equal-value ties by reason name."""
     if top_k < 1 or zero_tolerance < 0:
         raise ValueError("The top-group count and zero tolerance must be valid.")
     ranked = sorted(
@@ -48,7 +48,7 @@ def positive_top_groups(values, top_k=3, zero_tolerance=ZERO_TOLERANCE):
 
 
 def top_group_agreement(first, second, top_k=3, zero_tolerance=ZERO_TOLERANCE):
-    """Compare positive reason sets without equating the methods' value magnitudes."""
+    """I compare positive reason sets without equating the methods' value magnitudes."""
     first_top = positive_top_groups(first, top_k, zero_tolerance)
     second_top = positive_top_groups(second, top_k, zero_tolerance)
     shared, union = set(first_top) & set(second_top), set(first_top) | set(second_top)
@@ -60,7 +60,7 @@ def top_group_agreement(first, second, top_k=3, zero_tolerance=ZERO_TOLERANCE):
 
 
 def sign_agreement(first, second, zero_tolerance=ZERO_TOLERANCE):
-    """Count signs across matching groups, excluding groups negligible in both."""
+    """I count signs across matching groups, excluding groups negligible in both."""
     if not first.index.is_unique or not second.index.is_unique or set(first.index) != set(second.index):
         raise ValueError("Sign comparison needs the same unique reason groups.")
     second = second.reindex(first.index)
@@ -76,12 +76,12 @@ def sign_agreement(first, second, zero_tolerance=ZERO_TOLERANCE):
 
 
 def group_lime(values):
-    """Group the retained LIME comparison terms without dropping any features."""
+    """I group the retained LIME comparison terms without dropping any features."""
     return group_contributions(values, "lime_contribution").rename("lime_contribution").reset_index()
 
 
 def compare_groups(shap_reasons, lime_groups):
-    """Return a display table and agreement counts, preserving each method's units."""
+    """This gives me a display table and agreement counts, preserving each method's units."""
     first = shap_reasons.set_index("reason")["shap_value"]
     second = lime_groups.set_index("reason")["lime_contribution"]
     signs = sign_agreement(first, second)
@@ -105,7 +105,7 @@ def compare_groups(shap_reasons, lime_groups):
 
 
 def load_comparison_inputs():
-    """Use two fictional examples and the already documented development record."""
+    """I use two fictional examples and the already documented development record."""
     cases = {
         name: {"record": deepcopy(record), "role": "fictional illustration"}
         for name, record in FICTIONAL_APPLICANTS.items()
@@ -122,10 +122,12 @@ def load_comparison_inputs():
 
 
 def _format_rate(value):
+    """This gives me a rate as a percentage, or a dash when there is no value."""
     return "—" if value is None or pd.isna(value) else f"{value:.1%}"
 
 
 def write_report(output_path, runs, stability, metadata):
+    """I write the SHAP and LIME comparison report from the saved runs and stability results."""
     lines = [
         "# SHAP and LIME comparison", "", "Comparison recorded 19 November 2026; app selection updated 20 November 2026.", "",
         "I compared both explanation methods on the same saved logistic model and the same "
@@ -261,7 +263,7 @@ def write_report(output_path, runs, stability, metadata):
 
 
 def compare_explanations(output_dir, seeds=DEFAULT_SEEDS, num_samples=5000):
-    """Run a descriptive comparison without final-test data or a credit-model refit."""
+    """I run a descriptive comparison without final-test data or a credit-model refit."""
     from src.explain.explain_lime import REFERENCE_PATH as LIME_REFERENCE_PATH
     from src.explain.explain_lime import explain_application as explain_lime
     from src.explain.explain_lime import load_reference as load_lime_reference
@@ -362,6 +364,7 @@ def compare_explanations(output_dir, seeds=DEFAULT_SEEDS, num_samples=5000):
 
 
 def main():
+    """When I run this file from the terminal, I run the comparison and say how many cases and seeds were compared."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "reports" / "10_explanations")
     parser.add_argument("--num-samples", type=int, default=5000)

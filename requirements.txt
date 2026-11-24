@@ -14,7 +14,9 @@ numpy==2.5.4
 scikit-learn==1.7.2
 # Saves and loads trained models
 joblib==1.6.0
-# Reference-based explanation of the saved logistic model in the local app.
+# The selected model: an additive Explainable Boosting Machine used by the local app.
+interpret-core==0.7.8
+# SHAP explanation of the earlier logistic model, kept for its comparison and tests.
 shap==0.54.1
-# Retained for the offline LIME comparison; the app uses SHAP.
+# Retained for the offline LIME comparison.
 lime==0.2.0.1

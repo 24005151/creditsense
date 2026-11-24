@@ -1,4 +1,4 @@
-"""Fixed development learning curves using nested stratified fitting subsets."""
+"""This file runs my fixed development learning curves using nested stratified fitting subsets."""
 
 import numpy as np
 import pandas as pd
@@ -15,7 +15,7 @@ MLP_SEEDS = (42, 43, 44)
 
 
 def nested_stratified_subsets(labels, outer_train, outer_fold):
-    """Keep a class-specific random order so smaller subsets sit inside larger ones.
+    """I keep a class-specific random order so smaller subsets sit inside larger ones.
 
     Returned arrays contain positional indices into the full development frame.
     This chooses rows using outer-training labels only, with no validation rows.
@@ -36,7 +36,7 @@ def nested_stratified_subsets(labels, outer_train, outer_fold):
 
 
 def probability_metrics(labels, probabilities):
-    """Report predictive losses without the estimator's training penalty."""
+    """I report predictive losses without the estimator's training penalty."""
     labels = np.asarray(labels, dtype=int)
     probabilities = np.asarray(probabilities, dtype=float)
     if (len(labels) != len(probabilities) or not np.isfinite(probabilities).all()
@@ -52,7 +52,7 @@ def probability_metrics(labels, probabilities):
 
 
 def run_learning_curves(X, y, outer_splits, fit_function, make_mlp, make_logistic):
-    """Assess fixed models as fitting size grows, without selecting on curve scores.
+    """I assess fixed models as fitting size grows, without selecting on curve scores.
 
     ``fit_function(estimator, X, y, context, diagnostics)`` records every actual
     fitting call. Model factories create a complete fresh raw-input pipeline,

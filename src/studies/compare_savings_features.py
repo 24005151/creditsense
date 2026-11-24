@@ -1,4 +1,4 @@
-"""Compare four prespecified savings treatments using nested development folds.
+"""I compare four prespecified savings treatments using nested development folds.
 
 The study changes neither the saved live model nor its cutoff or explanations.
 Run from the project root with python -m src.studies.compare_savings_features.
@@ -37,14 +37,16 @@ LABELS = {"baseline": "Baseline", "log_savings": "Log savings",
 
 
 class SavingsFeatures(ApplicationFeatures):
-    """Keep original imputation rules and derive the declared savings features."""
+    """I keep original imputation rules and derive the declared savings features."""
 
     def __init__(self, log_savings=False, missing_flags=False):
+        """I choose whether to add log savings, missing-value flags, or both."""
         self.log_savings = log_savings
         self.missing_flags = missing_flags
 
     def transform(self, X):
         # Validation preserves missing values and checks genuine structural zeros.
+        """I apply the shared preparation, then add the chosen savings features."""
         raw = _validate_inputs(X)
         frame = super().transform(X)
         if self.missing_flags:
@@ -56,6 +58,7 @@ class SavingsFeatures(ApplicationFeatures):
         return frame
 
     def get_feature_names_out(self, input_features=None):
+        """This gives me the shared column names plus any added savings features."""
         names = list(super().get_feature_names_out(input_features))
         if self.missing_flags:
             names.extend(FLAG_COLUMNS)
@@ -65,7 +68,7 @@ class SavingsFeatures(ApplicationFeatures):
 
 
 def make_variant(name):
-    """Return an independent pipeline; the raw application inputs stay the same."""
+    """This gives me an independent pipeline; the raw application inputs stay the same."""
     if name not in VARIANTS:
         raise ValueError("Unknown savings feature variant.")
     log_savings = name in {"log_savings", "log_savings_and_missing_flags"}
@@ -88,6 +91,7 @@ def make_variant(name):
 
 
 def _metrics(labels, scores, flags):
+    """This gives me error counts and rates for one set of decisions, including the missed-default rate."""
     result = error_metrics(labels, scores, flags)
     defaults, non_defaults = result["tp"] + result["fn"], result["tn"] + result["fp"]
     result.update(applicants=defaults + non_defaults, defaults=defaults, non_defaults=non_defaults,
@@ -97,11 +101,12 @@ def _metrics(labels, scores, flags):
 
 def _budget(non_defaults, cap):
     # Integer arithmetic keeps the two declared allowances rounded down.
+    """This gives me the false-flag allowance for a number of non-defaulters, rounded down so it is never exceeded."""
     return non_defaults * (5 if cap == 0.05 else 25) // (100 if cap == 0.05 else 1000)
 
 
 def choose_inner_cutoffs(X, y, outer_fold, inner_splits=3):
-    """Use only outer training rows to fit all four variants' two cutoffs."""
+    """I use only outer training rows to fit all four variants' two cutoffs."""
     y = y.astype(int)
     splits = list(StratifiedKFold(inner_splits, shuffle=True,
                                  random_state=RANDOM_STATE + outer_fold).split(X, y))
@@ -128,6 +133,7 @@ def choose_inner_cutoffs(X, y, outer_fold, inner_splits=3):
 
 
 def _read_protocol(outer_splits, inner_splits, review_date):
+    """I load the saved plan and stop if the code no longer matches it."""
     protocol = json.loads(PROTOCOL_FILE.read_text())
     if (protocol["variants"] != list(VARIANTS) or protocol["logistic_C"] != 1.0
             or protocol["class_weight"] is not None or protocol["primary_fpr_cap"] != CAPS[0]
@@ -143,6 +149,7 @@ def _read_protocol(outer_splits, inner_splits, review_date):
 
 
 def _relative(path):
+    """This gives me a path relative to the project folder where possible, for the saved provenance."""
     try:
         return str(Path(path).resolve().relative_to(ROOT))
     except ValueError:
@@ -150,10 +157,12 @@ def _relative(path):
 
 
 def _write_metadata(path, metadata):
+    """I save the provenance as strict JSON."""
     path.write_text(json.dumps(metadata, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def _summaries(predictions, folds):
+    """This gives me pooled results for each variant and allowance, with paired fold differences from the baseline."""
     rows = []
     metrics = ["fp", "tp", "fn", "precision", "recall", "false_positive_rate",
                "average_precision", "roc_auc", "brier_score"]
@@ -180,7 +189,7 @@ def _summaries(predictions, folds):
 
 
 def _plot_tradeoff(path, summary):
-    """Plot observed outer error counts without implying that the caps held."""
+    """I plot observed outer error counts without implying that the caps held."""
     figure, axes = plt.subplots(1, 2, figsize=(12.5, 5.8))
     colours = ["#176491", "#b04c31", "#36805b", "#8257a6"]
     markers = ["o", "s", "^", "D"]
@@ -217,6 +226,7 @@ def _plot_tradeoff(path, summary):
 
 
 def _write_report(path, metadata, summary):
+    """I write the savings comparison report from the summary."""
     lines = ["# Savings features and false-flag comparison", "", f"Study date: {metadata['review_date']}", "",
              "I tested four savings treatments to see whether changes to the representation of savings or missing values could improve the error trade-off. I kept the current app, saved model, SHAP reference and provisional cutoff unchanged. I did not use the reserved test split.", "",
              "## The four variants", "",
@@ -258,6 +268,7 @@ def _write_report(path, metadata, summary):
 
 def run_comparison(train_file=PROCESSED_DIR / "train.csv", reports_dir=ROOT / "reports" / "09_savings_features",
                    outer_splits=5, inner_splits=3, review_date="2026-11-20"):
+    """I run the nested comparison of the four savings treatments and save every result and the report."""
     date.fromisoformat(review_date)
     train_file = validate_training_path(train_file)
     if outer_splits < 2 or inner_splits < 2:
@@ -365,6 +376,7 @@ def run_comparison(train_file=PROCESSED_DIR / "train.csv", reports_dir=ROOT / "r
 
 
 def main():
+    """When I run this file from the terminal, I run the comparison and print the pooled results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")
     parser.add_argument("--reports-dir", type=Path, default=ROOT / "reports" / "09_savings_features")

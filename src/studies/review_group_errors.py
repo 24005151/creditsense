@@ -1,4 +1,4 @@
-"""Review errors by audit group and application segment using saved nested predictions.
+"""I review errors by audit group and application segment using saved nested predictions.
 
 This reads the outer held-out predictions saved by the 21 November follow-up for logistic
 regression, the additive EBM and gradient boosting. It fits no model and never reads the
@@ -40,6 +40,7 @@ MIN_AUC_CLASS = 20  # ROC AUC within a segment needs at least this many of each 
 
 
 def _counts(labels, scores, flags):
+    """This gives me confusion-matrix counts and both error rates, with Wilson ranges, for one set of decisions."""
     labels, scores, flags = (np.asarray(values) for values in (labels, scores, flags))
     tp = int(((labels == 1) & (flags == 1)).sum())
     fp = int(((labels == 0) & (flags == 1)).sum())
@@ -63,7 +64,7 @@ def _counts(labels, scores, flags):
 
 
 def load_predictions(predictions_file=PREDICTIONS_FILE, train_file=PROCESSED_DIR / "train.csv"):
-    """Join each saved outer prediction to its development record's segment inputs."""
+    """I join each saved outer prediction to its development record's segment inputs."""
     train_file = validate_training_path(train_file)
     predictions = pd.read_csv(predictions_file)
     predictions = predictions.loc[predictions["model"].isin(MODELS)].reset_index(drop=True)
@@ -87,6 +88,7 @@ def load_predictions(predictions_file=PREDICTIONS_FILE, train_file=PROCESSED_DIR
 
 
 def _breakdown(data, columns, grouping, label_name):
+    """This gives me error counts for every model, allowance and group of the given columns."""
     rows = []
     for model in MODELS:
         subset = data.loc[data["model"].eq(model)]
@@ -102,15 +104,17 @@ def _breakdown(data, columns, grouping, label_name):
 
 
 def group_table(data):
+    """This gives me errors for every audit group."""
     return _breakdown(data, PROTECTED, audit_groups, "audit_attribute")
 
 
 def segment_table(data):
+    """This gives me errors for every level of the five application inputs I review."""
     return _breakdown(data, SEGMENTS, lambda frame, column: frame[column].astype(str), "segment")
 
 
 def gap_table(groups):
-    """Compare every audit group with the largest group for the same attribute."""
+    """I compare every audit group with the largest group for the same attribute."""
     rows = []
     for (model, cap_label, attribute), block in groups.groupby(["model", "cap_label", "audit_attribute"], sort=False):
         reference = block.sort_values(["applicants", "group"], ascending=[False, True]).iloc[0]
@@ -128,7 +132,7 @@ def gap_table(groups):
 
 
 def band_table(data):
-    """Describe outcomes by distance between each score and its own fold's cutoff."""
+    """I describe outcomes by distance between each score and its own fold's cutoff."""
     rows = []
     for model in MODELS:
         subset = data.loc[data["model"].eq(model)]
@@ -146,6 +150,7 @@ def band_table(data):
 
 
 def _rate(value, lower=None, upper=None):
+    """This gives me a rate as a percentage, with its range when one is given."""
     if value is None or pd.isna(value):
         return "—"
     if lower is None:
@@ -154,10 +159,12 @@ def _rate(value, lower=None, upper=None):
 
 
 def _gap(value, lower, upper):
+    """This gives me a gap and its range as signed percentage points."""
     return "—" if pd.isna(value) else f"{100 * value:+.1f} ({100 * lower:+.1f} to {100 * upper:+.1f})"
 
 
 def _pick(table, model, cap_label="5pct", **filters):
+    """This gives me rows for one model and allowance, filtered by any other columns given."""
     rows = table.loc[table["model"].eq(model) & table["cap_label"].eq(cap_label)]
     for column, value in filters.items():
         rows = rows.loc[rows[column].eq(value)]
@@ -165,6 +172,7 @@ def _pick(table, model, cap_label="5pct", **filters):
 
 
 def _spread_rows(groups):
+    """I report table rows showing the range of error rates across each attribute's groups."""
     lines = []
     for attribute, label in ATTRIBUTES.items():
         for model in ("logistic_regression", "ebm_additive"):
@@ -183,6 +191,7 @@ def _spread_rows(groups):
 
 
 def _write_report(path, metadata, groups, gaps, segments, bands):
+    """I write the group and segment error report."""
     lr, ebm = "logistic_regression", "ebm_additive"
     lines = [
         "# Errors by group and application segment", "", f"Study date: {metadata['review_date']}", "",
@@ -272,6 +281,7 @@ def _write_report(path, metadata, groups, gaps, segments, bands):
 
 
 def _findings(groups, gaps, segments, bands):
+    """This gives me the headline findings for the report, worked out from the tables."""
     lr, ebm = "logistic_regression", "ebm_additive"
     lines = []
     spreads = []
@@ -336,6 +346,7 @@ def _findings(groups, gaps, segments, bands):
 
 def run_review(predictions_file=PREDICTIONS_FILE, train_file=PROCESSED_DIR / "train.csv",
                reports_dir=REPORTS_DIR, review_date="2026-11-22"):
+    """I build every group, gap, segment and cutoff-band table from the saved predictions and save the report."""
     date.fromisoformat(review_date)
     train_file = validate_training_path(train_file)
     data = load_predictions(predictions_file, train_file)
@@ -367,6 +378,7 @@ def run_review(predictions_file=PREDICTIONS_FILE, train_file=PROCESSED_DIR / "tr
 
 
 def _relative(path):
+    """This gives me a path relative to the project folder where possible, for the saved provenance."""
     try:
         return str(Path(path).resolve().relative_to(ROOT))
     except ValueError:
@@ -374,6 +386,7 @@ def _relative(path):
 
 
 def main():
+    """When I run this file from the terminal, I run the review and say where the report was saved."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--predictions-file", type=Path, default=PREDICTIONS_FILE)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")

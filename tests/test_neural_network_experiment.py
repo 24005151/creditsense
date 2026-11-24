@@ -1,4 +1,4 @@
-"""Independent checks of the separate neural benchmark on fictional records."""
+"""My independent tests of the separate neural benchmark on fictional records."""
 
 from collections import Counter
 import hashlib
@@ -28,6 +28,7 @@ CAP_LABELS = {"5pct": 0.05, "2_5pct": 0.025}
 
 @pytest.fixture
 def applicants():
+    """This gives me a small set of made-up applications covering every category, for fast test runs."""
     rows = []
     for index in range(40):
         no_account = index % 7 == 0
@@ -56,12 +57,15 @@ def applicants():
 
 
 def strict_json(path):
+    """I read a JSON file, failing if it contains non-standard values such as NaN."""
     def reject_constant(value):
+        """I make the test fail on a non-standard JSON value."""
         raise AssertionError(f"Nonstandard JSON value {value} in {path}.")
     return json.loads(Path(path).read_text(), parse_constant=reject_constant)
 
 
 def recount(labels, scores, flags):
+    """This gives me error counts and rates worked out directly, to check the experiment's own figures."""
     labels, scores, flags = map(np.asarray, (labels, scores, flags))
     tp = int(((labels == 1) & (flags == 1)).sum())
     fp = int(((labels == 0) & (flags == 1)).sum())
@@ -78,6 +82,7 @@ def recount(labels, scores, flags):
 
 
 def assert_metrics(record, expected):
+    """I check each expected figure, allowing for values that should be missing."""
     for name, value in expected.items():
         if value is None:
             assert pd.isna(record[name])
@@ -86,6 +91,8 @@ def assert_metrics(record, expected):
 
 
 def test_fixed_neural_architecture_and_shared_preprocessing_exclude_audits(applicants):
+    """I check the network matches the plan and every model shares the same preparation, without the audit
+    attributes."""
     assert tuple(experiment.MODEL_NAMES) == MODELS
     fitted = {name: experiment.make_model(name).fit(applicants, applicants[TARGET]) for name in MODELS}
     logistic = fitted["logistic_regression"].named_steps["preprocessing"]
@@ -124,6 +131,7 @@ def test_fixed_neural_architecture_and_shared_preprocessing_exclude_audits(appli
 
 @pytest.mark.parametrize("kind", ["name", "mixed_case", "symlink", "configured_alias"])
 def test_reserved_test_file_is_refused_before_reading(tmp_path, monkeypatch, kind):
+    """I check the test file is refused, under any spelling or link, before reading."""
     if kind in {"name", "mixed_case"}:
         supplied = tmp_path / ("test.csv" if kind == "name" else "TeSt.CsV")
     elif kind == "symlink":
@@ -140,6 +148,7 @@ def test_reserved_test_file_is_refused_before_reading(tmp_path, monkeypatch, kin
         (processed / "test.csv").symlink_to(supplied)
         monkeypatch.setitem(experiment.validate_training_path.__globals__, "PROCESSED_DIR", processed)
     def refuse_read(*args, **kwargs):
+        """I make the test fail if any CSV is read."""
         pytest.fail("The reserved test path reached a CSV reader.")
     monkeypatch.setattr(experiment.pd, "read_csv", refuse_read)
     with pytest.raises(ValueError, match="(?i)(reserved|final).*test"):
@@ -148,6 +157,7 @@ def test_reserved_test_file_is_refused_before_reading(tmp_path, monkeypatch, kin
 
 
 def test_each_model_keeps_probability_ties_together_for_both_inner_caps(applicants):
+    """I check tied scores are flagged together at both allowances for every model."""
     identical = pd.concat([applicants.iloc[[1]][INPUT_COLUMNS]] * 40, ignore_index=True)
     labels = pd.Series([0, 1] * 20)
     selected = experiment.choose_inner_cutoffs(identical, labels, outer_fold=1, inner_splits=2)
@@ -161,12 +171,14 @@ def test_each_model_keeps_probability_ties_together_for_both_inner_caps(applican
 
 
 def test_nested_outputs_use_only_fit_rows_and_keep_seeds_as_repeated_benchmarks(tmp_path, monkeypatch, applicants):
+    """I check no fit sees its validation rows and the three seeds are reported as repeats, not choices."""
     training = tmp_path / "train.csv"
     applicants.to_csv(training, index=False)
     first_dir, second_dir = tmp_path / "first", tmp_path / "second"
     original_fit, original_read = experiment._fit, pd.read_csv
     fit_calls, dataset_reads = [], []
     def record_fit(pipeline, records, labels):
+        """I check the plan was saved before this fit, record its rows, then fit as normal."""
         pending = strict_json(first_dir / "metadata.json")
         assert pending["status"] == "protocol saved before fitting"
         assert pending["protocol"]["saved_replacement_model"] is False
@@ -175,6 +187,7 @@ def test_nested_outputs_use_only_fit_rows_and_keep_seeds_as_repeated_benchmarks(
         fit_calls.append((records.copy(), fitted))
         return fitted
     def training_only(path, *args, **kwargs):
+        """I make the test fail if any file other than the training file is opened."""
         assert Path(path).resolve() == training.resolve()
         dataset_reads.append(Path(path).resolve())
         return original_read(path, *args, **kwargs)
@@ -269,9 +282,11 @@ def test_nested_outputs_use_only_fit_rows_and_keep_seeds_as_repeated_benchmarks(
 
 
 def test_convergence_warning_records_incomplete_context_and_stops(tmp_path, monkeypatch, applicants):
+    """I check a convergence failure stops the run and records where it happened."""
     training, output = tmp_path / "train.csv", tmp_path / "failed"
     applicants.to_csv(training, index=False)
     def warn_instead_of_fit(self, X, y):
+        """This pretends the network failed to converge."""
         warnings.warn("Forced convergence failure for this check", ConvergenceWarning)
         return self
     monkeypatch.setattr(MLPClassifier, "fit", warn_instead_of_fit)

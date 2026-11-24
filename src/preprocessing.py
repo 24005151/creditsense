@@ -1,4 +1,4 @@
-"""Compatibility alias: the saved models were pickled when this module lived here.
+"""This is a compatibility alias: the saved models were pickled when this module lived here.
 
 Pickle stores a class's import path, so models/logistic_baseline.joblib and
 models/decision_tree_comparison.joblib look for src.preprocessing.ApplicationFeatures.
@@ -11,6 +11,6 @@ import sys
 
 from src.core import preprocessing as _preprocessing
 
-# Point this name at the moved module itself, so every class and function resolves
+# I point this name at the moved module itself, so every class and function resolves
 # to the same object whichever path a saved model uses.
 sys.modules[__name__] = _preprocessing

@@ -1,0 +1,20 @@
+audit_attribute,group,size,risk_score_auc
+age_years,25–34,1250,0.5554046197183099
+age_years,35–44,1825,0.5255400483481063
+age_years,45–54,1089,0.4632671983300336
+age_years,55–64,422,0.3986406612987384
+age_years,65 and over,167,0.4038678524668771
+age_years,Under 25,47,0.6144383614380167
+sex,Female,2335,0.5414063266892817
+sex,Male,2465,0.4585936733107183
+marital_status,Divorced,665,0.46420379849260396
+marital_status,Married,2565,0.5349318610969382
+marital_status,Single,1462,0.4862418332528714
+marital_status,Widowed,108,0.431556076536895
+residency_status,Settled Status,627,0.5064902305433541
+residency_status,UK Citizen,3803,0.4812816044768542
+residency_status,Visa Holder,370,0.532939417973278
+housing_status,Living with family,661,0.47132822760070897
+housing_status,Mortgage,1412,0.30188387777558523
+housing_status,Owner,458,0.3274309627302332
+housing_status,Renting,2269,0.7384497458486996

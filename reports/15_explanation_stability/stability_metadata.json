@@ -1,0 +1,75 @@
+{
+  "cutoff": 0.5499752098111433,
+  "decision_agreement": 0.9841666666666666,
+  "decisions_that_change": 76,
+  "declined_applicants": 687,
+  "examples": {
+    "Approved example": {
+      "42": [
+        "Repayment history",
+        "Loan purpose",
+        "Previous declined application"
+      ],
+      "43": [
+        "Repayment history",
+        "Loan purpose",
+        "Previous declined application"
+      ],
+      "44": [
+        "Repayment history",
+        "Loan purpose",
+        "Previous declined application"
+      ],
+      "45": [
+        "Repayment history",
+        "Loan purpose",
+        "Previous declined application"
+      ],
+      "46": [
+        "Repayment history",
+        "Loan purpose",
+        "Previous declined application"
+      ]
+    },
+    "Declined example": {
+      "42": [
+        "Repayment history",
+        "Debt compared with income",
+        "Loan purpose"
+      ],
+      "43": [
+        "Repayment history",
+        "Debt compared with income",
+        "Loan purpose"
+      ],
+      "44": [
+        "Repayment history",
+        "Debt compared with income",
+        "Loan purpose"
+      ],
+      "45": [
+        "Repayment history",
+        "Debt compared with income",
+        "Loan purpose"
+      ],
+      "46": [
+        "Repayment history",
+        "Debt compared with income",
+        "Loan purpose"
+      ]
+    }
+  },
+  "final_test_used": false,
+  "first_reason_stable": 0.9810771470160117,
+  "reason_set_stable": 0.8748180494905385,
+  "reasons_always_in_top_three": 0.9573022804463852,
+  "review_date": "2026-11-23",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "training_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb"
+}

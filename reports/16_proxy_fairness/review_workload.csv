@@ -1,0 +1,8 @@
+audit_attribute,group,declines,close_declines,segment_declines,reviewed,false_flags,false_flags_reviewed,defaults_reviewed,share_of_false_flags_reviewed
+all,All applicants,689,205,195,351,178,119,232,0.6685393258426966
+sex,Female,382,120,113,201,111,73,128,0.6576576576576577
+sex,Male,307,85,82,150,67,46,104,0.6865671641791045
+housing_status,Living with family,45,13,22,30,13,11,19,0.8461538461538461
+housing_status,Mortgage,50,18,10,27,18,13,14,0.7222222222222222
+housing_status,Owner,11,6,2,7,6,4,3,0.6666666666666666
+housing_status,Renting,583,168,161,287,141,91,196,0.6453900709219859

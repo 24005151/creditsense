@@ -1,4 +1,4 @@
-"""Prepare a provisional lower-false-flag policy from saved development scores."""
+"""I prepare a provisional lower-false-flag policy from saved development scores."""
 
 import argparse
 import hashlib
@@ -22,11 +22,12 @@ N_SPLITS = 5
 
 
 def file_sha256(path):
+    """This gives me the SHA-256 fingerprint of a file, recorded so the policy can be traced to its inputs."""
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def validate_predictions(data, development):
-    """Match saved predictions to development identities, labels and fold membership."""
+    """I match saved predictions to development identities, labels and fold membership."""
     required = {ID_COL, TARGET, "sex", "fold", "unweighted_probability"}
     if not required.issubset(data.columns):
         raise ValueError("Saved predictions lack required identity, audit or score columns.")
@@ -63,6 +64,7 @@ def validate_predictions(data, development):
 
 
 def error_counts(data, cutoff):
+    """This gives me confusion-matrix counts and rates for the unweighted logistic scores at one cutoff."""
     labels = data[TARGET].to_numpy()
     flagged = data["unweighted_probability"].to_numpy() >= cutoff
     tp = int(((labels == 1) & flagged).sum())
@@ -80,6 +82,7 @@ def error_counts(data, cutoff):
 
 
 def policy_metrics(data, cutoff):
+    """This gives me errors at one cutoff, overall and by sex, with the Female minus Male gaps."""
     result = {"cutoff": float(cutoff), **error_counts(data, cutoff)}
     result["groups"] = {
         str(sex): error_counts(group, cutoff)
@@ -94,7 +97,7 @@ def policy_metrics(data, cutoff):
 
 
 def build_policy(data, review_date):
-    """Choose a development cutoff; its measured cap is not a future guarantee."""
+    """I choose a development cutoff; its measured cap is not a future guarantee."""
     labels = data[TARGET].to_numpy()
     scores = data["unweighted_probability"].to_numpy()
     non_defaults = int((labels == 0).sum())
@@ -136,6 +139,7 @@ def build_policy(data, review_date):
 
 
 def write_report(path, policy):
+    """I write the false-flag review from the reference and candidate policies."""
     ref, candidate, change = policy["reference"], policy["candidate"], policy["changes"]
     lines = [
         "# Review of false flags", "", f"Review date: {policy['review_date']}", "",
@@ -218,6 +222,7 @@ def write_report(path, policy):
 
 
 def write_outputs(output_dir, predictions_file, development_file, model_file, review_date):
+    """I check the saved predictions, build the cutoff policy, and save it with its fingerprints and report."""
     predictions_file, development_file, model_file = map(Path, [predictions_file, development_file, model_file])
     data = validate_predictions(pd.read_csv(predictions_file), pd.read_csv(development_file))
     policy = build_policy(data, review_date)
@@ -245,6 +250,7 @@ def write_outputs(output_dir, predictions_file, development_file, model_file, re
 
 
 def main():
+    """When I run this file from the terminal, I build the lower-false-flag candidate and save the policy."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "reports" / "06_false_flags")
     parser.add_argument("--review-date", default=date.today().isoformat())

@@ -1,4 +1,4 @@
-"""Check LIME's fitted surrogate, reference and reproducible live behaviour."""
+"""I check LIME's fitted surrogate, reference and reproducible live behaviour."""
 
 from copy import deepcopy
 import hashlib
@@ -20,6 +20,7 @@ from src.model.predict_applicant import FICTIONAL_APPLICANTS, load_pipeline
 
 @pytest.fixture
 def lime_setup(tmp_path):
+    """This gives me the saved logistic model, a small background and a LIME reference built in a temporary folder."""
     pipeline = load_pipeline()
     background = pd.DataFrame([
         deepcopy(FICTIONAL_APPLICANTS["Flagged example"]),
@@ -41,6 +42,7 @@ def lime_setup(tmp_path):
 
 
 def test_reference_preserves_full_background_statistics_without_individual_rows(lime_setup):
+    """I check the LIME reference keeps the background's summary statistics without storing any applicant's row."""
     pipeline, background, reference, reference_path, model_path = lime_setup
     transformed = pipeline.named_steps["preprocessing"].transform(background)
     np.testing.assert_array_equal(reference["means"], transformed.mean(axis=0))
@@ -57,6 +59,7 @@ def test_reference_preserves_full_background_statistics_without_individual_rows(
 
 
 def test_summary_reference_reproduces_lime_using_the_complete_background(lime_setup):
+    """I check the summary reference gives the same LIME result as the full background would."""
     pipeline, background, reference, _, _ = lime_setup
     transformed = pipeline.named_steps["preprocessing"].transform(background)
     actual = LimeTabularExplainer(
@@ -84,6 +87,7 @@ def test_summary_reference_reproduces_lime_using_the_complete_background(lime_se
      "employment_status": "Unemployed", "months_in_current_job": 0},
 ])
 def test_lime_reconstructs_its_surrogate_and_keeps_the_actual_model_score_separate(lime_setup, changes):
+    """I check LIME's own estimate adds up, and is kept separate from the model's real score."""
     pipeline, _, reference, _, _ = lime_setup
     frame = pd.DataFrame([{**FICTIONAL_APPLICANTS["Flagged example"], **changes}])
     result = explain_application(pipeline, frame, reference, num_samples=500)
@@ -103,6 +107,7 @@ def test_lime_reconstructs_its_surrogate_and_keeps_the_actual_model_score_separa
 
 
 def test_categorical_contribution_uses_matches_instance_even_when_encoded_value_is_zero(lime_setup):
+    """I check a category the applicant lacks still gets its LIME contribution correctly."""
     pipeline, background, reference, _, _ = lime_setup
     result = explain_application(pipeline, background.iloc[[0]], reference, num_samples=500)
     table = result["values"].set_index("feature")
@@ -113,9 +118,11 @@ def test_categorical_contribution_uses_matches_instance_even_when_encoded_value_
 
 
 def test_explanation_is_repeatable_and_never_reads_csv_or_refits_the_risk_model(lime_setup, monkeypatch):
+    """I check a LIME run repeats exactly with the same seed and never reads data or refits the model."""
     pipeline, background, _, reference_path, model_path = lime_setup
     fingerprint = joblib.hash(pipeline)
     def refuse(*args, **kwargs):
+        """I make the test fail if LIME reads data or refits."""
         raise AssertionError("LIME must not read applicant CSVs or refit the saved risk model.")
     monkeypatch.setattr(pd, "read_csv", refuse)
     monkeypatch.setattr(LogisticRegression, "fit", refuse)
@@ -128,6 +135,7 @@ def test_explanation_is_repeatable_and_never_reads_csv_or_refits_the_risk_model(
 
 
 def test_different_seed_checks_sampling_sensitivity(lime_setup):
+    """I check a different seed changes LIME's weights, which is the sensitivity I report."""
     pipeline, background, reference, _, _ = lime_setup
     first = explain_application(pipeline, background.iloc[[0]], reference, seed=42, num_samples=500)
     second = explain_application(pipeline, background.iloc[[0]], reference, seed=43, num_samples=500)
@@ -136,6 +144,7 @@ def test_different_seed_checks_sampling_sensitivity(lime_setup):
 
 
 def test_fresh_neighborhood_diagnostics_use_separate_reproducible_samples(lime_setup):
+    """I check LIME's fit diagnostics use fresh, repeatable samples rather than its own training sample."""
     pipeline, background, reference, _, _ = lime_setup
     result = explain_application(pipeline, background.iloc[[0]], reference,
                                  num_samples=500, evaluate_neighborhood=True)
@@ -155,6 +164,7 @@ def test_fresh_neighborhood_diagnostics_use_separate_reproducible_samples(lime_s
     ("categorical_indices", []), ("feature_frequencies", {}),
 ])
 def test_invalid_or_mismatched_reference_is_rejected(lime_setup, field, value):
+    """I check a corrupted or mismatched LIME reference is refused."""
     pipeline, background, original, _, _ = lime_setup
     reference = deepcopy(original)
     reference[field] = value
@@ -163,6 +173,7 @@ def test_invalid_or_mismatched_reference_is_rejected(lime_setup, field, value):
 
 
 def test_modified_preprocessing_is_rejected(lime_setup):
+    """I check the reference is refused if the model's preparation has been changed."""
     pipeline, background, reference, _, _ = lime_setup
     changed = deepcopy(pipeline)
     numeric = changed.named_steps["preprocessing"].named_steps["columns"].named_transformers_["numeric"]
@@ -172,6 +183,7 @@ def test_modified_preprocessing_is_rejected(lime_setup):
 
 
 def test_model_artifact_hash_mismatch_is_rejected(lime_setup):
+    """I check the reference is refused for a different model file."""
     pipeline, _, _, reference_path, model_path = lime_setup
     joblib.dump(pipeline, model_path, compress=2)
     with pytest.raises(ValueError, match="model artifact"):
@@ -180,6 +192,7 @@ def test_model_artifact_hash_mismatch_is_rejected(lime_setup):
 
 @pytest.mark.parametrize("seed", [True, -1, 2 ** 32, "42"])
 def test_invalid_seed_is_rejected(lime_setup, seed):
+    """I check an invalid seed is refused."""
     pipeline, background, reference, _, _ = lime_setup
     with pytest.raises(ValueError, match="seed"):
         explain_application(pipeline, background.iloc[[0]], reference, seed=seed, num_samples=500)
@@ -187,6 +200,7 @@ def test_invalid_seed_is_rejected(lime_setup, seed):
 
 @pytest.mark.parametrize("samples", [True, 0, 48, "5000"])
 def test_insufficient_or_invalid_neighborhood_size_is_rejected(lime_setup, samples):
+    """I check too few or invalid neighbour samples are refused."""
     pipeline, background, reference, _, _ = lime_setup
     with pytest.raises(ValueError, match="samples"):
         explain_application(pipeline, background.iloc[[0]], reference, num_samples=samples)
@@ -194,12 +208,14 @@ def test_insufficient_or_invalid_neighborhood_size_is_rejected(lime_setup, sampl
 
 @pytest.mark.parametrize("rows", [0, 2])
 def test_live_explanation_requires_one_application(lime_setup, rows):
+    """I check an explanation is given for exactly one application at a time."""
     pipeline, background, reference, _, _ = lime_setup
     with pytest.raises(ValueError, match="exactly one"):
         explain_application(pipeline, background.iloc[:rows], reference, num_samples=500)
 
 
 def test_reference_creation_rejects_reserved_path(lime_setup, tmp_path):
+    """I check the reference cannot be built from the test file."""
     pipeline, background, _, _, model_path = lime_setup
     with pytest.raises(ValueError, match="reserved final test"):
         create_reference(pipeline, background, model_path=model_path,
@@ -207,7 +223,9 @@ def test_reference_creation_rejects_reserved_path(lime_setup, tmp_path):
 
 
 def test_reference_command_rejects_test_before_data_or_model_access(tmp_path, monkeypatch):
+    """I check the command refuses the test file before opening any data or model."""
     def refuse(*args, **kwargs):
+        """I make the test fail if the reserved file or the model is opened."""
         raise AssertionError("The reserved file must not be opened.")
     monkeypatch.setattr(pd, "read_csv", refuse)
     monkeypatch.setattr(joblib, "load", refuse)
