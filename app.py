@@ -12,7 +12,7 @@ import pandas as pd
 
 from src.core.config import ROOT
 from src.core.preprocessing import CATEGORIES, INPUT_COLUMNS, LOAN_TERMS
-from src.explain.ui_charts import shap_waterfall, lime_bars
+from src.explain.ui_charts import lime_bars, shap_bars
 from src.model.assess_final import CONTRIBUTION_COLUMNS, FINAL_EXAMPLES, assess, reason_group, technical_summary
 from src.model.final_model import load_final_model, load_final_policy, load_seed_models
 from src.model.predict_applicant import FIELD_LABELS
@@ -170,7 +170,7 @@ def check_ui(*values):
     try:
         result = _assess_values(values)
         record = dict(zip(INPUT_COLUMNS, values))
-        waterfall = shap_waterfall(result)
+        shap_chart = shap_bars(result)
         alternatives = alternative_comparison(result, record)
     except (ValueError, TypeError, OverflowError) as error:
         if _system_explanation_error(error):
@@ -204,7 +204,7 @@ def check_ui(*values):
         lime_text = f"LIME comparison unavailable: {error}. The exact SHAP explanation above remains available."
     return (application_summary(result), f"{result['probability']:.2%}", _model_recommendation(result),
             result["notice"], technical_summary(result), _native_bars(result), _display_table(result["contributions"]),
-            waterfall, _display_table(result["shap_contributions"]), sensitivity_summary(result), alternatives, result,
+            shap_chart, _display_table(result["shap_contributions"]), sensitivity_summary(result), alternatives, result,
             gr.update(interactive=True), gr.update(value=None, interactive=False), lime_plot, lime_text,
             lime_values, *([""] * len(INPUT_COLUMNS)))
 
@@ -381,8 +381,10 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
             risk = gr.Textbox(label="Estimated default risk within 24 months", interactive=False)
             decision = gr.Textbox(label="Model recommendation", interactive=False, lines=2)
         technical = gr.Textbox(label="Calculation, reference population and output scale", interactive=False, lines=13)
-        waterfall = gr.Plot(label="Live SHAP waterfall in log-odds", format="png")
-        gr.Markdown("Positive red steps raise the log-odds; negative teal steps lower them. Grey bars show the baseline and final score. These values are not percentage-point changes in probability. The Other contributions step keeps all smaller effects in the total.")
+        shap_chart = gr.Plot(label="Largest SHAP contributions", format="png")
+        gr.Markdown("The eight largest reason groups are shown by absolute size. Red raises risk and teal lowers it. "
+                    "Each value is a change in default log-odds. The exact calculation above and the full table "
+                    "below include all 48 contributions.")
         sensitivity = gr.Textbox(label="Sensitivity to the saved training seeds", interactive=False, lines=3)
         with gr.Accordion("Every SHAP contribution", open=False):
             shap_table = gr.Dataframe(headers=CONTRIBUTION_COLUMNS, interactive=False, wrap=True)
@@ -410,7 +412,7 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
                 gr.Markdown("The largest average absolute grouped effects across all 4,800 development applications. "
                             "Effects are grouped within each application before averaging their absolute sizes. "
                             "This describes model behaviour, not causes or the reason for one individual's outcome. "
-                            "The output scale is log-odds; use your waterfall for your individual explanation.")
+                            "The output scale is log-odds. The individual SHAP chart shows the largest effects for your application.")
             except (ValueError, OSError, ImportError) as error:
                 gr.Markdown(f"Global SHAP evidence unavailable: {error}")
     with gr.Tab("Fairness evidence", id="fairness"):
@@ -438,7 +440,7 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
         gr.Markdown("Audit attributes are excluded from prediction inputs. Intersections and small cells are exploratory; many comparisons and synthetic labels limit the conclusions. The common cut-off was selected on the same pooled out-of-fold scores. None of these results establishes fairness for a real population or validates the repayment check.")
         calibration_attribute.change(calibration_table, [calibration_attribute], [calibration_grid], api_visibility="private")
     outputs = [risk, decision, notice, technical, chart, table]
-    ui_outputs = [status, risk, decision, notice, technical, chart, table, waterfall, shap_table, sensitivity,
+    ui_outputs = [status, risk, decision, notice, technical, chart, table, shap_chart, shap_table, sensitivity,
                   alternatives, session_result, prepare_download, download_notice, lime_plot, lime_text, lime_table, *[errors[name] for name in INPUT_COLUMNS]]
     gr.on(triggers=[control.input for control in inputs], fn=clear_ui, inputs=[], outputs=ui_outputs,
           concurrency_limit=1, concurrency_id="application", api_visibility="private")

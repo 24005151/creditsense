@@ -1,0 +1,18 @@
+$ .venv/bin/python -m pytest -vv --no-header -p no:cacheprovider tests/test_application_policy.py tests/test_app_workflow.py -k 'million or large_loan or equality'
+============================= test session starts ==============================
+collecting ... collected 65 items / 55 deselected / 10 selected
+
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[12] PASSED [ 10%]
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[24] PASSED [ 20%]
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[36] PASSED [ 30%]
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[48] PASSED [ 40%]
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[60] PASSED [ 50%]
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[72] PASSED [ 60%]
+tests/test_application_policy.py::test_equality_fails_but_one_pound_of_extra_annual_income_passes_the_lower_bound PASSED [ 70%]
+tests/test_application_policy.py::test_fractional_monthly_income_does_not_turn_exact_equality_into_an_approval PASSED [ 80%]
+tests/test_app_workflow.py::test_large_loan_decline_shows_the_cashflow_reason_even_when_the_model_approves[12] PASSED [ 90%]
+tests/test_app_workflow.py::test_large_loan_decline_shows_the_cashflow_reason_even_when_the_model_approves[72] PASSED [100%]
+
+====================== 10 passed, 55 deselected in 11.92s ======================
+
+Exit status 0
