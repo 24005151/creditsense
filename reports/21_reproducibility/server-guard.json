@@ -1,0 +1,17 @@
+{
+  "started_at_utc": "2026-11-26T12:14:35.802252+00:00",
+  "python_executable": "<verification-root>/venv/bin/python",
+  "project": "<verification-root>/project",
+  "server_name": "127.0.0.1",
+  "port": 7864,
+  "csv_read_attempts": 0,
+  "fit_attempts": 0,
+  "blocked_operations": [],
+  "guarded_fit_targets": [
+    "Pipeline.fit",
+    "ExplainableBoostingClassifier.fit",
+    "LogisticRegression.fit"
+  ],
+  "scope": "Fictional and recorded development demonstration cases only; no reserved scoring.",
+  "import_completed": true
+}

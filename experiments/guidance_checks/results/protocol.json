@@ -1,0 +1,52 @@
+{
+  "checks": [
+    "EBM against logistic regression and three unconstrained models, paired by fold",
+    "five audit attributes added on top of the EBM score, fitted on four folds and scored on the fifth",
+    "default rate and model calibration for applicants with a missing savings balance or address tenure"
+  ],
+  "reference_candidate": "ebm_current",
+  "comparisons": [
+    "logistic_current",
+    "hist_monotone_cashflow",
+    "forest_cashflow",
+    "mlp_seed_ensemble"
+  ],
+  "attribute_variants": {
+    "age": [
+      "age_years"
+    ],
+    "sex": [
+      "sex"
+    ],
+    "marital status": [
+      "marital_status"
+    ],
+    "residency status": [
+      "residency_status"
+    ],
+    "housing status": [
+      "housing_status"
+    ],
+    "all five": [
+      "age_years",
+      "sex",
+      "marital_status",
+      "residency_status",
+      "housing_status"
+    ]
+  },
+  "missing_fields": [
+    "savings_balance_gbp",
+    "years_at_current_address"
+  ],
+  "frozen_cutoff": 0.5499752098111433,
+  "files": {
+    "train": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+    "final_oof": "19fef52b93e05dd55558982002a298feaedf4687646b15654bf93ed541b5a31b",
+    "followup_oof": "a7ba24fde3cbf3175b1cce2d6434ceb47afef34b474d3612b55b1f240da0436b"
+  },
+  "reserved_split_read": false,
+  "predictor_refitted": false,
+  "adopted": "nothing",
+  "first_run": "These checks were first run interactively on 27 November 2026 in answer to a question about the assessment guidance, then saved as this script. The script stops unless it reproduces those numbers (see the checks in main)."
+}

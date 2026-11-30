@@ -1,0 +1,5 @@
+option,caught,false_flags,fpr,renters_fpr,others_fpr,renters_flagged,others_flagged,renter_defaults_approved,other_defaults_approved,model_alone_caught_same_false_flags,model_alone_false_flags_same_caught
+"rule at 1.0 for renters, 1.0 for others",810,704,0.1969781757134863,0.3887733887733888,0.0671046457062412,1259,255,128,288,879,544
+"rule at 1.5 for renters, 1.0 for others",585,336,0.09401231113598209,0.13374913374913375,0.0671046457062412,666,255,353,288,676,233
+"rule at none for renters, 1.0 for others",554,284,0.07946278679350867,0.09771309771309772,0.0671046457062412,583,255,384,288,640,204
+"rule at none for renters, none for others",511,178,0.049804141018466704,0.09771309771309772,0.017362740497419052,583,106,384,331,511,175

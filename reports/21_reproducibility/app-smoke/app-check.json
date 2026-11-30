@@ -1,0 +1,170 @@
+{
+  "started_at_utc": "2026-11-26T12:15:40.307999+00:00",
+  "python_executable": "<verification-root>/venv/bin/python",
+  "python_prefix": "<verification-root>/venv",
+  "python_base_prefix": "/opt/anaconda3",
+  "project": "<verification-root>/project",
+  "local_url": "http://127.0.0.1:7864",
+  "packages": {
+    "gradio": "6.27.0",
+    "gradio_client": "2.7.0",
+    "scikit-learn": "1.7.2",
+    "pandas": "3.0.6",
+    "numpy": "2.5.4",
+    "interpret-core": "0.7.8",
+    "shap": "0.54.1",
+    "matplotlib": "3.11.2"
+  },
+  "http_cases": [
+    {
+      "case": "approved",
+      "summary": "## Approved\nThe application has passed the prototype credit check.",
+      "risk": "42.01%",
+      "model_recommendation": "Approved: estimated risk is below the 55.00% cut-off",
+      "notice": "Your application to borrow \u00a313,000 over 48 months has passed our credit check. We will contact you about the next steps.",
+      "returned_output_count": 35,
+      "passed": true
+    },
+    {
+      "case": "review",
+      "summary": "## Awaiting staff review\nA final lending decision has not been made. The application is close to the decision cut-off.",
+      "risk": "59.16%",
+      "model_recommendation": "Declined: estimated risk is at or above the 55.00% cut-off",
+      "notice": "Your application to borrow \u00a313,000 over 48 months needs a member of staff to check it before a final decision can be given.\n\nThe parts of your application to check are:\n- Your credit record, which shows past delays in repayments and 3 late payments in the last two years.\n- The amount you already owe (\u00a319,000) compared with your yearly income (\u00a332,000).\n- What the loan is for (debt consolidation).\n\nWhat you can do next\n- If any information in your application is wrong, tell us and we will look at it again.\n- A member of staff needs to complete this check before a decision can be given.\n\nPossible changes for a further check\nWith everything else the same, any one of these changes would pass the initial credit check:\n- Borrowing \u00a311,000 or less instead of \u00a313,000.\n- Repaying over 60 months instead of 48 months.\n- Having existing debts of \u00a312,700 or less instead of \u00a319,000.\n- Adding a guarantor to the application.\nThis is a guide based on the information you gave us, not a promise that a new application will be approved.\nThese examples do not include interest or fees. Changes to existing debt assume the other figures, including savings, stay the same.",
+      "returned_output_count": 35,
+      "passed": true
+    },
+    {
+      "case": "development-false-flag",
+      "summary": "## Awaiting staff review\nA final lending decision has not been made. The application is close to the decision cut-off.",
+      "risk": "55.54%",
+      "model_recommendation": "Declined: estimated risk is at or above the 55.00% cut-off",
+      "notice": "Your application to borrow \u00a36,800 over 24 months needs a member of staff to check it before a final decision can be given.\n\nThe parts of your application to check are:\n- Your regular monthly spending (\u00a33,030) compared with your income.\n- What the loan is for (debt consolidation).\n\nWhat you can do next\n- If any information in your application is wrong, tell us and we will look at it again.\n- A member of staff needs to complete this check before a decision can be given.\n\nPossible changes for a further check\nWith everything else the same, any one of these changes would pass the initial credit check:\n- Borrowing \u00a36,400 or less instead of \u00a36,800.\n- Repaying over 36 months instead of 24 months.\n- Having existing debts of \u00a310,700 or less instead of \u00a311,460.\n- Adding a guarantor to the application.\nThis is a guide based on the information you gave us, not a promise that a new application will be approved.\nThese examples do not include interest or fees. Changes to existing debt assume the other figures, including savings, stay the same.",
+      "returned_output_count": 35,
+      "passed": true
+    },
+    {
+      "case": "invalid-zero-income",
+      "summary": "## Please check the application\nAnnual income (\u00a3) must be greater than zero.",
+      "risk": "",
+      "model_recommendation": "",
+      "notice": "",
+      "returned_output_count": 35,
+      "passed": true
+    },
+    {
+      "case": "recovered-approved",
+      "summary": "## Approved\nThe application has passed the prototype credit check.",
+      "risk": "42.01%",
+      "model_recommendation": "Approved: estimated risk is below the 55.00% cut-off",
+      "notice": "Your application to borrow \u00a313,000 over 48 months has passed our credit check. We will contact you about the next steps.",
+      "returned_output_count": 35,
+      "passed": true
+    }
+  ],
+  "direct_callback_cases": [
+    {
+      "case": "fixed-fictional-high-risk-decline",
+      "inputs": {
+        "num_dependents": 1,
+        "months_in_current_job": 12,
+        "annual_income_gbp": 12000,
+        "monthly_expenses_gbp": 4000,
+        "years_at_current_address": 3,
+        "existing_debt_gbp": 60000,
+        "num_existing_credit_lines": 8,
+        "num_late_payments_24m": 12,
+        "savings_balance_gbp": 0,
+        "loan_amount_gbp": 25000,
+        "loan_term_months": 12,
+        "has_savings_account": "Yes",
+        "has_guarantor": "No",
+        "previous_application_declined": "Yes",
+        "region": "London",
+        "employment_status": "Permanent",
+        "credit_history": "Critical account",
+        "checking_account_status": "Overdrawn",
+        "loan_purpose": "Debt consolidation",
+        "application_channel": "Online"
+      },
+      "risk": "99.72%",
+      "status": "Declined",
+      "notice": "We are sorry, but we cannot approve your application to borrow \u00a325,000 over 12 months.\n\nThe main reasons for this decision were:\n- Your credit record, which shows a serious problem with a credit account and 12 late payments in the last two years.\n- Your regular monthly spending (\u00a34,000) compared with your income.\n- The amount you already owe (\u00a360,000) compared with your yearly income (\u00a312,000).\n\nWhat you can do next\n- If any information in your application is wrong, tell us and we will look at it again.\n- You can ask for a member of our staff to review this decision.",
+      "passed": true
+    },
+    {
+      "case": "unsupported-term",
+      "summary": "## Please check the application\nLoan term in months must be one of 12, 24, 36, 48, 60 or 72 months.",
+      "passed": true,
+      "scope": "Direct callback because the browser dropdown excludes this input."
+    },
+    {
+      "case": "input-edit-clears-result-and-download",
+      "passed": true,
+      "scope": "Private clear callback plus actual event wiring; no browser UI automation."
+    },
+    {
+      "case": "staff-reason-and-explicit-decline",
+      "passed": true,
+      "model_probability_unchanged": true,
+      "notice": "A member of staff has reviewed your application.\n\nWe are sorry, but we cannot approve your application to borrow \u00a36,800 over 24 months.\n\nThe main reasons for this decision were:\n- Your regular monthly spending (\u00a33,030) compared with your income.\n- What the loan is for (debt consolidation).\n\nWhat you can do next\n- If any information in your application is wrong, tell us and we will look at it again.\n- You can ask for a member of our staff to review this decision.\n\nPossible changes for a further check\nWith everything else the same, any one of these changes would pass the initial credit check:\n- Borrowing \u00a36,400 or less instead of \u00a36,800.\n- Repaying over 36 months instead of 24 months.\n- Having existing debts of \u00a310,700 or less instead of \u00a311,460.\n- Adding a guarantor to the application.\nThis is a guide based on the information you gave us, not a promise that a new application will be approved.\nThese examples do not include interest or fees. Changes to existing debt assume the other figures, including savings, stay the same."
+    },
+    {
+      "case": "requested-notice-file",
+      "passed": true,
+      "content_sha256": "61da9061a1d8775ea8f280c76a643622b807763bf06c52911682205895d8aeb3",
+      "scope": "The private request-only callback produced matching local text; public API download was not exposed or simulated."
+    }
+  ],
+  "reserved_predictive_evaluation_repeated": false,
+  "scope": "Application integration and fictional/development examples, not predictive validation.",
+  "http_startup_status": 200,
+  "server_config": {
+    "input_count": 20,
+    "ui_output_count": 38,
+    "state_note": "The official client excludes gr.State from returned outputs.",
+    "title": "CreditSense prototype"
+  },
+  "status": "passed",
+  "completed_at_utc": "2026-11-26T12:15:42.905781+00:00",
+  "operations": {
+    "csv_read_attempts": 0,
+    "fit_attempts": 0
+  },
+  "server_guards": {
+    "started_at_utc": "2026-11-26T12:14:35.802252+00:00",
+    "python_executable": "<verification-root>/venv/bin/python",
+    "project": "<verification-root>/project",
+    "server_name": "127.0.0.1",
+    "port": 7864,
+    "csv_read_attempts": 0,
+    "fit_attempts": 0,
+    "blocked_operations": [],
+    "guarded_fit_targets": [
+      "Pipeline.fit",
+      "ExplainableBoostingClassifier.fit",
+      "LogisticRegression.fit"
+    ],
+    "scope": "Fictional and recorded development demonstration cases only; no reserved scoring.",
+    "import_completed": true
+  },
+  "artifact_sha256_before": {
+    "models/ebm_final.joblib": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+    "models/ebm_seed_checks.joblib": "c73f0f288f5f0244eabc863a7cfc73a67f38786ebae7f98ba9afb595e0296d62",
+    "models/ebm_final_shap_reference.npz": "39ff8129a600d7c6a4e2b077c04ec73d8012dfe8a91463fb9d11585db0cf1247",
+    "reports/14_final_model/final_model_policy.json": "f5a45c706c0bbda31d5e1f4fb564d52d9a8f22023edfcd8bde8ae1ec2bc3a5f1",
+    "reports/19_final_test/freeze_protocol.json": "38b24868d867428108c40d21123bbdfa8a28ece66c51645fd38d75eb1c5ce326",
+    "reports/19_final_test/metrics.json": "ab68a26151c91306e7d18f2d7a50ac8b8ab76bcf85eaf937c9e2298a08ceef5f",
+    "reports/19_final_test/evaluation_completed.json": "3ee2a162446ab5cfa87f96e688097896528a435c7094b85032cca90884f8a781"
+  },
+  "artifact_sha256_after": {
+    "models/ebm_final.joblib": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+    "models/ebm_seed_checks.joblib": "c73f0f288f5f0244eabc863a7cfc73a67f38786ebae7f98ba9afb595e0296d62",
+    "models/ebm_final_shap_reference.npz": "39ff8129a600d7c6a4e2b077c04ec73d8012dfe8a91463fb9d11585db0cf1247",
+    "reports/14_final_model/final_model_policy.json": "f5a45c706c0bbda31d5e1f4fb564d52d9a8f22023edfcd8bde8ae1ec2bc3a5f1",
+    "reports/19_final_test/freeze_protocol.json": "38b24868d867428108c40d21123bbdfa8a28ece66c51645fd38d75eb1c5ce326",
+    "reports/19_final_test/metrics.json": "ab68a26151c91306e7d18f2d7a50ac8b8ab76bcf85eaf937c9e2298a08ceef5f",
+    "reports/19_final_test/evaluation_completed.json": "3ee2a162446ab5cfa87f96e688097896528a435c7094b85032cca90884f8a781"
+  },
+  "frozen_artifacts_unchanged": true
+}

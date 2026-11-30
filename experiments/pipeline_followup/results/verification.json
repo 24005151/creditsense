@@ -1,0 +1,40 @@
+{
+  "checked_utc": "2026-11-27T19:24:20.595674+00:00",
+  "passed": true,
+  "fitting_events_checked": 180,
+  "inner_rows_checked": 19200,
+  "inner_finite_probability_values_checked": 133600,
+  "outer_rows_checked": 48000,
+  "cutoffs_reconstructed": 100,
+  "summary_rows_checked": 20,
+  "fold_rows_checked": 100,
+  "group_rows_checked": 380,
+  "stress_rows_checked": 2100,
+  "input_only_weighting_checked": true,
+  "conditional_fit_membership_checked": true,
+  "source_hashes_match": true,
+  "protocol_hash_matches": true,
+  "protected_hashes_match": true,
+  "control_reproduction": {
+    "ebm_all": 0.0,
+    "logistic_all": 0.0
+  },
+  "fitting_warning_rows": 0,
+  "csv_reads": [
+    "data/processed/train.csv",
+    "experiments/pipeline_followup/results/oof_predictions.csv",
+    "experiments/pipeline_followup/results/inner_oof_predictions.csv",
+    "experiments/pipeline_followup/results/fit_events.csv",
+    "experiments/pipeline_followup/results/inner_thresholds.csv",
+    "experiments/pipeline_followup/results/summary.csv",
+    "experiments/pipeline_followup/results/fold_metrics.csv",
+    "experiments/pipeline_followup/results/group_metrics.csv",
+    "experiments/pipeline_followup/results/stress_results.csv",
+    "experiments/income_loan_followup/results/oof_predictions.csv"
+  ],
+  "predictor_fitted": false,
+  "reserved_input_read": false,
+  "live_app_changed": false,
+  "scope": "Independent post-run reconstruction of fold memberships, conditional fitting, input-only weights, medians, inner cut-offs and saved outcomes.",
+  "limitation": "Saved probability arithmetic and control reproduction are checked; reproducing every fitted alternative requires rerunning training."
+}

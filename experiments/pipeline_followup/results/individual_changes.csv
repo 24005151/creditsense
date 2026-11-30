@@ -1,0 +1,10 @@
+candidate,false_flags_removed,false_flags_added,detections_added,detections_lost,decisions_changed
+ebm_lambda5,5,2,2,7,16
+ebm_weight4,10,4,8,7,29
+ebm_lambda5_weight4,6,7,11,5,29
+ebm_passers_only,16,11,14,15,56
+ebm_ratios_instead_of_raw,5,2,1,5,13
+logistic_all,17,12,15,8,52
+logistic_weight4,15,8,9,8,40
+logistic_passers_only,17,16,11,14,58
+rule_alone,30,0,0,43,73

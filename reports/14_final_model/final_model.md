@@ -1,8 +1,20 @@
 # Final model and cutoff
 
-Review date: 2026-11-23
+Model selection date: 2026-11-23
 
-I selected an additive Explainable Boosting Machine (EBM) with the repayment-to-income ratio and monotone shape constraints. This report records the constraint test, the cutoff, the held-out errors, what those errors mean and the group results for this model. All figures are development results. The reserved test split has not been read; I will evaluate it once, after these choices are fixed.
+Application-policy note updated: 2026-11-27
+
+I selected an additive Explainable Boosting Machine (EBM) with the repayment-to-income ratio and monotone shape constraints. This report records the constraint test, the cutoff, the held-out errors, what those errors mean and the group results for this model. The figures in this report are development results. The reserved split was excluded from fitting and selection. After freezing this version on 26 November, I completed its once-only predictive assessment separately in [the final reserved evaluation](../19_final_test/final_evaluation.md).
+
+## 27 November application policy
+
+The saved predictor and its cut-off below remain unchanged. The customer app now returns Approved or Declined without staff-review controls. It combines this model recommendation with a separate lower-bound rule: declared monthly expenses plus principal divided by term must leave some gross monthly income. Equality fails. This catches the synthetic £13,000-income/£1 million-loan approval even when the model score is below its cut-off.
+
+This rule does not establish full affordability: tax, interest, fees and any debt servicing or dependant costs absent from declared expenses are not supplied. No product maximum or tuned income multiple has been imposed. The development loan range is £800–£45,000, so model probabilities for a £1 million request are unsupported extrapolation. Monotone model effects can plateau and do not themselves guarantee an affordable decision. [Regression evidence](../22_feedback/affordability_examples/regression_examples.md) · [Application changes and separate development audit](../22_feedback/feedback_changes.md)
+
+All development counts and group tables below describe the predictor at its fixed cut-off. The 26 November reserved result of 130 caught defaults and 49 false flags is also model-only. Neither validates the new application rule. Earlier review bands remain historical proposals, not the current customer workflow; operational human-intervention and challenge safeguards would still need designing before any real use.
+
+The [27 November combined-policy development audit](../22_feedback/application_policy_development.md) reports 810 detected defaults and 704 false flags, compared with 511 and 178 for the fixed predictor alone. FPR rises from 4.98% to 19.70% while recall rises from 41.68% to 66.07%. The 825 extra declines include 299 recorded defaults and 526 recorded non-defaults. This is a material trade-off, not an overall performance improvement, and the combined policy does not inherit the model-only 5% allowance. The audit uses saved development predictions and is not independent validation of the new rule.
 
 ## The model and the constraint it must pass
 
@@ -34,11 +46,11 @@ Precision is 74.17%, recall 41.68% and the false-positive rate 4.98%. Logistic r
 
 ## What the errors mean in practice
 
-A false flag is an applicant who would have repaid but is declined. At this cutoff that is 178 of 3,574 non-defaulters, about 37 in every 1,000 applicants. Together they asked to borrow £1,403,400. For them the decision means losing access to this credit, possibly turning to a more expensive lender, and a declined application that some lenders ask about. For the lender it is lost lending to good customers.
+A false flag is a record labelled as having no default within 24 months that the model recommends declining. At this cutoff that is 178 of 3,574 non-defaulters, about 37 in every 1,000 applicants. Together they asked to borrow £1,403,400. For them the decision means losing access to this credit, possibly turning to a more expensive lender, and a declined application that some lenders ask about. For the lender it is lost lending to good customers.
 
 A missed default is an applicant who is approved and then defaults within two years: 715 of 1,226 defaulters, about 149 in every 1,000 applicants. They asked for £7,741,600 in total. The lender loses part of that money, and the applicant takes on debt they cannot manage, with arrears and a damaged credit file.
 
-Moving the cutoff changes the balance. At 50% this model would make 230 false flags and catch 579 defaults, so my cutoff turns away 52 fewer people who would repay but misses 68 more defaults. I put more weight on false flags because a wrongful decline falls on an applicant who did nothing wrong and is the decision the FCA asks the firm to explain. Applicants close to the cutoff should go to a person, because outcomes there are uncertain.
+Moving the cutoff changes the balance. At 50% this model would make 230 false flags and catch 579 defaults, so my cutoff turns away 52 fewer people who would repay but misses 68 more defaults. I put more weight on false flags because a wrongful decline falls on an applicant who did nothing wrong and is the decision the FCA asks the firm to explain. At the 23 November design stage I proposed human review for close declines. The 27 November customer demonstration instead gives binary outcomes; it does not implement an operational challenge or review service. The uncertainty around close scores remains.
 
 ## Results by group for this model
 
@@ -70,10 +82,10 @@ The Female minus Male false-positive-rate gap is +2.95 points (+1.52 to +4.43). 
 
 Limits: the small groups (65 and over, Under 25, Widowed) have uncertain rates; the intervals hold the scores and cutoff fixed and are not adjusted for the number of comparisons; the cutoff was chosen on these same predictions; the data are synthetic, so they may carry bias from how they were generated; and leaving the audit attributes out of the model does not stop other inputs acting as proxies for them. The proxy check and my fairness response are in [the proxy check report](../16_proxy_fairness/proxy_fairness.md).
 
-## Still to do
+## Final evaluation record
 
-- Evaluate the reserved 1,200 records once with this model and cutoff.
-- Choose a development applicant this model gets wrong for the demonstration.
+- The frozen 1,200-record assessment is complete in [study 19](../19_final_test/final_evaluation.md). The saved model and cut-off are unchanged. Its reserved FPR is 5.49%; the development allowance was not a guaranteed new-sample cap.
+- The demonstration now includes APP-002578, a development false flag. Its full-fit app score is illustrative and differs from its out-of-fold score.
 
 ## Saved evidence
 

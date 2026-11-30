@@ -1,0 +1,18 @@
+Your application to borrow £13,000 over 48 months is declined in this demonstration.
+
+These parts of your application supported the decision:
+- Your credit record, which shows past delays in repayments and 3 late payments in the last two years.
+- The amount you already owe (£19,000) compared with your yearly income (£32,000).
+- What the loan is for (debt consolidation).
+
+If any information you entered is wrong, correct it and calculate again.
+
+Possible changes for another check
+With the other information unchanged, each of these examples would pass both checks in this demonstration:
+- Borrowing £11,000 or less instead of £13,000.
+- Repaying over 60 months instead of 48 months.
+- Having existing debts of £12,700 or less instead of £19,000.
+- Adding a guarantor to the application.
+This is not a promise of a loan or a recommendation to borrow. These examples exclude interest, fees and tax. Changing existing debt assumes your other figures, including savings, stay the same.
+
+This is a learning demonstration. No loan is offered or application sent.

@@ -159,7 +159,7 @@ def calibration_table(oof, cutoff):
     """This gives me mean predicted risk against observed default rate for each sex and housing group, overall and by
     band."""
     edges = [0.0, 0.25, 0.45, cutoff, cutoff + BAND_WIDTH, 1.0 + 1e-9]
-    names = ["under 25%", "25% to 45%", f"45% to cutoff", "cutoff to 10 points above", "more than 10 points above"]
+    names = ["under 25%", "25% to 45%", "45% to cutoff", "cutoff to 10 points above", "more than 10 points above"]
     bands = pd.cut(oof.probability, edges, right=False, labels=names)
     rows = []
     for attribute in ["sex", "housing_status"]:
@@ -398,10 +398,10 @@ def write_report(path, meta, tables, protocol):
     for attribute in ["housing_status", "age_years", "residency_status", "marital_status", "sex"]:
         lines.append(f"| {names[attribute]} | " + ", ".join(f"{r.input} ({r.auc:.3f})" for r in top[attribute].itertuples()) + " |")
     lines += [
-        "", f"For housing, the strongest single proxy is expenses compared with income, followed by years at the current "
-        f"address, income and monthly expenses. For age and residency it is time in the current job. For sex, no single "
-        f"input is more than weakly associated; the strongest is income. Results for all 23 inputs are in "
-        f"[proxy_single_inputs.csv](proxy_single_inputs.csv).", "",
+        "", "For housing, the strongest single proxy is expenses compared with income, followed by years at the current "
+        "address, income and monthly expenses. For age and residency it is time in the current job. For sex, no single "
+        "input is more than weakly associated; the strongest is income. Results for all 23 inputs are in "
+        "[proxy_single_inputs.csv](proxy_single_inputs.csv).", "",
         f"The held-out risk score itself separates renters from other applicants with an AUC of "
         f"{score[('housing_status', 'Renting')]:.2f}, and women from men with {score[('sex', 'Female')]:.2f}. So the model's scores "
         f"differ far more by housing status than by sex.", "",
@@ -417,9 +417,9 @@ def write_report(path, meta, tables, protocol):
         h, s = housing.loc[housing.reason.eq("Repayment history")].iloc[0], sex.loc[sex.reason.eq("Repayment history")].iloc[0]
         lines.append(f"| Repayment history | {h.log_odds_difference:+.3f} | {h.share_of_gap:.0%} | {s.log_odds_difference:+.3f} | {s.share_of_gap:.0%} |")
     lines += [f"| All reasons | {housing.total_gap.iloc[0]:+.3f} | 100% | {sex.total_gap.iloc[0]:+.3f} | 100% |", "",
-              f"Among applicants who repaid, renters score {housing.total_gap.iloc[0]:.2f} log-odds higher than mortgage holders on "
+              f"Among records labelled as having no default within 24 months, renters score {housing.total_gap.iloc[0]:.2f} log-odds higher than mortgage holders on "
               f"average. {share(housing, 'Expenses compared with income'):.0%} of that gap comes from expenses compared with income "
-              f"and {share(housing, 'Income'):.0%} from income; the other reasons roughly cancel out. Renters who repaid declared "
+              f"and {share(housing, 'Income'):.0%} from income; the other reasons roughly cancel out. Renters with no recorded default within 24 months declared "
               f"outgoings at a median of {shares['Renting']:.0%} of their monthly income, against {shares['Mortgage']:.0%} for "
               f"mortgage holders. The dictionary describes these as self-declared monthly outgoings and does not say what they "
               f"include. For women and men the gap is much smaller, {sex.total_gap.iloc[0]:.2f} log-odds, and comes from income "
@@ -427,8 +427,8 @@ def write_report(path, meta, tables, protocol):
               f"repayment history ({share(sex, 'Repayment history'):.0%}). These are the model's figures for the saved model "
               f"fitted on all development records.", "",
               "## Is the model overstating any group's risk?", "",
-              "These use the held-out predictions. If a group defaults about as often as predicted, the model is not "
-              "overstating that group's risk.", "",
+              "These use held-out development predictions. Comparing group averages is a broad check; agreement of "
+              "averages does not establish calibration within score bands or explain away unequal error rates.", "",
               "| Group | Applicants | Mean predicted risk | Observed default rate |", "| --- | ---: | ---: | ---: |"]
     for attribute, group in [("sex", "Female"), ("sex", "Male"), ("housing_status", "Renting"), ("housing_status", "Mortgage"),
                              ("housing_status", "Owner"), ("housing_status", "Living with family")]:
@@ -437,19 +437,17 @@ def write_report(path, meta, tables, protocol):
     for group in ["Female", "Male"]:
         r = cal.loc[("sex", group, close)]
         lines.append(f"| {group}, cutoff to 10 points above | {int(r.applicants):,} | {r.mean_predicted:.1%} | {r.observed_default_rate:.1%} |")
-    rent, mort = cal.loc[("housing_status", "Renting", "all")], cal.loc[("housing_status", "Mortgage", "all")]
+    rent = cal.loc[("housing_status", "Renting", "all")]
     fem, fem_close = cal.loc[("sex", "Female", "all")], cal.loc[("sex", "Female", close)]
     lines += [
-        "", f"Overall, predicted risk matches each large group's observed default rate closely: renters {rent.mean_predicted:.1%} "
-        f"predicted against {rent.observed_default_rate:.1%} observed, and women {fem.mean_predicted:.1%} against "
-        f"{fem.observed_default_rate:.1%}. The model slightly overstates mortgage holders' risk ({mort.mean_predicted:.1%} "
-        f"against {mort.observed_default_rate:.1%}). So renters and women are not wrongly declined more often because the "
-        "model overstates their risk. More of them have the high outgoings and lower incomes that the model links with "
-        "default, and those factors go with default in their groups too. This is the conflict between equal error rates and "
-        "calibration (Chouldechova, 2017): when groups default at different rates, a calibrated score cannot also give them "
-        f"equal false-positive rates. One caution: just above the cutoff, women defaulted at {fem_close.observed_default_rate:.1%} "
-        f"against a predicted {fem_close.mean_predicted:.1%}. That band holds only {int(fem_close.applicants)} women, so the "
-        "difference is uncertain, but it is another reason for a person to check close declines.", "",
+        "", f"The overall averages are close for renters ({rent.mean_predicted:.1%} predicted against "
+        f"{rent.observed_default_rate:.1%} observed) and women ({fem.mean_predicted:.1%} against "
+        f"{fem.observed_default_rate:.1%}). This does not establish calibration throughout either group or determine why "
+        f"their false-positive rates differ. Near the cut-off, the {int(fem_close.applicants)} women in the illustrated band "
+        f"have a {fem_close.observed_default_rate:.1%} observed rate against {fem_close.mean_predicted:.1%} predicted; the "
+        "small count makes that comparison uncertain. The 26 November extension adds score-band results and fixed-score "
+        "intervals for all five attributes. Differences in base rates, calibration and error rates need to be considered "
+        "together, without treating these descriptive findings as proof of fairness.", "",
         "## Responses I tested: before and after", "",
         f"All four rows use the same five folds and the same rule: flag no more than {meta['false_flag_budget']} of the "
         "3,574 development non-defaulters. Gaps are false-positive-rate differences in percentage points, with 95% ranges. "
@@ -501,9 +499,8 @@ def write_report(path, meta, tables, protocol):
         "reviewer who simply approved everyone sent to them would add missed defaults. I have no reviewer outcomes, so I "
         "do not claim error rates after review.", "",
         "## My fairness response", "",
-        "- Keep one model and one cutoff for everyone. I do not use separate cutoffs, and I keep expenses and income because "
-        "they are the affordability measures the lender must assess and the model's predictions match each large group's "
-        "default rate.",
+        "- Keep one model and one cutoff for everyone. Expenses and income remain in the selected predictor; agreement "
+        "of group-average predictions with outcomes does not by itself justify fairness.",
         "- Send close declines, and declines of unemployed and zero-hours applicants, to a person before the applicant is "
         "told. The reviewer sees the technical explanation and records the decision and the reason.",
         "- Ask the reviewer to confirm declared outgoings with the applicant, because that one self-declared input drives "
@@ -513,8 +510,10 @@ def write_report(path, meta, tables, protocol):
         f"above {base.housing_status_fpr_gap_upper * 100:.1f} points, the top of their development ranges.",
         "- The applicant notice already says how to ask for a person to review the decision and how to correct wrong "
         "information.", "",
-        "This response reduces how often a wrongful decline reaches an applicant without a person checking it. It does not "
-        "remove the gaps, and I cannot measure its effect without reviewer outcomes.", "",
+        "This proposed response would route the specified declines to review before a final notice. The application "
+        "itself now gives a plain Approved or Declined result, so this review route is a proposal for a real deployment "
+        "rather than part of the demonstration, and no real reviewer outcomes establish a reduction in false flags. The "
+        "predictive model and its measured development gaps are unchanged.", "",
         "## Limits", "",
         "- All results are development results on synthetic data, which may carry bias from how it was generated.",
         "- An association with an audit attribute does not by itself make an input unfair; income and outgoings are needed for "
@@ -530,7 +529,16 @@ def write_report(path, meta, tables, protocol):
         "[Calibration by group](calibration_by_group.csv) · [Responses](mitigation_summary.csv) · "
         "[Responses by group](mitigation_groups.csv) · [Review workload](review_workload.csv) · "
         "[Provenance](proxy_fairness_metadata.json)", "",
-        "```bash", "OMP_NUM_THREADS=1 python -m src.studies.review_proxy_fairness", "```", ""]
+        "```bash", "OMP_NUM_THREADS=1 python -m src.studies.review_proxy_fairness", "```", "", "",
+        "## Clarification on 26 November", "",
+        "I clarified the calibration and review wording without changing the saved numeric results or refitting a model. "
+        "The new [intersection and calibration evidence](../17_fairness_extensions/fairness_extensions.md) keeps sampling "
+        "uncertainty separate from fitting uncertainty. The source fingerprints in the original metadata describe the code "
+        "used for that historical run.", "",
+        "## Clarification on 30 November", "",
+        "I moved these clarifications into this study's script, so re-running it reproduces this report, and corrected the "
+        "review paragraph: since 27 November the application gives a plain Approved or Declined result and has no "
+        "staff-review form (Entry 46). No numbers changed.", ""]
     path.write_text("\n".join(lines))
 
 

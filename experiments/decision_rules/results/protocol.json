@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "none": "No separate rule: the model decides alone.",
+    "current": "Decline when declared monthly expenses plus monthly principal reach gross monthly income (Entry 46).",
+    "repayment_only": "Decline when the monthly principal alone reaches gross monthly income.",
+    "range_guard": "Decline when income is outside the development range or the loan is above the largest development loan.",
+    "range_and_repayment": "Decline under either the range guard or the repayment-only rule."
+  },
+  "criteria": [
+    "A rule must still decline an application whose monthly principal alone reaches gross monthly income.",
+    "Primary comparison: the frozen EBM at its frozen cut-off, with each rule added on top of the model's own decisions.",
+    "Report false flags, defaults caught, the default rate among the applications each rule adds, and the default rate among those approved.",
+    "Report false-positive rates for sex and housing status. Do not choose a rule only because its false-flag count is lowest.",
+    "A rule is a policy choice: a lower false-flag count does not show that the applications it releases are affordable."
+  ],
+  "development_range": {
+    "income_min": 6500.0,
+    "income_max": 171520.0,
+    "loan_max": 45000.0
+  },
+  "frozen_cutoff": 0.5499752098111433,
+  "files": {
+    "train": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+    "final_oof": "19fef52b93e05dd55558982002a298feaedf4687646b15654bf93ed541b5a31b",
+    "followup_oof": "a7ba24fde3cbf3175b1cce2d6434ceb47afef34b474d3612b55b1f240da0436b"
+  },
+  "reserved_split_read": false,
+  "predictor_refitted": false
+}

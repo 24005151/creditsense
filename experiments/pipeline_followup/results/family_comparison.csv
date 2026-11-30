@@ -1,0 +1,8 @@
+candidate,control,primary_tp_delta,primary_fp_delta,secondary_tp_delta,secondary_fp_delta
+ebm_lambda5,ebm_all,-5,-3,0,1
+ebm_weight4,ebm_all,1,-6,3,1
+ebm_lambda5_weight4,ebm_all,6,1,1,-1
+ebm_passers_only,ebm_all,-1,-5,4,6
+ebm_ratios_instead_of_raw,ebm_all,-4,-3,0,1
+logistic_weight4,logistic_all,-6,-2,-4,1
+logistic_passers_only,logistic_all,-10,4,-7,5

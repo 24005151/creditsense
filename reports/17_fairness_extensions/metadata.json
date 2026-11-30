@@ -1,0 +1,14 @@
+{
+  "analysis_date": "2026-11-26",
+  "model_refit": false,
+  "test_set_used": false,
+  "input_sha256": {
+    "data/processed/train.csv": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+    "reports/14_final_model/final_model_oof_predictions.csv": "19fef52b93e05dd55558982002a298feaedf4687646b15654bf93ed541b5a31b",
+    "reports/14_final_model/final_model_policy.json": "f5a45c706c0bbda31d5e1f4fb564d52d9a8f22023edfcd8bde8ae1ec2bc3a5f1"
+  },
+  "source_sha256": {
+    "src/studies/review_fairness_extensions.py": "5d157ab7c61bb659979a1a6f1cf40edbd523ff8419a10c6460af418dcc833c23",
+    "src/model/review_policy.py": "c4a8f832f71c03a6b62bdec836fe73f43b8fd6c1944360a6d902461643532978"
+  }
+}

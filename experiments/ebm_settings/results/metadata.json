@@ -1,0 +1,80 @@
+{
+  "control_max_abs_difference": 2.220446049250313e-16,
+  "default_count": 1226,
+  "final_model_refit": false,
+  "final_test_used": false,
+  "live_app_changed": false,
+  "model_saved": false,
+  "protocol": {
+    "constraint": "monotone directions applied after fitting, exactly as for the final model",
+    "control_ebm_parameters": {
+      "early_stopping_rounds": 50,
+      "inner_bags": 0,
+      "interactions": 0,
+      "learning_rate": 0.02,
+      "max_rounds": 5000,
+      "n_jobs": 1,
+      "outer_bags": 8,
+      "random_state": 42
+    },
+    "control_must_reproduce": {
+      "column": "ebm_affordability_monotone_probability",
+      "file": "experiments/affordability_monotone/results/oof_predictions.csv",
+      "max_abs_difference": 1e-06
+    },
+    "cutoffs_chosen": false,
+    "decision_rule": {
+      "max_mean_brier_change": 0.0,
+      "min_folds_with_higher_average_precision": 4,
+      "min_mean_average_precision_gain": 0.005,
+      "otherwise": "keep the existing model"
+    },
+    "fold_seed": 42,
+    "metrics": [
+      "average_precision",
+      "roc_auc",
+      "brier_score",
+      "log_loss"
+    ],
+    "outer_folds": 5,
+    "purpose": "Test whether one EBM setting at a time improves the final model's ranking on development data.",
+    "reserved_test_used": false,
+    "series": "ebm_affordability",
+    "variants": {
+      "coarser_bins": {
+        "max_bins": 64
+      },
+      "control": {},
+      "larger_leaves": {
+        "min_samples_leaf": 20
+      },
+      "more_bags": {
+        "outer_bags": 32
+      },
+      "slower_learning": {
+        "learning_rate": 0.01
+      }
+    }
+  },
+  "protocol_sha256": "479760251c5e8a552baea4d9e7187bd6d4f20732f842f3eaf8af829904350b8f",
+  "review_date": "2026-11-27",
+  "source_sha256": {
+    "experiments/affordability_monotone/run.py": "400391ecad6701c2d42cd633adb25d1fe9ae78811bab208b69aea137ffe9ea1c",
+    "experiments/ebm_settings/analysis.py": "005a98d0ad63168147ea78170ca58ce93234beed7e66fd14a8a147f2f8abd3a5",
+    "experiments/ebm_settings/run.py": "db28f561df87af0df86a8392bea6da09c8fde2f102f45120c062d58718d9e748",
+    "experiments/neural_followup/run.py": "9813aa187a08e38da91ad87bd9d24fc56a8ced835ddad9b2371b4523eb59ec64",
+    "src/core/config.py": "d897af2b470e452b4e1da48220f6f1ec76709d91e138040773d89d65742d104f",
+    "src/core/preprocessing.py": "d153983d17d1d87214a973595712c8d077e70c78b1636ed1495befd7caf051cd",
+    "src/model/train_baseline.py": "95264206ea0675757f8ad3393a6139206382b8a29655994c733f67a501ae482d"
+  },
+  "status": "complete",
+  "training_file": "data/processed/train.csv",
+  "training_rows": 4800,
+  "training_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+  "versions": {
+    "interpret-core": "0.7.8",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.7.2"
+  }
+}

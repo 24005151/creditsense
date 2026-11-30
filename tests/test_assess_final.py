@@ -15,6 +15,7 @@ from src.model.assess_final import (
 )
 from src.model.final_model import input_names, load_final_model, load_final_policy
 from src.model.predict_applicant import _prepare_record
+from src.model.application_policy import application_decision
 
 
 CUTOFF = load_final_policy()["cutoff"]
@@ -39,19 +40,24 @@ def test_baseline_plus_contributions_reproduces_the_score_exactly():
     assert len(result["contributions"]) == 48
 
 
-def test_baseline_is_the_average_development_applicant():
-    """I check the contributions average zero over the development data, so the baseline is the average applicant."""
+def test_native_baseline_is_the_mean_fitted_development_log_odds():
+    """I check the centred terms and baseline without inventing an average applicant."""
     data = pd.read_csv(PROCESSED_DIR / "train.csv")
     model = load_final_model()
     contributions = model.named_steps["model"].eval_terms(
         model.named_steps["preprocessing"].transform(select_model_inputs(data)))
     assert np.abs(np.asarray(contributions).mean(axis=0)).max() < 1e-9
+    transformed = model.named_steps["preprocessing"].transform(select_model_inputs(data))
+    mean_log_odds = model.named_steps["model"].decision_function(transformed).mean()
+    assert float(np.ravel(model.named_steps["model"].intercept_)[0]) == pytest.approx(mean_log_odds, abs=1e-9)
 
 
 def test_declined_notice_has_no_scores_probabilities_or_field_names():
     """I check the declined notice has no percentages, scores, technical words or field names."""
     notice = assess(FINAL_EXAMPLES["Declined example"])["notice"]
-    assert notice.startswith("We are sorry, but we cannot approve")
+    assert notice.startswith("Your application to borrow")
+    assert "is declined in this demonstration" in notice
+    assert not re.search(r"\b(?:staff|pending)\b", notice, flags=re.IGNORECASE)
     assert "%" not in notice
     lowered = notice.lower()
     for word in TECHNICAL_WORDS:
@@ -59,18 +65,31 @@ def test_declined_notice_has_no_scores_probabilities_or_field_names():
     assert not re.search(r"\b[a-z]+_[a-z_]+\b", notice), "A raw field name reached the notice."
 
 
-def test_declined_notice_offers_review_correction_and_checked_changes():
-    """I check the notice offers review and correction, and each suggested change really leads to approval."""
+def test_only_a_declined_notice_offers_a_person_review_and_it_promises_no_staff_contact():
+    """The guidance asks the notice to say a declined applicant can ask a person to review the decision."""
+    declined = assess(FINAL_EXAMPLES["Declined example"])["notice"]
+    approved = assess(FINAL_EXAMPLES["Approved example"])["notice"]
+    assert "ask for a person to review this decision" in declined
+    assert "review this decision" not in approved
+    assert not re.search(r"\b(?:staff|pending)\b", declined, flags=re.IGNORECASE)
+
+
+def test_declined_notice_offers_correction_and_changes_that_pass_both_checks():
+    """Suggested changes must pass the score and the separate cashflow rule."""
     record = FINAL_EXAMPLES["Declined example"]
     result = assess(record)
-    assert "ask for a member of our staff to review this decision" in result["notice"]
-    assert "information in your application is wrong" in result["notice"]
+    assert "information you entered is wrong" in result["notice"]
     assert "not a promise" in result["notice"]
     assert result["changes"]
     for change in result["changes"]:
-        assert rescore(record, **{change["input"]: change["value"]}) < CUTOFF
+        revised = {**record, change["input"]: change["value"]}
+        risk = rescore(revised)
+        assert risk < CUTOFF
+        assert application_decision(revised, risk, CUTOFF)["application_status"] == "Approved"
         if change["input"] in {"loan_amount_gbp", "existing_debt_gbp"}:
-            assert rescore(record, **{change["input"]: change["value"] + STEP_GBP}) >= CUTOFF
+            next_amount = {**record, change["input"]: change["value"] + STEP_GBP}
+            next_risk = rescore(next_amount)
+            assert application_decision(next_amount, next_risk, CUTOFF)["application_status"] == "Declined"
 
 
 def test_notice_reasons_are_the_largest_positive_groups_that_every_seed_agrees_on():
@@ -100,12 +119,24 @@ def test_a_reason_one_seed_disagrees_with_is_left_out_of_the_notice():
     assert words[top] not in result["notice"]
 
 
-def test_approved_application_gets_no_reasons_or_review_section():
-    """I check an approved application gets a short notice with no reasons or review section."""
+def test_approved_application_explains_its_protective_factors_in_plain_words():
+    """Approval needs an explanation too; adverse terms cannot be listed as protective."""
     result = assess(FINAL_EXAMPLES["Approved example"])
-    assert not result["declined"] and result["changes"] == [] and result["notice_reasons"] == []
+    assert not result["declined"] and result["changes"] == []
+    negative = result["reasons"].loc[result["reasons"]["contribution"] < -1e-12].sort_values("contribution")
+    assert result["reference_reasons"] == list(negative.head(3)["reason"])
+    assert result["notice_reasons"] == result["stable_reasons"]
+    assert result["notice_reasons"], "The saved approval example has stable protective reasons to explain."
     assert result["notice"].startswith("Your application to borrow")
-    assert "review this decision" not in result["notice"]
+    assert "is approved in this demonstration" in result["notice"]
+    words = _reason_words(_prepare_record(FINAL_EXAMPLES["Approved example"]).iloc[0])
+    for name in result["notice_reasons"]:
+        assert f"- {words[name]}." in result["notice"]
+    assert "staff" not in result["notice"].lower()
+    assert "does not establish" in result["notice"]
+    assert "We will contact you" not in result["notice"]
+    assert "%" not in result["notice"]
+    assert all(word not in result["notice"].lower() for word in TECHNICAL_WORDS)
 
 
 def test_missing_savings_is_explained_in_plain_words():
@@ -128,7 +159,83 @@ def test_grouping_and_top_reasons_keep_only_positive_groups_in_order():
     """I check only risk-raising groups become reasons, largest first."""
     grouped = pd.DataFrame([[0.5, -0.2, 0.1, 0.3], [-0.1, -0.2, -0.3, -0.4]], columns=list("abcd"))
     assert top_reasons(grouped) == [("a", "d", "c"), ()]
+    assert top_reasons(grouped, direction=-1) == [("b",), ("d", "c", "b")]
     model = load_final_model()
     frame = _prepare_record(FINAL_EXAMPLES["Declined example"])
     total = grouped_contributions(model, frame).to_numpy().sum()
     assert total == pytest.approx(assess(FINAL_EXAMPLES["Declined example"])["contributions"]["contribution"].sum())
+
+
+def test_actual_shap_and_native_calculations_agree_for_the_selected_model():
+    result = assess(FINAL_EXAMPLES["Development false flag"])
+    assert result["shap"]["background_rows"] == 4800
+    assert result["shap"]["baseline"] + result["shap_contributions"]["contribution"].sum() == pytest.approx(
+        result["log_odds"], abs=1e-9)
+    assert np.allclose(result["shap_contributions"]["contribution"], result["contributions"]["contribution"], atol=1e-9)
+    assert result["probability"] == pytest.approx(0.5553563768215575, abs=1e-12)
+
+
+def test_former_review_example_now_gets_a_binary_decision_without_altering_its_score():
+    result = assess(FINAL_EXAMPLES["Development false flag"])
+    assert result["declined"] and result["model_decision"] == "Declined"
+    assert result["application_status"] == "Declined" and result["model_declined"]
+    assert not result["requires_review"] and not result["review_reasons"]
+    assert "is declined in this demonstration" in result["notice"]
+    assert result["probability"] == pytest.approx(0.5553563768215575, abs=1e-12)
+
+
+@pytest.mark.parametrize("term,expected_probability", [(12, 0.18807852472847078), (72, 0.12698113551393553)])
+def test_million_pound_request_with_thirteen_thousand_income_is_declined_for_the_actual_rule(term, expected_probability):
+    record = dict(FINAL_EXAMPLES["Approved example"], num_dependents=0, months_in_current_job=120,
+                  annual_income_gbp=13000, monthly_expenses_gbp=500, existing_debt_gbp=0,
+                  num_existing_credit_lines=1, num_late_payments_24m=0, savings_balance_gbp=1000,
+                  loan_amount_gbp=1000000, loan_term_months=term, previous_application_declined="No",
+                  employment_status="Permanent", credit_history="All paid on time",
+                  checking_account_status="500 GBP or more")
+    result = assess(record)
+    assert result["probability"] == pytest.approx(expected_probability, abs=1e-12)
+    assert result["model_decision"] == "Approved" and not result["model_declined"]
+    assert result["application_status"] == "Declined" and result["declined"]
+    assert result["decision_reasons"] == ["insufficient_income_lower_bound"]
+    assert result["notice_reasons"] == []
+    assert "requested repayments and your stated expenses" in result["notice"]
+    assert "These parts of your application supported" not in result["notice"]
+    assert "before interest or fees" in result["notice"]
+    assert result["changes"] == [], "Do not suggest personal-looking alternatives outside development support."
+    assert any("£800–£45,000" in warning for warning in result["support_warnings"])
+    for change in result["changes"]:
+        revised = {**record, change["input"]: change["value"]}
+        assert application_decision(revised, rescore(revised), CUTOFF)["application_status"] == "Approved"
+
+
+def test_finite_extreme_amounts_do_not_overflow_the_optional_alternative_search():
+    record = dict(FINAL_EXAMPLES["Approved example"], annual_income_gbp=1e307,
+                  monthly_expenses_gbp=0, loan_amount_gbp=1e308, loan_term_months=72)
+    result = assess(record)
+    assert result["application_status"] == "Declined"
+    assert "insufficient_income_lower_bound" in result["decision_reasons"]
+    assert np.isfinite(result["probability"])
+    for change in result["changes"]:
+        assert np.isfinite(change["risk"])
+        if isinstance(change["value"], (int, float)):
+            assert np.isfinite(change["value"])
+
+
+def test_seed_disagreement_is_descriptive_and_does_not_change_the_saved_prediction():
+    record = FINAL_EXAMPLES["Approved example"]
+    changed = deepcopy(load_final_model())
+    changed.named_steps["model"].intercept_ += 20
+    result = assess(record, seed_models={43: changed})
+    assert not result["declined"] and result["application_status"] == "Approved"
+    assert not result["seed_sensitivity"]["decision_agreement"]
+    assert result["seed_sensitivity"]["model_count"] == 2
+    assert result["seed_sensitivity"]["minimum"] == result["probability"]
+    assert result["seed_sensitivity"]["maximum"] > result["cutoff"]
+
+
+def test_model_only_false_flag_is_declined_by_the_model_while_passing_the_cashflow_rule():
+    """APP-005602 has no recorded default: the decline must come from the model, not the added cash-flow rule."""
+    result = assess(FINAL_EXAMPLES["Model-only false flag (APP-005602)"])
+    assert result["model_declined"] and result["declined"]
+    assert result["affordability"]["passes_lower_bound"]
+    assert result["probability"] == pytest.approx(0.6058194950157041, abs=1e-9)

@@ -6,15 +6,17 @@ scores, probabilities or field names, then what the applicant can do next.
 Both come from the same calculation, so the notice can only give reasons the model actually used.
 """
 
-from math import exp, isclose
+from math import isclose
 
 import numpy as np
 import pandas as pd
 
 from src.core.preprocessing import BINARY_COLUMNS, CATEGORIES, NUMERIC_COLUMNS
 from src.explain.what_if import actionable_changes
+from src.explain.explain_ebm_shap import explain_ebm
 from src.model.final_model import AFFORDABILITY, input_names, load_final_model, load_final_policy, load_seed_models
 from src.model.predict_applicant import FICTIONAL_APPLICANTS, _prepare_record
+from src.model.application_policy import application_decision
 
 
 CONTRIBUTION_COLUMNS = ["input", "value_used", "contribution"]  # the "All input contributions" table in the app
@@ -24,6 +26,31 @@ FINAL_EXAMPLES = {
     "Declined example": {**FICTIONAL_APPLICANTS["Flagged example"], "annual_income_gbp": 32000},
 }
 FINAL_EXAMPLES["Approved example"] = {**FINAL_EXAMPLES["Declined example"], "existing_debt_gbp": 5000}
+# This development record has no recorded default within 24 months. Its out-of-fold score was 55.2567%;
+# the saved full-development model includes it and gives a different, illustrative score of 55.5356%.
+FINAL_EXAMPLES["Development false flag"] = {
+    "num_dependents": 2, "months_in_current_job": 42, "annual_income_gbp": 35140,
+    "monthly_expenses_gbp": 3030, "years_at_current_address": 1.3, "existing_debt_gbp": 11460,
+    "num_existing_credit_lines": 4, "num_late_payments_24m": 1, "savings_balance_gbp": 2950,
+    "loan_amount_gbp": 6800, "loan_term_months": 24, "has_savings_account": "Yes",
+    "has_guarantor": "No", "previous_application_declined": "No", "region": "Yorkshire",
+    "employment_status": "Self-employed", "credit_history": "All paid on time",
+    "checking_account_status": "0 to 500 GBP", "loan_purpose": "Debt consolidation",
+    "application_channel": "Online",
+}
+# APP-005602: a development record with no recorded default within 24 months. Its out-of-fold score is 56.3675%,
+# above the 54.9975% cut-off; the saved full-development model trained on it and gives 60.5819%, so label the two
+# scores separately. It passes the separate cash-flow rule (GBP 60.42 a month left), so the model alone causes the
+# decline. Inputs come from experiments/income_loan_followup/results/current_bad_case_inputs.csv. It was chosen after
+# studying development errors: an illustration of a failure, not an estimate of the error rate.
+FINAL_EXAMPLES["Model-only false flag (APP-005602)"] = {
+    "num_dependents": 6, "months_in_current_job": 69, "annual_income_gbp": 39380, "monthly_expenses_gbp": 3090,
+    "years_at_current_address": 4.7, "existing_debt_gbp": 29200, "num_existing_credit_lines": 1,
+    "num_late_payments_24m": 4, "savings_balance_gbp": 0.0, "loan_amount_gbp": 6300, "loan_term_months": 48,
+    "has_savings_account": "No", "has_guarantor": "No", "previous_application_declined": "No", "region": "Scotland",
+    "employment_status": "Self-employed", "credit_history": "Past delays",
+    "checking_account_status": "500 GBP or more", "loan_purpose": "Holiday", "application_channel": "Broker",
+}
 # Related inputs are added together into one plain-English reason, e.g. debt and debt-to-income become one reason.
 GROUPS = {
     "existing_debt_gbp": "Debt compared with income", "debt_to_annual_income": "Debt compared with income",
@@ -61,14 +88,15 @@ def grouped_contributions(pipeline, X):
     return terms.T.groupby(terms.columns.map(reason_group), sort=False).sum().T
 
 
-def top_reasons(grouped, count=3):
-    """This gives me the up-to-three largest positive reason groups for each applicant, largest first.
+def top_reasons(grouped, count=3, direction=1):
+    """Select up to three signed reason groups: positive for decline, negative for approval.
 
-    Only reasons that raise the risk count; a reason that lowers it cannot explain a decline.
+    A protective contribution can support approval; only adverse contributions explain a model decline.
     """
-    order = np.argsort(-grouped.to_numpy(), axis=1, kind="stable")[:, :count]
+    signed = direction * grouped
+    order = np.argsort(-signed.to_numpy(), axis=1, kind="stable")[:, :count]
     names = grouped.columns.to_numpy()
-    return [tuple(names[i] for i in row if grouped.iat[r, i] > 1e-12) for r, row in enumerate(order)]
+    return [tuple(names[i] for i in row if signed.iat[r, i] > 1e-12) for r, row in enumerate(order)]
 
 
 def _reason_words(row):
@@ -118,115 +146,183 @@ def _change_words(change, row):
     raise ValueError(f"No wording for a suggested change to {field}.")
 
 
-def assess(record, pipeline=None, policy=None, seed_models=None):
-    """This gives me the decision, the exact technical explanation and the applicant notice for one application.
+def _passing_changes(pipeline, frame, cutoff):
+    """Only show alternatives that pass both the fixed model and the cashflow check."""
+    row = frame.iloc[0]
+    # Do not generate personal-looking alternatives for amounts/income beyond marginal development support.
+    if not (800 <= row.loan_amount_gbp <= 45000 and 6500 <= row.annual_income_gbp <= 171520):
+        return []
+    candidates = actionable_changes(pipeline, frame, cutoff)
+    # An amount found by the old score-only search may still exceed available gross income.
+    # Include a principal-only bound, rounded down, then re-score it through the unchanged pipeline.
+    capacity = (row.annual_income_gbp / 12 - row.monthly_expenses_gbp) * row.loan_term_months
+    if np.isfinite(capacity) and capacity > 800:
+        amount = np.floor(np.nextafter(min(float(row.loan_amount_gbp), capacity), -np.inf) / 100) * 100
+        if amount >= 800:
+            candidates.append(dict(input="loan_amount_gbp", value=float(amount)))
+    # A nearest score-only term may fail cashflow even when a longer term passes.
+    from src.core.preprocessing import LOAN_TERMS
+    for term in sorted(LOAN_TERMS, key=lambda value: (abs(value - row.loan_term_months), value)):
+        if term != row.loan_term_months:
+            candidates.append(dict(input="loan_term_months", value=term))
+    passing = []
+    for change in candidates:
+        revised = frame.copy()
+        revised.at[revised.index[0], change["input"]] = change["value"]
+        risk = float(pipeline.predict_proba(revised)[0, 1])
+        if application_decision(revised.iloc[0].to_dict(), risk, cutoff)["application_status"] == "Approved":
+            # Keep the largest passing amount, and one entry per changed field.
+            existing = next((item for item in passing if item["input"] == change["input"]), None)
+            if existing is None:
+                passing.append({**change, "risk": risk})
+            elif change["input"] == "loan_amount_gbp" and change["value"] > existing["value"]:
+                existing.update(change, risk=risk)
+    return passing
 
-    The saved model, policy and seed refits are loaded unless passed in (the tests pass their own).
+
+def assess(record, pipeline=None, policy=None, seed_models=None):
+    """Score the frozen model, then apply the separately declared application policy.
+
+    SHAP explains the model output; a cashflow decline has its own arithmetic reason.
+    No live call fits the predictor or reads applicant datasets.
     """
-    # I validate the record and put it in the model's input order.
-    frame = _prepare_record(record)
+    for name in NUMERIC_COLUMNS:
+        if isinstance(record.get(name), (bool, np.bool_)):
+            raise ValueError(f"{name} must be a number, not Yes or No.")
+    try:
+        frame = _prepare_record(record)
+    except (OverflowError, TypeError) as error:
+        raise ValueError("Application numbers must be finite, supported amounts.") from error
+    # Validate arithmetic before attempting any model transformation.
+    application_decision(frame.iloc[0].to_dict(), 0.0, 0.5)
     pipeline = load_final_model() if pipeline is None else pipeline
     policy = load_final_policy() if policy is None else policy
     seed_models = load_seed_models() if seed_models is None else seed_models
     cutoff = float(policy["cutoff"])
     preprocessor, model = pipeline.named_steps["preprocessing"], pipeline.named_steps["model"]
     transformed = preprocessor.transform(frame)
-    # eval_terms gives each input's score from its curve; the intercept is the baseline. Because each curve averages
-    # zero over the development data, the intercept is the score of an average development applicant.
     contributions = np.asarray(model.eval_terms(transformed))[0]
     baseline = float(np.ravel(model.intercept_)[0])
     log_odds = baseline + float(contributions.sum())
-    # The explanation must reproduce the model's own score before it is shown to anyone.
     if not isclose(log_odds, float(np.ravel(model.decision_function(transformed))[0]), abs_tol=1e-9):
         raise ValueError("The explanation could not reproduce the model's score.")
-    # The logistic function turns log-odds into a probability; check it matches the model's own probability too.
     probability = float(pipeline.predict_proba(frame)[0, 1])
-    if not isclose(probability, 1 / (1 + exp(-log_odds)), abs_tol=1e-9):
+    # This stable conversion also handles extreme finite log-odds without exp overflow.
+    from scipy.special import expit
+    if not isclose(probability, float(expit(log_odds)), abs_tol=1e-9):
         raise ValueError("The converted score does not match the model's probability.")
     terms = input_names(pipeline)
     table = pd.DataFrame({"input": terms, "value_used": transformed[0], "contribution": contributions},
                          columns=CONTRIBUTION_COLUMNS)
-    # I add the 48 contributions into reason groups, largest first.
-    reasons = (table.assign(reason=table["input"].map(reason_group))
+    shap_result = explain_ebm(frame, pipeline=pipeline)
+    if not isclose(shap_result["log_odds"], log_odds, abs_tol=1e-9):
+        raise ValueError("The SHAP explanation does not match the selected model's score.")
+    shap_table = pd.DataFrame({"input": terms, "value_used": transformed[0], "contribution": shap_result["values"]},
+                              columns=CONTRIBUTION_COLUMNS)
+    reasons = (shap_table.assign(reason=shap_table["input"].map(reason_group))
                .groupby("reason", sort=False, as_index=False)["contribution"].sum()
                .sort_values("contribution", ascending=False, kind="stable").reset_index(drop=True))
-
-    # Values the saved pipeline substituted for blanks, reported in plain words.
+    decision = application_decision(frame.iloc[0].to_dict(), probability, cutoff)
+    declined = decision["application_status"] == "Declined"
+    model_declined = probability >= cutoff
     prepared = preprocessor.named_steps["features"].transform(frame)
     numeric = preprocessor.named_steps["columns"].named_transformers_["numeric"]
     filled = []
     if pd.isna(frame.at[0, "savings_balance_gbp"]):
         filled.append(f"You did not give your savings balance, so we used a typical figure for people with a savings "
                       f"account (£{prepared.at[0, 'savings_balance_gbp']:,.0f}). If you tell us the real figure, we can "
-                      "look at your application again.")
+                      "check your application again.")
     if pd.isna(frame.at[0, "years_at_current_address"]):
         typical = numeric.named_steps["imputer"].statistics_[list(numeric.feature_names_in_).index("years_at_current_address")]
         prepared.at[0, "years_at_current_address"] = typical
         filled.append(f"You did not tell us how long you have lived at your current address, so we used a typical "
-                      f"figure ({typical:g} years). If you tell us the real figure, we can look at your application again.")
-    # I put Yes/No back as words for the notice wording.
+                      f"figure ({typical:g} years). If you tell us the real figure, we can check your application again.")
     for column in BINARY_COLUMNS:
         prepared[column] = frame[column]
-    row = prepared.iloc[0]
-    words = _reason_words(row)
-
-    # Only reasons that every seed refit also puts in its top three go into the notice.
-    reference = list(reasons.loc[reasons["contribution"] > 1e-12].head(3)["reason"])
-    seed_tops = [top_reasons(grouped_contributions(model, frame))[0] for model in seed_models.values()]
+    row, words = prepared.iloc[0], _reason_words(prepared.iloc[0])
+    # Approval uses protective factors, while a MODEL decline uses adverse factors.
+    direction = 1 if model_declined else -1
+    ordered = reasons.sort_values("contribution", ascending=direction < 0, kind="stable")
+    reference = list(ordered.loc[direction * ordered["contribution"] > 1e-12].head(3)["reason"])
+    seed_tops = [top_reasons(grouped_contributions(refit, frame), direction=direction)[0]
+                 for refit in seed_models.values()]
     stable = [reason for reason in reference if all(reason in top for top in seed_tops)]
-
-    # A score at or above the cutoff is declined. Only declines get suggested changes, each checked by re-scoring.
-    declined = probability >= cutoff
-    changes = actionable_changes(pipeline, frame, cutoff) if declined else []
+    changes = _passing_changes(pipeline, frame, cutoff) if declined else []
+    seed_probabilities = [probability, *[float(refit.predict_proba(frame)[0, 1]) for refit in seed_models.values()]]
+    sensitivity = dict(probabilities=seed_probabilities, minimum=min(seed_probabilities), maximum=max(seed_probabilities),
+                       decision_agreement=all((value >= cutoff) == model_declined for value in seed_probabilities),
+                       model_count=len(seed_probabilities))
+    support_warnings = []
+    if not 800 <= row.loan_amount_gbp <= 45000:
+        support_warnings.append("The requested loan is outside the £800–£45,000 range observed in development data. EBM endpoint bins can plateau; the probability is not validated for this amount.")
+    if not 6500 <= row.annual_income_gbp <= 171520:
+        support_warnings.append("Declared income is outside the £6,500–£171,520 development range; the probability is not validated for this income.")
     loan = f"£{row.loan_amount_gbp:,.0f} over {int(row.loan_term_months)} months"
-    # The notice: decision first, then stable reasons, then what to do next and the changes that would have been enough.
-    if declined:
-        lines = [f"We are sorry, but we cannot approve your application to borrow {loan}.", ""]
+    lines = [f"Your application to borrow {loan} is {'declined' if declined else 'approved'} in this demonstration."]
+    cash = decision["affordability"]
+    if not cash["passes_lower_bound"]:
+        lines += ["The requested repayments and your stated expenses use up or exceed your income.",
+                  f"Your income before tax is £{cash['gross_monthly_income']:,.2f} a month. "
+                  f"Your stated expenses are £{cash['declared_monthly_expenses']:,.2f} a month and repaying "
+                  f"the amount borrowed alone would take £{cash['monthly_principal']:,.2f} a month, before interest or fees."]
+    if (not declined) or model_declined:
+        lines += ["", "These parts of your application supported the decision:"]
         if stable:
-            lines.append("The main reasons for this decision were:")
             lines.extend(f"- {words[name]}." for name in stable)
         else:
-            lines.append("No single part of your application stood out consistently; the decision reflects your "
-                         "application as a whole. A member of staff can explain it in more detail.")
-        lines += ["", "What you can do next",
-                  "- If any information in your application is wrong, tell us and we will look at it again.",
-                  "- You can ask for a member of our staff to review this decision."]
-        if changes:
-            lines += ["", "Changes that would have been enough",
-                      "With everything else the same, any one of these changes would have been enough for us to approve "
-                      "your application:"]
-            lines.extend(f"- {_change_words(change, row)}" for change in changes)
-            lines.append("This is a guide based on the information you gave us, not a promise that a new application "
-                         "will be approved.")
-    else:
-        lines = [f"Your application to borrow {loan} has passed our credit check. We will contact you about the next steps."]
+            lines.append("The decision reflects your application as a whole; no single detail was consistently among the strongest reasons.")
+    lines += ["", "If any information you entered is wrong, correct it and calculate again."]
+    if declined:
+        lines.append("In a real application, you could also ask for a person to review this decision.")
+    if changes:
+        lines += ["", "Possible changes for another check",
+                  "With the other information unchanged, each of these examples would pass both checks in this demonstration:"]
+        lines.extend(f"- {_change_words(change, row)}" for change in changes)
+        caveat = "This is not a promise of a loan or a recommendation to borrow. These examples exclude interest, fees and tax."
+        # I only mention the existing-debt assumption when one of the listed changes is to existing debt.
+        if any(change["input"] == "existing_debt_gbp" for change in changes):
+            caveat += " Changing existing debt assumes your other figures, including savings, stay the same."
+        lines.append(caveat)
+    if not declined:
+        lines += ["", "The repayment check uses income before tax and excludes interest, fees and other commitments "
+                  "you have not entered. Passing it does not establish that the loan is affordable."]
+    lines += ["", "This is a learning demonstration. No loan is offered or application sent."]
     if filled:
         lines += ["", *filled]
-
-    return dict(probability=probability, declined=declined, cutoff=cutoff, baseline=baseline, log_odds=log_odds,
-                contributions=table, reasons=reasons, changes=changes, filled=filled,
-                notice="\n".join(lines).rstrip(), reference_reasons=reference, stable_reasons=stable,
-                unstable_reasons=[reason for reason in reference if reason not in stable],
-                notice_reasons=stable if declined else [])
+    return dict(probability=probability, declined=declined, model_declined=model_declined, cutoff=cutoff,
+                baseline=baseline, log_odds=log_odds, contributions=table, reasons=reasons, changes=changes,
+                filled=filled, shap=shap_result, shap_contributions=shap_table, shap_reasons=reasons,
+                seed_sensitivity=sensitivity, support_warnings=support_warnings, **decision, requires_review=False, review_reasons=[],
+                notice="\n".join(lines).rstrip(), draft_decline_notice="", reference_reasons=reference,
+                stable_reasons=stable, unstable_reasons=[r for r in reference if r not in stable],
+                notice_reasons=stable if (not declined or model_declined) else [])
 
 
 def technical_summary(result):
-    """This gives me the staff-facing explanation: model, output scale, baseline, contributions, total, limits and
-    reason stability."""
+    """Explain the frozen probability and the separate binary application policy."""
     total = result["contributions"]["contribution"].sum()
+    cash = result["affordability"]
     return (
-        "Model: additive Explainable Boosting Machine with the repayment-to-income ratio and monotone constraints.\n\n"
-        "Output scale: log-odds of default within two years, converted to a probability with the logistic function.\n\n"
-        f"Baseline: {result['baseline']:+.6f} log-odds, the model's intercept. Every input's contributions average zero "
-        "across the 4,800 development records, so the baseline is the score of an average development applicant.\n\n"
-        f"Contributions: the {len(result['contributions'])} values in the table add {total:+.6f}. Positive values raise the "
-        "risk and negative values lower it. Baseline plus contributions gives "
-        f"{result['log_odds']:+.6f} log-odds, which converts to {result['probability']:.4%}. The cutoff is "
-        f"{result['cutoff']:.4%}, so the application is {'declined' if result['declined'] else 'approved'}.\n\n"
-        "Because the model is additive, these contributions are exact and equal its SHAP values against the average "
-        "development applicant. They describe how the model scores this application, not what causes default.\n\n"
-        "Reason stability: the model was refitted with four other seeds. "
-        + (f"Reasons in every version's top three: {', '.join(result['stable_reasons']) or 'none'}. "
-           f"Left out of the notice as unstable: {', '.join(result['unstable_reasons']) or 'none'}."
-           if result["reference_reasons"] else "No input raised the risk, so there are no reasons to check.")
+        "Model: additive Explainable Boosting Machine, repayment-to-income ratio, nine monotone constraints.\n\n"
+        "Output scale: log-odds of recorded default within 24 months, converted by the logistic function.\n\n"
+        f"Native baseline: {result['baseline']:+.6f} log-odds, the mean fitted development log-odds; "
+        "neither mean probability nor an average applicant's prediction.\n\n"
+        f"Baseline plus {len(result['contributions'])} contributions ({total:+.6f}) equals "
+        f"{result['log_odds']:+.6f} log-odds = {result['probability']:.4%}. "
+        f"Fixed cut-off: {result['cutoff']:.4%}. Model-only decision: {result['model_decision']}.\n\n"
+        f"Live SHAP: {result['shap']['method']}; all {result['shap']['background_rows']:,} transformed development records. "
+        f"SHAP baseline {result['shap']['baseline']:+.6f} plus all 48 effects reconstructs the same score. "
+        "Positive effects raise default log-odds; negative effects lower them. Independent masking does not preserve "
+        "every relationship among ratios and categories. This explains the predictor, not causes of default.\n\n"
+        f"Separate repayment check (cash-flow rule): £{cash['gross_monthly_income']:,.2f} gross monthly income "
+        f"minus £{cash['declared_monthly_expenses']:,.2f} declared monthly expenses "
+        f"minus £{cash['monthly_principal']:,.2f} loan principal per month "
+        f"= £{cash['remaining_before_tax_interest_and_other_costs']:,.2f}. "
+        "A zero or negative remainder causes decline, regardless of the model score. "
+        "Passing this check is insufficient to establish affordability: tax, interest, fees and unreported costs are absent.\n\n"
+        f"Input range: {'; '.join(result['support_warnings']) or 'loan amount and income are each within the development ranges, which does not show the combination is typical.'}\n\n"
+        f"Application status: {result['application_status']}. "
+        "SHAP and LIME explain the model, not this separate repayment check.\n\n"
+        f"Stable signed reasons in every seed version's top three: {', '.join(result['stable_reasons']) or 'none'}. "
+        f"Left out of the notice as unstable: {', '.join(result['unstable_reasons']) or 'none'}."
     )

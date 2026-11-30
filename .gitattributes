@@ -21,3 +21,12 @@ experiments/neural_network/results/tradeoff.png -filter -diff -merge -text
 
 # Store the small follow-up experiment charts directly in Git.
 experiments/neural_followup/results/*.png -filter -diff -merge -text
+
+# I store the small charts and screenshots added from 26 November directly in Git, like the earlier ones.
+reports/17_fairness_extensions/*.png -filter -diff -merge -text
+reports/21_reproducibility/*.png -filter -diff -merge -text
+reports/22_feedback/*.png -filter -diff -merge -text
+reports/22_feedback/browser-evidence/*.png -filter -diff -merge -text
+reports/23_model_followup/figures/*.png -filter -diff -merge -text
+reports/24_preprocessing_check/figures/*.png -filter -diff -merge -text
+reports/25_pipeline_review/figures/*.png -filter -diff -merge -text

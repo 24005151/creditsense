@@ -1,0 +1,9 @@
+{
+  "date": "2026-11-27",
+  "scope": "post-run exploratory development diagnostics",
+  "predictor_fitted": false,
+  "reserved_test_used": false,
+  "live_app_changed": false,
+  "current_gate_passing_oof_false_flags": 23,
+  "also_declined_by_full_development_model": 16
+}

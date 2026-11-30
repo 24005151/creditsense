@@ -1,0 +1,99 @@
+{
+  "background_rows": 4800,
+  "background_scope": "development_split_only",
+  "baseline": -1.4770692286141909,
+  "calculation": "Mean of absolute per-application grouped SHAP sums; transformed term values minus their full-background means.",
+  "csv_sha256": "c587a10fe34e8df11a5a86565e617dd1656be63db2f7c03e6b52c840e4b244ba",
+  "figure_sha256": "9a418e70d136e1b1481ed9d6a4065df6ab8f659d4faba64e3fb1746306a94a6b",
+  "limitations": "Fitted-development description, not held-out performance. Magnitude does not show direction. Independent transformed-input attribution does not preserve all dependencies and is not causal.",
+  "method": "exact_additive_interventional_grouped_mean_absolute_shap",
+  "model_sha256": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+  "output_units": "mean_absolute_log_odds",
+  "pipeline_fingerprint": "333cbafdfc7c60861434e9ef9c365d33ebade6c0",
+  "ranking": [
+    {
+      "mean_absolute_shap": 0.6987777615739807,
+      "reason": "Expenses compared with income"
+    },
+    {
+      "mean_absolute_shap": 0.40865937613739167,
+      "reason": "Debt compared with income"
+    },
+    {
+      "mean_absolute_shap": 0.3839593373554294,
+      "reason": "Repayment history"
+    },
+    {
+      "mean_absolute_shap": 0.3219602793598429,
+      "reason": "Loan repayment compared with income"
+    },
+    {
+      "mean_absolute_shap": 0.23551030176044757,
+      "reason": "Income"
+    },
+    {
+      "mean_absolute_shap": 0.12099122509116325,
+      "reason": "Loan purpose"
+    },
+    {
+      "mean_absolute_shap": 0.09410377193231177,
+      "reason": "Time in current job"
+    },
+    {
+      "mean_absolute_shap": 0.09085906141728535,
+      "reason": "Loan length"
+    },
+    {
+      "mean_absolute_shap": 0.08836410815196806,
+      "reason": "Employment type"
+    },
+    {
+      "mean_absolute_shap": 0.0841771486358502,
+      "reason": "Amount requested"
+    },
+    {
+      "mean_absolute_shap": 0.08252560938174451,
+      "reason": "Current account"
+    },
+    {
+      "mean_absolute_shap": 0.06835105428859733,
+      "reason": "Previous declined application"
+    },
+    {
+      "mean_absolute_shap": 0.06676212009836459,
+      "reason": "Savings"
+    },
+    {
+      "mean_absolute_shap": 0.06491384027610257,
+      "reason": "Region"
+    },
+    {
+      "mean_absolute_shap": 0.06343529739621996,
+      "reason": "Savings account"
+    },
+    {
+      "mean_absolute_shap": 0.04879193682983159,
+      "reason": "Guarantor"
+    },
+    {
+      "mean_absolute_shap": 0.04757278730533441,
+      "reason": "Dependants"
+    },
+    {
+      "mean_absolute_shap": 0.024168018584143493,
+      "reason": "Time at current address"
+    },
+    {
+      "mean_absolute_shap": 0.02377049878395773,
+      "reason": "How the application was made"
+    },
+    {
+      "mean_absolute_shap": 0.009013540860155236,
+      "reason": "Existing credit accounts"
+    }
+  ],
+  "reference_sha256": "39ff8129a600d7c6a4e2b077c04ec73d8012dfe8a91463fb9d11585db0cf1247",
+  "schema_version": 1,
+  "test_set_used": false,
+  "transformed_inputs": 48
+}

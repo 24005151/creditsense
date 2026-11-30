@@ -14,7 +14,7 @@ import pandas as pd
 from src.core.config import MODELS_DIR
 from src.explain.what_if import actionable_changes
 from src.core.preprocessing import (
-    BINARY_COLUMNS, CATEGORIES, INPUT_COLUMNS, NUMERIC_COLUMNS, select_model_inputs,
+    BINARY_COLUMNS, CATEGORIES, NUMERIC_COLUMNS, select_model_inputs,
 )
 
 

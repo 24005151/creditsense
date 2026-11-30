@@ -1,0 +1,19 @@
+{
+  "date":"2026-11-27",
+  "status":"Settings fixed before new candidate fitting, after prior development exploration and the earlier frozen-model reserved evaluation",
+  "scope":"Subsequent development, not a new independent final test",
+  "data":"data/processed/train.csv only, 4800 records; no raw full dataset or reserved CSV",
+  "outer_cv":{"splits":5,"shuffle":true,"seed":42},
+  "inner_cv":{"splits":3,"shuffle":true,"seed":"42+outer_fold"},
+  "candidates":["logistic_current","logistic_cashflow","tree_cashflow","forest_cashflow","hist_cashflow","hist_monotone_cashflow","hist_additive_monotone_cashflow","ebm_current","ebm_cashflow","ebm_regularised_cashflow","mlp_cashflow_42","mlp_cashflow_43","mlp_cashflow_44"],
+  "additional_procedures":{"mlp_seed_ensemble":"Average the three fixed-seed probabilities before cutoff selection; do not select a winning seed","ebm_inner_selected":"Select one of three EBM configurations using inner gate-aware 1% results: most additional defaults, fewer additional false flags, higher passer average precision, then fixed candidate order. Retain the primary choice for secondary regimes."},
+  "features":{"current":"Current 48 transformed inputs including principal/monthly-gross-income ratio","cashflow":"Two extra numeric inputs: (expenses+principal/term)/(annualincome/12), and annualincome/12-expenses-principal/term. No APR, tax or missing commitment is invented."},
+  "regimes":{"model_5pct":"Inner cutoff limiting model-only non-default flags to floor(0.05*Nnondefault)","passer_1pct":"Primary: inner cutoff limiting additional model flags among repayment-rule passers to floor(0.01*Npasser_nondefault)","passer_0_5pct":"Secondary: analogous 0.005 allowance; keep model/configuration unchanged"},
+  "policy":"Report model-only and model OR unchanged expenses-plus-principal repayment veto separately. The veto imposes a development FPR floor; a 5% overall allowance is infeasible and is not claimed.",
+  "training":"Every median, scale, fitted model, configuration selection and cutoff learned inside outer training partitions. Fixed candidate settings are in models.py; source hashes recorded before fits. Single-threaded numerical libraries.",
+  "primary_comparison":"Within each fixed regime compare TP/FP, additional TP/FP among rule passers, AP/AUC/Brier, all-five-attribute groups, paired outer-fold differences. Report all candidates and seeds, not only the best observed run.",
+  "interpretation":"More detections with no more false flags is descriptive Pareto dominance; small fold-level differences and reused development data do not prove a universally better model. Compare unchanged EBM under identical procedures, not a pooled global cutoff against nested cutoffs without labelling the scopes.",
+  "stress":"Fictional 13000 annual income / 1000000 loans at all supported terms, combined cashflow boundary, and loan-size sweeps. Examine model-only extrapolation separately from guarded decisions. These are software/behaviour diagnostics without truth labels, not predictive accuracy.",
+  "safeguards":{"live_app_changed":false,"frozen_predictor_changed":false,"frozen_cutoff_changed":false,"reserved_predictive_evaluation_rerun":false,"github_uploaded":false},
+  "limitations":["Synthetic default labels do not establish affordability or full repayment","Out-of-range predictions remain unvalidated even with monotonicity","Hardgate false flags cannot be removed by the classifier","No production model, SHAP/LIME reference or application policy will be replaced by this study"]
+}

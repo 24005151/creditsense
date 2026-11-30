@@ -1,0 +1,64 @@
+{
+  "budget_allowance_percent": 5.0,
+  "single_bins": 8,
+  "pair_bins": 4,
+  "pair_min_cell": 80,
+  "z_levels": {
+    "single": 3.5,
+    "pair": 4.5,
+    "ratio": 3.1
+  },
+  "score_bands": [
+    0.0,
+    0.2,
+    0.4,
+    0.55,
+    0.7,
+    1.0001
+  ],
+  "inputs_scanned": [
+    "num_dependents",
+    "region",
+    "employment_status",
+    "months_in_current_job",
+    "annual_income_gbp",
+    "monthly_expenses_gbp",
+    "years_at_current_address",
+    "existing_debt_gbp",
+    "num_existing_credit_lines",
+    "num_late_payments_24m",
+    "credit_history",
+    "has_savings_account",
+    "savings_balance_gbp",
+    "checking_account_status",
+    "loan_amount_gbp",
+    "loan_term_months",
+    "loan_purpose",
+    "has_guarantor",
+    "previous_application_declined",
+    "application_channel"
+  ],
+  "ratios_scanned": [
+    "loan_to_income",
+    "cost_ratio",
+    "monthly_surplus_gbp",
+    "savings_to_loan",
+    "debt_to_loan",
+    "expenses_per_dependant",
+    "income_per_dependant",
+    "late_payments_per_credit_line"
+  ],
+  "frozen_cutoff": 0.5499752098111433,
+  "files": {
+    "train": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+    "final_oof": "19fef52b93e05dd55558982002a298feaedf4687646b15654bf93ed541b5a31b"
+  },
+  "reserved_split_read": false,
+  "predictor_refitted": false,
+  "adopted_from_scans": "nothing",
+  "added_after_first_scan_results": [
+    "stacked_check, all variants ('cost ratio and monthly surplus' and 'the four other flagged ratios' were chosen after the ratio check)",
+    "model-alone comparison at the same false flags, in group_rule_thresholds.csv",
+    "default rate and model flags on the consistency checks"
+  ]
+}

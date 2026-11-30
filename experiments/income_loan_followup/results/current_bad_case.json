@@ -1,0 +1,26 @@
+{
+  "application_id": "APP-005602",
+  "recorded_default_within_24m": 0,
+  "oof_probability": 0.5636745570083053,
+  "current_full_development_probability": 0.6058194950157041,
+  "cutoff": 0.5499752098111433,
+  "application_status": "Declined",
+  "affordability": {
+    "gross_monthly_income": 3281.6666666666665,
+    "declared_monthly_expenses": 3090.0,
+    "monthly_principal": 131.25,
+    "minimum_monthly_outgoings": 3221.25,
+    "remaining_before_tax_interest_and_other_costs": 60.416666666666664,
+    "passes_lower_bound": true,
+    "principal_only": true,
+    "scope": "Necessary lower-bound check using declared monthly expenses plus loan principal divided by term against gross monthly income. It excludes tax, loan interest and fees, and any existing debt servicing or dependant costs not included in declared expenses. Passing does not establish affordability or a full creditworthiness assessment."
+  },
+  "notice": "Your application to borrow \u00a36,300 over 48 months is declined in this demonstration.\n\nThese parts of your application supported the decision:\n- Your credit record, which shows past delays in repayments and 4 late payments in the last two years.\n- Your regular monthly spending (\u00a33,090) compared with your income.\n- The amount you already owe (\u00a329,200) compared with your yearly income (\u00a339,380).\n\nIf any information you entered is wrong, correct it and calculate again.\n\nPossible changes for another check\nWith the other information unchanged, each of these examples would pass both checks in this demonstration:\n- Borrowing \u00a34,500 or less instead of \u00a36,300.\n- Repaying over 72 months instead of 48 months.\n- Having existing debts of \u00a324,300 or less instead of \u00a329,200.\n- Adding a guarantor to the application.\nThis is not a promise of a loan or a recommendation to borrow. These examples exclude interest, fees and tax. Changing existing debt assumes your other figures, including savings, stay the same.\n\nThis is a learning demonstration. No loan is offered or application sent.",
+  "technical_explanation": "Model: additive Explainable Boosting Machine, repayment-to-income ratio, nine monotone constraints.\n\nOutput scale: log-odds of recorded default within 24 months, converted by the logistic function.\n\nNative baseline: -1.477069 log-odds, the mean fitted development log-odds; neither mean probability nor an average applicant's prediction.\n\nBaseline plus 48 contributions (+1.906842) equals +0.429773 log-odds = 60.5819%. Fixed cutoff: 54.9975%. Model-only decision: Declined.\n\nLive SHAP: shap_additive_interventional_transformed_inputs; all 4,800 transformed development records. SHAP baseline -1.477069 plus all 48 effects reconstructs the same score. Positive effects raise default log-odds; negative effects lower them. Independent masking does not preserve every relationship among ratios and categories. This explains the predictor, not causes of default.\n\nSeparate principal-only cashflow check: \u00a33,281.67 gross monthly income minus \u00a33,090.00 declared monthly expenses minus \u00a3131.25 loan principal per month = \u00a360.42. A zero or negative remainder causes decline, regardless of the model score. Passing this check is insufficient to establish affordability: tax, interest, fees and unreported costs are absent.\n\nInput support warnings: No marginal loan/income range warning; this does not establish joint support.\n\nApplication status: Declined. Policy reason codes: model_risk_at_or_above_cutoff. SHAP and LIME explain the model, not this separate arithmetic veto. The 26 November 2026 frozen results describe model-only decisions; the new combined policy has no independent final-test estimate.\n\nSeed sensitivity: 5 saved fits range from 58.56% to 62.85%; all agree on the model-only decision. This is descriptive sensitivity, not a confidence interval.\n\nStable signed reasons in every seed version's top three: Repayment history, Expenses compared with income, Debt compared with income. Left out of the notice as unstable: none.",
+  "notice_reasons": [
+    "Repayment history",
+    "Expenses compared with income",
+    "Debt compared with income"
+  ],
+  "scope": "Development error; full-development illustration has trained on this row; OOF error evidence remains separate"
+}

@@ -1,0 +1,256 @@
+{
+  "date": "2026-11-27",
+  "purpose": "Synthetic regression evidence for the separate application lower-bound rule",
+  "model_sha256": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+  "model_policy_sha256": "f5a45c706c0bbda31d5e1f4fb564d52d9a8f22023edfcd8bde8ae1ec2bc3a5f1",
+  "model_cutoff": 0.5499752098111433,
+  "predictor_fitted": false,
+  "reserved_records_read": false,
+  "ground_truth_available": false,
+  "development_marginal_ranges": {
+    "annual_income_gbp": {
+      "min": 6500.0,
+      "max": 171520.0
+    },
+    "loan_amount_gbp": {
+      "min": 800.0,
+      "max": 45000.0
+    },
+    "monthly_expenses_gbp": {
+      "min": 200.0,
+      "max": 8030.0
+    },
+    "repayment_to_monthly_income": {
+      "min": 0.005509641873278236,
+      "max": 0.823499230374551
+    }
+  },
+  "examples": [
+    {
+      "example": "Original regression",
+      "synthetic": true,
+      "input": {
+        "num_dependents": 0,
+        "months_in_current_job": 120,
+        "annual_income_gbp": 12000,
+        "monthly_expenses_gbp": 500,
+        "years_at_current_address": 3,
+        "existing_debt_gbp": 0,
+        "num_existing_credit_lines": 1,
+        "num_late_payments_24m": 0,
+        "savings_balance_gbp": 1000,
+        "loan_amount_gbp": 45000,
+        "loan_term_months": 12,
+        "has_savings_account": "Yes",
+        "has_guarantor": "No",
+        "previous_application_declined": "No",
+        "region": "London",
+        "employment_status": "Permanent",
+        "credit_history": "All paid on time",
+        "checking_account_status": "500 GBP or more",
+        "loan_purpose": "Debt consolidation",
+        "application_channel": "Online"
+      },
+      "model_probability": 0.18807852472847078,
+      "model_cutoff": 0.5499752098111433,
+      "application_status": "Declined",
+      "model_decision": "Approved",
+      "decision_reasons": [
+        "insufficient_income_lower_bound"
+      ],
+      "affordability": {
+        "gross_monthly_income": 1000.0,
+        "declared_monthly_expenses": 500.0,
+        "monthly_principal": 3750.0,
+        "minimum_monthly_outgoings": 4250.0,
+        "remaining_before_tax_interest_and_other_costs": -3250.0,
+        "passes_lower_bound": false,
+        "principal_only": true,
+        "scope": "Necessary lower-bound check using declared monthly expenses plus loan principal divided by term against gross monthly income. It excludes tax, loan interest and fees, and any existing debt servicing or dependant costs not included in declared expenses. Passing does not establish affordability or a full creditworthiness assessment."
+      }
+    },
+    {
+      "example": "Reported million-pound request, 12 months",
+      "synthetic": true,
+      "input": {
+        "num_dependents": 0,
+        "months_in_current_job": 120,
+        "annual_income_gbp": 13000,
+        "monthly_expenses_gbp": 500,
+        "years_at_current_address": 3,
+        "existing_debt_gbp": 0,
+        "num_existing_credit_lines": 1,
+        "num_late_payments_24m": 0,
+        "savings_balance_gbp": 1000,
+        "loan_amount_gbp": 1000000,
+        "loan_term_months": 12,
+        "has_savings_account": "Yes",
+        "has_guarantor": "No",
+        "previous_application_declined": "No",
+        "region": "London",
+        "employment_status": "Permanent",
+        "credit_history": "All paid on time",
+        "checking_account_status": "500 GBP or more",
+        "loan_purpose": "Debt consolidation",
+        "application_channel": "Online"
+      },
+      "model_probability": 0.18807852472847078,
+      "model_cutoff": 0.5499752098111433,
+      "application_status": "Declined",
+      "model_decision": "Approved",
+      "decision_reasons": [
+        "insufficient_income_lower_bound"
+      ],
+      "affordability": {
+        "gross_monthly_income": 1083.3333333333333,
+        "declared_monthly_expenses": 500.0,
+        "monthly_principal": 83333.33333333333,
+        "minimum_monthly_outgoings": 83833.33333333333,
+        "remaining_before_tax_interest_and_other_costs": -82750.0,
+        "passes_lower_bound": false,
+        "principal_only": true,
+        "scope": "Necessary lower-bound check using declared monthly expenses plus loan principal divided by term against gross monthly income. It excludes tax, loan interest and fees, and any existing debt servicing or dependant costs not included in declared expenses. Passing does not establish affordability or a full creditworthiness assessment."
+      }
+    },
+    {
+      "example": "Reported million-pound request, 72 months",
+      "synthetic": true,
+      "input": {
+        "num_dependents": 0,
+        "months_in_current_job": 120,
+        "annual_income_gbp": 13000,
+        "monthly_expenses_gbp": 500,
+        "years_at_current_address": 3,
+        "existing_debt_gbp": 0,
+        "num_existing_credit_lines": 1,
+        "num_late_payments_24m": 0,
+        "savings_balance_gbp": 1000,
+        "loan_amount_gbp": 1000000,
+        "loan_term_months": 72,
+        "has_savings_account": "Yes",
+        "has_guarantor": "No",
+        "previous_application_declined": "No",
+        "region": "London",
+        "employment_status": "Permanent",
+        "credit_history": "All paid on time",
+        "checking_account_status": "500 GBP or more",
+        "loan_purpose": "Debt consolidation",
+        "application_channel": "Online"
+      },
+      "model_probability": 0.12698113551393553,
+      "model_cutoff": 0.5499752098111433,
+      "application_status": "Declined",
+      "model_decision": "Approved",
+      "decision_reasons": [
+        "insufficient_income_lower_bound"
+      ],
+      "affordability": {
+        "gross_monthly_income": 1083.3333333333333,
+        "declared_monthly_expenses": 500.0,
+        "monthly_principal": 13888.888888888889,
+        "minimum_monthly_outgoings": 14388.888888888889,
+        "remaining_before_tax_interest_and_other_costs": -13305.555555555555,
+        "passes_lower_bound": false,
+        "principal_only": true,
+        "scope": "Necessary lower-bound check using declared monthly expenses plus loan principal divided by term against gross monthly income. It excludes tax, loan interest and fees, and any existing debt servicing or dependant costs not included in declared expenses. Passing does not establish affordability or a full creditworthiness assessment."
+      }
+    },
+    {
+      "example": "Inside loan range but insufficient cash flow",
+      "synthetic": true,
+      "input": {
+        "num_dependents": 0,
+        "months_in_current_job": 120,
+        "annual_income_gbp": 13000,
+        "monthly_expenses_gbp": 500,
+        "years_at_current_address": 3,
+        "existing_debt_gbp": 0,
+        "num_existing_credit_lines": 1,
+        "num_late_payments_24m": 0,
+        "savings_balance_gbp": 1000,
+        "loan_amount_gbp": 45000,
+        "loan_term_months": 72,
+        "has_savings_account": "Yes",
+        "has_guarantor": "No",
+        "previous_application_declined": "No",
+        "region": "London",
+        "employment_status": "Permanent",
+        "credit_history": "All paid on time",
+        "checking_account_status": "500 GBP or more",
+        "loan_purpose": "Debt consolidation",
+        "application_channel": "Online"
+      },
+      "model_probability": 0.12698113551393553,
+      "model_cutoff": 0.5499752098111433,
+      "application_status": "Declined",
+      "model_decision": "Approved",
+      "decision_reasons": [
+        "insufficient_income_lower_bound"
+      ],
+      "affordability": {
+        "gross_monthly_income": 1083.3333333333333,
+        "declared_monthly_expenses": 500.0,
+        "monthly_principal": 625.0,
+        "minimum_monthly_outgoings": 1125.0,
+        "remaining_before_tax_interest_and_other_costs": -41.666666666666664,
+        "passes_lower_bound": false,
+        "principal_only": true,
+        "scope": "Necessary lower-bound check using declared monthly expenses plus loan principal divided by term against gross monthly income. It excludes tax, loan interest and fees, and any existing debt servicing or dependant costs not included in declared expenses. Passing does not establish affordability or a full creditworthiness assessment."
+      }
+    },
+    {
+      "example": "Lower-bound pass only",
+      "synthetic": true,
+      "input": {
+        "num_dependents": 0,
+        "months_in_current_job": 120,
+        "annual_income_gbp": 13000,
+        "monthly_expenses_gbp": 500,
+        "years_at_current_address": 3,
+        "existing_debt_gbp": 0,
+        "num_existing_credit_lines": 1,
+        "num_late_payments_24m": 0,
+        "savings_balance_gbp": 1000,
+        "loan_amount_gbp": 800,
+        "loan_term_months": 72,
+        "has_savings_account": "Yes",
+        "has_guarantor": "No",
+        "previous_application_declined": "No",
+        "region": "London",
+        "employment_status": "Permanent",
+        "credit_history": "All paid on time",
+        "checking_account_status": "500 GBP or more",
+        "loan_purpose": "Debt consolidation",
+        "application_channel": "Online"
+      },
+      "model_probability": 0.021556289356407837,
+      "model_cutoff": 0.5499752098111433,
+      "application_status": "Approved",
+      "model_decision": "Approved",
+      "decision_reasons": [],
+      "affordability": {
+        "gross_monthly_income": 1083.3333333333333,
+        "declared_monthly_expenses": 500.0,
+        "monthly_principal": 11.11111111111111,
+        "minimum_monthly_outgoings": 511.1111111111111,
+        "remaining_before_tax_interest_and_other_costs": 572.2222222222222,
+        "passes_lower_bound": true,
+        "principal_only": true,
+        "scope": "Necessary lower-bound check using declared monthly expenses plus loan principal divided by term against gross monthly income. It excludes tax, loan interest and fees, and any existing debt servicing or dependant costs not included in declared expenses. Passing does not establish affordability or a full creditworthiness assessment."
+      }
+    }
+  ],
+  "limitations": [
+    "The new application rule has not been independently validated by the frozen model-only reserved evaluation.",
+    "No observed default outcome exists for these synthetic examples; they do not measure false flags or recall.",
+    "Gross income and principal-only repayment provide an insufficient-income lower bound, not a complete affordability assessment.",
+    "Requests outside the development ranges have unsupported model probabilities; EBM end bins plateau beyond observed support.",
+    "Passing the lower-bound rule does not establish affordability or guarantee repayment."
+  ],
+  "software_checks": {
+    "application_policy_tests": 35,
+    "command": "python -m pytest tests/test_application_policy.py -q -p no:cacheprovider",
+    "passed": true,
+    "elapsed_seconds": 0.74
+  }
+}

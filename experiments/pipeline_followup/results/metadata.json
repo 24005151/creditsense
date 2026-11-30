@@ -1,0 +1,23 @@
+{
+  "completed_utc": "2026-11-27T19:23:16.786556+00:00",
+  "seconds": 213.76158312500047,
+  "base_fits": 180,
+  "procedures": 10,
+  "csv_reads": [
+    "data/processed/train.csv",
+    "experiments/income_loan_followup/results/oof_predictions.csv"
+  ],
+  "control_reproduction": {
+    "ebm_all": 0.0,
+    "logistic_all": 0.0
+  },
+  "probabilities_scope": "repayment-rule passers only; no all-population probability metrics",
+  "live_app_changed": false,
+  "reserved_test_used": false,
+  "package_versions": {
+    "scikit-learn": "1.7.2",
+    "interpret-core": "0.7.8",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6"
+  }
+}

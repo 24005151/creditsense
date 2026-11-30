@@ -1,0 +1,146 @@
+{
+  "completed_utc": "2026-11-27T14:06:06.664284+00:00",
+  "elapsed_seconds": 137.12298762499995,
+  "train_rows": 4800,
+  "defaults": 1226,
+  "non_defaults": 3574,
+  "gate_only": {
+    "applicants": 4800,
+    "defaults": 1226,
+    "non_defaults": 3574,
+    "tp": 779,
+    "fp": 681,
+    "fn": 447,
+    "tn": 2893,
+    "precision": 0.5335616438356164,
+    "recall": 0.6353996737357259,
+    "false_positive_rate": 0.19054280917739227,
+    "accuracy": 0.765,
+    "default_rate": 0.2554166666666667,
+    "decline_rate": 0.30416666666666664,
+    "false_negative_rate": 0.3646003262642741,
+    "fpr_lower": 0.17800219449089527,
+    "fpr_upper": 0.2037479402036963,
+    "small_class": false
+  },
+  "gate_passer_defaults": 447,
+  "gate_passer_non_defaults": 2893,
+  "csv_reads": [
+    "data/processed/train.csv",
+    "reports/14_final_model/final_model_oof_predictions.csv",
+    "reports/14_final_model/final_model_oof_predictions.csv",
+    "reports/02_model_comparison/comparison_oof_predictions.csv",
+    "experiments/affordability_monotone/results/oof_predictions.csv",
+    "experiments/neural_followup/results/oof_predictions.csv"
+  ],
+  "base_fits": 260,
+  "base_candidates": 13,
+  "procedures": 16,
+  "baseline_probability_max_error": 2.220446049250313e-16,
+  "predictor_files_unchanged": true,
+  "reserved_test_used": false,
+  "live_app_changed": false,
+  "package_versions": {
+    "scikit-learn": "1.7.2",
+    "interpret-core": "0.7.8",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6"
+  },
+  "benchmark_candidates": {
+    "logistic_current": {
+      "family": "Logistic",
+      "cashflow_features": false,
+      "additive": true,
+      "monotone": false,
+      "eligibility": "candidate requiring matching explanations and validation before deployment"
+    },
+    "logistic_cashflow": {
+      "family": "Logistic",
+      "cashflow_features": true,
+      "additive": true,
+      "monotone": false,
+      "eligibility": "candidate requiring matching explanations and validation before deployment"
+    },
+    "tree_cashflow": {
+      "family": "Tree",
+      "cashflow_features": true,
+      "additive": false,
+      "monotone": false,
+      "eligibility": "candidate requiring matching explanations and validation before deployment"
+    },
+    "forest_cashflow": {
+      "family": "Random forest",
+      "cashflow_features": true,
+      "additive": false,
+      "monotone": false,
+      "eligibility": "performance benchmark outside the current intrinsic-interpretability constraint"
+    },
+    "hist_cashflow": {
+      "family": "Histogram boosting",
+      "cashflow_features": true,
+      "additive": false,
+      "monotone": false,
+      "eligibility": "performance benchmark outside the current intrinsic-interpretability constraint"
+    },
+    "hist_monotone_cashflow": {
+      "family": "Histogram boosting",
+      "cashflow_features": true,
+      "additive": false,
+      "monotone": true,
+      "eligibility": "performance benchmark outside the current intrinsic-interpretability constraint"
+    },
+    "hist_additive_monotone_cashflow": {
+      "family": "Histogram boosting",
+      "cashflow_features": true,
+      "additive": true,
+      "monotone": true,
+      "eligibility": "candidate requiring matching explanations and validation before deployment"
+    },
+    "ebm_current": {
+      "family": "EBM",
+      "cashflow_features": false,
+      "additive": true,
+      "monotone": true,
+      "eligibility": "candidate requiring matching explanations and validation before deployment"
+    },
+    "ebm_cashflow": {
+      "family": "EBM",
+      "cashflow_features": true,
+      "additive": true,
+      "monotone": true,
+      "eligibility": "candidate requiring matching explanations and validation before deployment"
+    },
+    "ebm_regularised_cashflow": {
+      "family": "EBM",
+      "cashflow_features": true,
+      "additive": true,
+      "monotone": true,
+      "eligibility": "candidate requiring matching explanations and validation before deployment"
+    },
+    "mlp_cashflow_42": {
+      "family": "MLP",
+      "cashflow_features": true,
+      "additive": false,
+      "monotone": false,
+      "eligibility": "performance benchmark outside the current intrinsic-interpretability constraint"
+    },
+    "mlp_cashflow_43": {
+      "family": "MLP",
+      "cashflow_features": true,
+      "additive": false,
+      "monotone": false,
+      "eligibility": "performance benchmark outside the current intrinsic-interpretability constraint"
+    },
+    "mlp_cashflow_44": {
+      "family": "MLP",
+      "cashflow_features": true,
+      "additive": false,
+      "monotone": false,
+      "eligibility": "performance benchmark outside the current intrinsic-interpretability constraint"
+    }
+  },
+  "sources": {
+    "histogram_boosting": "https://scikit-learn.org/1.7/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html",
+    "ebm": "https://interpret.ml/docs/python/api/ExplainableBoostingClassifier.html"
+  }
+}

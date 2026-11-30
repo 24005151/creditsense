@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.core.config import ID_COL, PROCESSED_DIR, ROOT, TARGET
+from src.core.config import ID_COL, PROCESSED_DIR, ROOT
 from src.core.preprocessing import select_model_inputs
 from src.model.assess_final import FINAL_EXAMPLES, grouped_contributions, top_reasons
 from src.model.final_model import STABILITY_SEEDS, load_final_model, load_final_policy, load_seed_models
@@ -45,7 +45,7 @@ def run(train_file=PROCESSED_DIR / "train.csv", report_dir=REPORT_DIR, review_da
     date.fromisoformat(review_date)
     train_file = validate_training_path(train_file)
     data = pd.read_csv(train_file)
-    X, y = select_model_inputs(data), data[TARGET].astype(int)
+    X = select_model_inputs(data)
     policy, reference_model = load_final_policy(), load_final_model()
     cutoff = float(policy["cutoff"])
     declined = reference_model.predict_proba(X)[:, 1] >= cutoff

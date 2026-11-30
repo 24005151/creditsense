@@ -1,12 +1,3 @@
----
-title: CreditSense
-sdk: gradio
-sdk_version: "6.27.0"
-app_file: app.py
-python_version: "3.12"
-pinned: false
----
-
 # CreditSense
 
 This is my credit default risk project for COM300 Applied Artificial Intelligence. I'm predicting whether an applicant defaults within 24 months. A non-default label only covers that period, not the whole loan term.
@@ -15,7 +6,7 @@ This is my credit default risk project for COM300 Applied Artificial Intelligenc
 
 I'm running the app locally in Gradio because of the Hugging Face issues. Dr Kovvuri approved this and confirmed that it is marked the same as a hosted Space. The three attempts are in `notes/deployment_log.md`.
 
-I compared a dummy benchmark, logistic regression, a shallow tree, random forest, gradient boosting, neural networks and an additive Explainable Boosting Machine (EBM) using cross-validation on the development data, with data preparation fitted inside each fold. After formal feedback on 23 November I selected the EBM with a loan affordability ratio and monotone constraints. The local app now uses that model to score an applicant, show its exact calculation and produce a plain-English notice. The earlier logistic model, its SHAP explanation and the LIME comparison remain as comparison evidence. The reserved test split is still unused. [Final model and cutoff](reports/14_final_model/final_model.md)
+I compared a dummy benchmark, logistic regression, a shallow tree, random forest, gradient boosting, neural networks and an additive Explainable Boosting Machine (EBM) using cross-validation on the development data, with data preparation fitted inside each fold. After formal feedback on 23 November I selected the EBM with a loan affordability ratio and monotone constraints. The local app uses that saved model, exact SHAP explanations, a separate native calculation check and an approximate LIME diagram. Following the 27 November feedback, the customer result is Approved or Declined with reasons for either outcome. A separate lower-bound cash-flow rule can decline a request even when the model score is below its fixed cut-off; the app no longer has staff-review controls. The earlier logistic model and its SHAP/LIME comparison remain historical evidence. The reserved split was excluded from fitting, model selection and cut-off tuning. On 26 November I froze the saved decisions and evaluated its 1,200 records once. [Development selection](reports/14_final_model/final_model.md) · [Final reserved evaluation](reports/19_final_test/final_evaluation.md)
 
 ## Setup (macOS)
 
@@ -27,23 +18,58 @@ Open the repository folder in VS Code and run these steps from its integrated te
 4. `python -m pytest`
 5. `python app.py`, then open http://127.0.0.1:7860
 
-The saved final model is in `models/`. To rebuild it and its cutoff from the development split, run `OMP_NUM_THREADS=1 python -m src.model.train_final_model` before starting the app.
+The saved final model is in `models/`; ordinary app use loads it without training. The frozen final assessment is in `reports/19_final_test/`. The training utility refuses existing model, seed-model and report outputs before reading data or fitting. For a separate development version, choose fresh locations, for example:
+
+```bash
+OMP_NUM_THREADS=1 python -m src.model.train_final_model --model-path models/development-v2/ebm_final.joblib --report-dir reports/development-v2
+```
+
+This creates an offline development version; the app continues loading its existing artifacts. A future replacement needs matching model, cut-off, seed models, SHAP/LIME references and validation evidence. The current explanation commands default to the existing app model, so they must not be assumed to build references for a separately named version. A changed artifact must not be presented as an untouched final test on the same 1,200 records. The utility uses the current Europe/London review date unless `--review-date YYYY-MM-DD` is supplied explicitly. See the [pipeline review](reports/25_pipeline_review/pipeline_review.md) for the separate training experiments and safeguards.
+
+The 26 November fresh-environment check passed **399 software tests**, all **10 EDA code cells**, five real HTTP/API cases and five direct workflow checks. The recorded environment, notebook outputs and notice checks are in [the reproducibility report](reports/21_reproducibility/reproducibility.md). The existing `.venv` and frozen model/cut-off were preserved. The current suite has **601 software tests**, and all 601 passed in the project environment on 30 November after the final quality fixes.
 
 ## Local application
 
-Enter the 20 applicant inputs or load one of the two fictional examples. The app loads `models/ebm_final.joblib`, which holds the fitted data preparation and the selected EBM, and its cutoff policy from `reports/14_final_model/final_model_policy.json`. The policy records the model's SHA-256 value, and the app refuses a cutoff saved for a different model. Scoring does not fit a model or read either data split.
+Enter the 20 applicant inputs or try one of three examples: an approval, a decline, and APP-005602, a development applicant with no recorded default whom the model declines (the case it handles badly). The app loads `models/ebm_final.joblib`, which holds the fitted data preparation and the selected EBM, and its cutoff policy from `reports/14_final_model/final_model_policy.json`. The policy records the model's SHA-256 value, and the app refuses a cutoff saved for a different model. Scoring does not fit a model or read either data split.
 
 The selected model is an additive EBM with the repayment-to-income ratio and monotone constraints. My design constraint is intrinsic interpretability, stated as a test the saved model passes: every prediction is an intercept plus one contribution per input with no interaction terms; risk can only rise with late payments, existing debt, the two existing ratios, monthly expenses, the loan amount and the repayment ratio, and can only fall with income and savings; and the contributions reproduce the score exactly. The cutoff of about 55.00% flags no more than 5% of development non-defaulters in the held-out predictions: 511 of 1,226 defaults caught and 178 of 3,574 non-defaulters wrongly declined. [Final model and cutoff](reports/14_final_model/final_model.md)
 
-The app shows each result two ways. The technical explanation states the output scale (log-odds of default within two years, converted to a probability), the baseline (the model's intercept, which is the score of an average development applicant because every input's contributions average zero across the development records) and the exact contribution of each of the 48 transformed inputs. Because the model is additive, these contributions equal its SHAP values against the average applicant. They describe how the model scores an application, not what causes default.
+The technical view executes SHAP's additive explainer for the selected EBM with all 4,800 transformed development records as its independent background. The masker keeps every background row rather than silently subsampling it. Its baseline is the mean fitted development log-odds, not the mean probability or a prediction for an actual average applicant. The 48 SHAP values plus that baseline must reproduce the selected model's log-odds, and their logistic conversion must match its probability. The native `eval_terms` calculation is retained as an independent numerical check. The waterfall includes the baseline, leading reason groups, any remaining contributions and the final score. Independent masking of transformed category columns and ratios does not preserve their dependencies; these values describe the fitted predictor and are not causal effects.
 
-The applicant notice gives the decision first, then the main reasons in everyday words, with no scores, probabilities or field names. A reason is listed only if four refits of the model with other seeds also put it in their top three; 95.7% of the reasons for declined development applicants pass that check. The notice then explains how to correct wrong information, how to ask a member of staff to review the decision, and which single changes would have been enough for approval, each checked by re-scoring the application. [Reason stability](reports/15_explanation_stability/explanation_stability.md)
+The applicant notice gives Approved or Declined first and explains either result in everyday words, without model scores, probabilities or field names. It distinguishes reasons from the credit model from a failure of the separate cash-flow rule, which the app calls the repayment check. A declined notice also says that, in a real application, the applicant could ask for a person to review the decision. Technical detail remains optional in the technical tab. The earlier four-seed decline-reason study remains [historical stability evidence](reports/15_explanation_stability/explanation_stability.md); its 95.7% finding concerns those development decline reasons, not every new approval explanation.
 
-The fictional declined example scores 59.16% and is declined. Its reasons are the credit record, debt compared with income and the loan purpose. The approved example differs only in existing debt (£5,000 instead of £19,000) and scores 42.01%.
+The separate application rule in `src/model/application_policy.py` compares gross annual income divided by 12 with declared monthly expenses plus requested principal divided by term. The request is declined if even those expenses and principal-only instalments leave no gross income. Equality also fails. This is a necessary lower-bound check, not a complete affordability or creditworthiness assessment: it excludes tax, interest, fees and any debt servicing or dependant costs absent from declared expenses. Passing does not establish affordability. No income multiple, percentage cap or maximum product loan has been invented.
+
+The [27 November combined-policy development audit](reports/22_feedback/application_policy_development.md) reports 810 detected defaults and 704 false flags, compared with 511 and 178 for the fixed predictor alone. FPR rises from 4.98% to 19.70% while recall rises from 41.68% to 66.07%. The 825 extra declines include 299 recorded defaults and 526 recorded non-defaults. This is a material trade-off, not an overall performance improvement, and the combined policy does not inherit the model-only 5% allowance. The audit uses saved development predictions and is not independent validation of the new rule.
+
+A synthetic regression exposed the issue: a £13,000 annual income and a £1 million request could receive an approving model score. The new application rule declines it for all supported terms while leaving that model score unchanged. Development loans range from £800 to £45,000 and annual incomes from £6,500 to £171,520; a predictor score outside that support is not validated extrapolation. The saved model uses end bins beyond its observed ranges, so its risk need not keep rising as a very large request increases. [Regression inputs and calculations](reports/22_feedback/affordability_examples/regression_examples.md)
+
+The model recommendation remains visible separately in the technical explanation. The customer receives one binary application result; there is no pending-review outcome or staff decision form. The earlier review policy, tests and coverage studies remain dated design evidence, not the active customer workflow. Removing those controls from a classroom demonstration does not establish that an automated real lending process would have the required human-intervention, challenge or complaints safeguards.
+
+The interface has Application, Technical explanation and Fairness evidence tabs. It provides checked examples, field guidance, a downloadable customer notice and suggested single changes checked against the application decision. Editing inputs clears the previous result and downloads. The seed-refit range is sensitivity, not a confidence interval. The SHAP waterfall explains the saved credit model, while the technical cash-flow section explains any additional application veto. No predictor was refitted for these changes.
+
+The technical tab also offers LIME for the selected EBM through `src/explain/explain_ebm_lime.py`. It uses 5,000 generated neighbours from the 20 raw inputs, projects them into supported application values and sends them through the saved preparation and predictor. Its local surrogate is approximate; neighbourhood fit and separate held-out-neighbourhood error describe the surrogate, not predictive accuracy on real applicants. It explains model risk rather than the separate application rule. Its probability-scale contributions are not interchangeable with SHAP's log-odds contributions.
+
+Global SHAP evidence in `src/explain/global_ebm_shap.py` summarises all 4,800 development records using mean absolute grouped contributions. It describes which reason groups influence this fitted model across that reference sample. It is neither the reason for every individual outcome nor independent model-performance or fairness evidence. The original model-only development and reserved fairness tables remain labelled accordingly; the 27 November application-policy development audit is separate in [study 22](reports/22_feedback/feedback_changes.md).
 
 Leave savings blank only for an account holder whose balance is unknown. Blank savings and address tenure use the typical values fitted in the saved pipeline, and the notice says which value was used. Applicants without a savings account need a recorded zero balance, and unemployed applicants need zero current-job tenure. Required fields, unsupported categories and invalid numbers produce a validation message, and loan terms are restricted to 12, 24, 36, 48, 60 or 72 months.
 
-The software tests check the code's behaviour, such as exact explanations, notice wording rules and the cutoff policy. They do not measure how well the model predicts; that comes from the held-out results and, at the end, the reserved test split.
+Software tests check behaviour such as explanation reconstruction, notices, validation and the application rule. They do not measure predictive performance. The 399-test count above belongs to the 26 November release, and the 601-test count to 30 November; later software checks are recorded with their own version and date in study 22.
+
+## Frozen final assessment and responsible use
+
+The final reserved assessment used the saved EBM and cut-off `0.5499752098111433`, with model, preprocessing, policy, source, environment and dataset fingerprints recorded before the reserved CSV was parsed for predictive evaluation. The existing logistic comparator and development-derived majority reference were also declared in advance. No predictor was refitted and no cut-off was tuned.
+
+On the 1,200 reserved records, the selected EBM caught **130 of 307 defaults**, made **49 false flags among 893 recorded non-defaults**, missed 177 defaults and correctly accepted 844 non-defaults. Precision is **72.63%**, recall **42.35%** and FPR **5.49%**. The reserved FPR exceeds the 5% development allowance; that allowance was never a guarantee on new records. Logistic regression at its frozen cut-off caught 116 defaults with 54 false flags. These are frozen model-only recommendations on synthetic records, with uncertainty and group limitations documented in the report. They do not validate the additional 27 November application rule or measure the current combined application policy.
+
+The historical 26 November review rule would have referred 105 of the 179 EBM declines, including 33 false flags and 72 recorded defaults. No reviewer outcomes were measured; these are not corrected errors, and that referral route is no longer active in the customer app. The original fairness tables remain model-only evidence. Reserved findings are separate in study 19; the new application rule must not be tuned against them or described as independently validated by them.
+
+- [Final evaluation and uncertainty](reports/19_final_test/final_evaluation.md)
+- [Model card](reports/20_responsible_ai/model_card.md)
+- [UK and EU regulatory assessment](reports/20_responsible_ai/regulatory_assessment.md) and [checked primary sources](reports/20_responsible_ai/regulatory_sources.md)
+- [Proposed monitoring plan](reports/20_responsible_ai/monitoring_plan.md)
+
+The saved start/completion markers prevent accidental rescoring in the same report directory. To regenerate the written final report from saved outputs without scoring applicants again, run `python -m src.studies.evaluate_final_test render`. The original freeze and evaluation commands are recorded in the report and protocol; they are not part of routine app startup.
 
 ## EDA in VS Code
 
@@ -102,10 +128,10 @@ The command saves:
 - `reports/01_baseline/baseline_calibration.csv`: fixed probability bins for a later calibration assessment.
 - `reports/01_baseline/baseline_metadata.json`: settings, input and source hashes, package versions and fitted feature names.
 - `models/logistic_baseline.joblib`: the preprocessing and logistic model refitted on all training rows. This small baseline artifact is stored directly in Git and can be regenerated by the training command.
-- `models/logistic_baseline_shap_reference.json`: transformed development means and provenance for the live SHAP explanation, generated after the fitted model is saved.
+- `models/logistic_baseline_shap_reference.json`: transformed development means and provenance for the historical logistic SHAP explanation, generated after that fitted model was saved.
 - `models/logistic_baseline_lime_reference.json`: transformed development statistics and provenance for reproducing the offline LIME comparison.
 
-The saved pipeline is fitted on all training rows and is used by the local app. The reported validation scores use held-out fold predictions. I keep the final test split out of preprocessing, model and threshold selection.
+This earlier logistic pipeline is fitted on all development rows and retained as a comparator. The live app now uses the selected EBM described above. The reported validation scores use held-out fold predictions. I keep the final test split out of preprocessing, model and threshold selection.
 
 ## Model family comparison
 
@@ -125,9 +151,17 @@ The command saves:
 - `reports/02_model_comparison/decision_tree_rules.txt`: the full refitted tree rules in original numeric units, with imputation details.
 - `models/decision_tree_comparison.joblib`: the refitted comparison tree and its preprocessing.
 
-Average precision is the primary ranking measure for this comparison, alongside ROC-AUC and the error metrics. The earlier "PR-AUC" tolerance has not been applied because its definition still needs clarification. Logistic regression and the shallow tree are eligible candidates under the intrinsic-interpretability constraint; random forest and conventional boosting are performance benchmarks. No final model or lending threshold has been selected. The original baseline outputs remain separate.
+Average precision is the primary ranking measure for this comparison, alongside ROC-AUC and the error metrics. The earlier "PR-AUC" tolerance has not been applied because its definition still needs clarification. Logistic regression and the shallow tree are eligible candidates under the intrinsic-interpretability constraint; random forest and conventional boosting are performance benchmarks. At this initial comparison stage, no final model or lending threshold had been selected. The later selected EBM and frozen final assessment are recorded above. The original baseline outputs remain separate.
 
-## Live SHAP reference
+## Selected EBM live SHAP reference
+
+```bash
+OMP_NUM_THREADS=1 python -m src.explain.explain_ebm_shap
+```
+
+This reads only the development split and the existing saved EBM to produce `models/ebm_final_shap_reference.npz`. It does not refit a predictor. The reference records the transformed feature order, full background, source and model hashes and the output scale. Live scoring loads that reference without reading either applicant dataset and refuses a mismatched fitted pipeline.
+
+## Historical logistic SHAP reference
 
 The saved reference can be rebuilt from the existing development model without retraining it:
 
@@ -135,16 +169,16 @@ The saved reference can be rebuilt from the existing development model without r
 python -m src.explain.explain_shap --train-file data/processed/train.csv --model-path models/logistic_baseline.joblib --reference-path models/logistic_baseline_shap_reference.json
 ```
 
-This command reads development data only. The app loads the resulting reference and checks its model hash and feature order before explaining a score. A missing or mismatched reference needs rebuilding for the matching saved model. The exact coefficient calculation and SHAP calculation use different starting points and are labelled separately. [SHAP explanation report](reports/10_explanations/shap_explanations.md)
+This historical command reads development data only. The earlier logistic scorer loads the resulting reference and checks its model hash and feature order. It is separate from the selected EBM reference. A missing or mismatched reference needs rebuilding for its matching saved model. [Historical SHAP explanation report](reports/10_explanations/shap_explanations.md)
 
-## Offline LIME comparison
+## Historical logistic LIME comparison
 
 ```bash
 python -m src.explain.explain_lime
 python -m src.explain.compare_explanations
 ```
 
-I have retained these commands, the LIME reference, tests and saved results so the explanation choice can be reviewed and reproduced. LIME runs through this separate experiment rather than during ordinary app scoring. The first command rebuilds its aggregate reference from the saved model and development split without refitting the predictor. The comparison uses the same saved logistic model, applicant inputs and 47 transformed features for both methods. It checks LIME's local approximation error, agreement on the main positive reason groups and variation across seeds 42 to 46, with an additional check on fresh mathematical neighbours. Five seeds on three selected examples are a sensitivity check, not a guarantee of explanation stability across all applicants. The reserved test split is not used. [Comparison methods, results and limitations](reports/10_explanations/explanation_comparison.md)
+I have retained these commands, the LIME reference, tests and saved results so the explanation choice can be reviewed and reproduced. These commands reproduce the historical logistic comparison. The selected EBM now has a separate optional live LIME route in `src/explain/explain_ebm_lime.py`; it does not use this logistic reference. The first command rebuilds its aggregate reference from the saved model and development split without refitting the predictor. The comparison uses the same saved logistic model, applicant inputs and 47 transformed features for both methods. It checks LIME's local approximation error, agreement on the main positive reason groups and variation across seeds 42 to 46, with an additional check on fresh mathematical neighbours. Five seeds on three selected examples are a sensitivity check, not a guarantee of explanation stability across all applicants. The reserved test split is not used. [Comparison methods, results and limitations](reports/10_explanations/explanation_comparison.md)
 
 LIME fits a local linear surrogate to class-1 probabilities using 5,000 synthetic neighbours per run. Its weighted fitting-neighbourhood score measures fit to those generated points, not held-out credit-risk accuracy. SHAP values use log-odds, while LIME contributions use probability units and a different starting point. I compare reason groups and directions without treating their numerical sizes as interchangeable. Independent perturbations can break one-hot category and income-ratio relationships; the generated vectors are not necessarily valid loan applications or causal interventions.
 
@@ -164,7 +198,7 @@ Mean average precision is 0.6526 with both ratios and 0.6430 without them; ROC-A
 
 For this baseline, I'm leaving out the ID, target and the five attributes marked protected in the data dictionary. I keep those attributes separately for the fairness audit. Missing savings use the median among account holders in the training fold, while genuine zeros are preserved before scaling. Missing address history uses the training-fold median. The pipeline adds two income ratios, scales numeric features, maps Yes/No to 1/0 and one-hot encodes the other categories. Unsupported categories raise an error.
 
-`No account` and `No credits taken` stay as separate categories. The reference levels are listed in `src/core/preprocessing.py` and the metadata. The joint ratio comparison is recorded above. Ordinal encoding remains open.
+`No account` and `No credits taken` stay as separate categories. The reference levels are listed in `src/core/preprocessing.py` and the metadata. The joint ratio comparison is recorded above. This initial baseline kept one-hot encoding. The later ordinal comparison in study 13 supported retaining it.
 
 ## Class weighting and group errors
 
@@ -194,7 +228,7 @@ At approximately 55.75%, false flags fall from 246 to 178, while detected defaul
 
 The fictional applicant example shows how the saved logistic model's transformed inputs add up to its score. It includes a draft notice for the prototype. [Worked applicant example](reports/10_explanations/applicant_example.md)
 
-The model-comparison and experiment reports record the stage at which each comparison was run. The ratio comparison, class weighting, calibration review and initial fairness audit have since been completed. The final model and cutoff, any further fairness action and the reserved test evaluation remain open. Current development decisions are in `DECISIONS.md`.
+The model-comparison and experiment reports record the stage at which each comparison was run. The ratio comparison, class weighting, calibration review and initial fairness audit have since been completed. The selected model and cut-off are recorded in the later reports. The reserved model-only evaluation was completed once on 26 November. The 27 November binary application policy and its separate development audit are in study 22; new independent validation of that changed policy remains outstanding. Current decisions are in `DECISIONS.md`.
 
 ## Further false-flag experiments
 
@@ -272,7 +306,7 @@ OMP_NUM_THREADS=1 python -m src.studies.review_proxy_fairness
 
 This checks which inputs reveal the five audit attributes, splits the selected model's score gaps exactly into reason groups, compares predicted and observed default rates by group and tests three responses before and after on the same folds and cutoff rule. The plan, including the rule for removing an input and the test it had to pass, was fixed before any refit. It reads development data only, and the saved model and app are unchanged. [Proxy check and fairness response](reports/16_proxy_fairness/proxy_fairness.md) · [Protocol](reports/16_proxy_fairness/proxy_fairness_protocol.json)
 
-Together the inputs identify housing status with a held-out AUC of 0.88 but sex with only 0.56. Among applicants who repaid, 88% of the score gap between renters and mortgage holders comes from expenses compared with income. Removing years at the current address, the strongest proxy that is not an affordability or credit-record input, moved the housing gap by only 0.15 points, so I kept the selected model. I rejected separate cutoffs by group. My response is a person checking close declines and declines of unemployed and zero-hours applicants, which would reach 119 of the 178 development false flags, plus monitoring of group gaps.
+Together the inputs identify housing status with a held-out AUC of 0.88 but sex with only 0.56. Among applicants with no recorded default within 24 months, 88% of the score gap between renters and mortgage holders comes from expenses compared with income. Removing years at the current address, the strongest proxy that is not an affordability or credit-record input, moved the housing gap by only 0.15 points, so I kept the selected model. I rejected separate cutoffs by group. My response is a person checking close declines and declines of unemployed and zero-hours applicants, which would refer 119 of the 178 development false flags, plus monitoring of group gaps. This is proposed review coverage; no corrected outcomes have been measured.
 
 ## Ordinal encoding comparison
 
@@ -291,3 +325,30 @@ OMP_NUM_THREADS=1 python -m src.studies.review_failure_case
 ```
 
 This reconstructs the validation-fold model for the false flag closest to the provisional 50% cutoff. It reads development data, saved baseline outputs and the saved app model. It does not load the reserved test split. The report separates the held-out prediction from the current app score, whose fitted model includes this record. It saves the selected inputs, all 47 contributions and reconstruction metadata without replacing the saved model. APP-004069 is below the new 55.75% candidate in both views, so I select the 50% reference when demonstrating this historical false flag. [Development failure example](reports/11_failure_case/failure_case.md)
+
+
+## Fairness extension and review demonstration
+
+```bash
+OMP_NUM_THREADS=1 MPLBACKEND=Agg python -m src.studies.review_fairness_extensions
+```
+
+The extension uses saved out-of-fold development scores without fitting a predictor. It adds sex by housing intersections, calibration within fixed risk bands for all five audit attributes, class-count warnings and coverage of the shared review policy. Intervals hold the fitted scores and cut-off fixed. Common-cut-off comparisons remain exploratory, and the many band comparisons are not adjusted for multiplicity. The two owner intersection groups each have fewer than 50 recorded defaults and are marked inconclusive. [Fairness extension](reports/17_fairness_extensions/fairness_extensions.md)
+
+This records the 26 November staff-review demonstration, which required an explicit outcome and reason but sent no notification and measured no reviewer outcomes. That form was removed from the current customer application on 27 November. The historical module and evidence remain available for discussion; the underlying EBM probabilities and cut-off are unchanged.
+
+```bash
+OMP_NUM_THREADS=1 .venv/bin/python -B reports/18_app_improvements/check_live_explanation.py
+```
+
+This check executes the actual SHAP explainer for all three demonstration cases while refusing CSV reads and predictor fitting, and checks reconstruction and saved-model fingerprints. The older study sections above retain their original comparison context; their earlier candidate choices do not replace the current selected policy.
+
+## Reproduce the 27 November explanation and policy evidence
+
+```bash
+python -m src.explain.explain_ebm_lime
+MPLBACKEND=Agg python -m src.explain.global_ebm_shap
+python -m src.studies.review_application_policy
+```
+
+These commands build a selected-EBM LIME summary reference, global SHAP chart and development-only application-policy audit. They do not fit the credit predictor or open the reserved split. The audit uses saved development out-of-fold scores, so it is not independent validation of the later rule. Do not rebuild the frozen predictor or rerun the reserved evaluation as part of app startup. [27 November changes and checks](reports/22_feedback/feedback_changes.md)

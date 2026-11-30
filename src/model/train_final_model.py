@@ -6,16 +6,18 @@ The steps are:
 3. The model is fitted on all 4,800 records, checked against my interpretability test and saved, with four seed
    refits for the reason-stability check.
 4. The cutoff policy records a fingerprint of both model files, so the app refuses a mismatched cutoff.
-The reserved test split is never read here; it is evaluated once, separately, after these choices are fixed.
-Run from the project root with OMP_NUM_THREADS=1 python -m src.model.train_final_model
+This command does not read the reserved test split. It refuses existing outputs, so a later
+development run cannot replace the artifacts associated with an earlier evaluation.
+Use --model-path and --report-dir to choose fresh output locations for another version.
 """
 
 import argparse
-from datetime import date
+from datetime import date, datetime
 import hashlib
 from importlib.metadata import version
 import json
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import joblib
 import numpy as np
@@ -38,6 +40,64 @@ EXPERIMENT_DIR = ROOT / "experiments" / "affordability_monotone" / "results"
 LOGISTIC_POLICY = ROOT / "reports" / "06_false_flags" / "false_flag_policy.json"
 ALLOWANCE = 0.05  # flag no more than 5% of development non-defaulters
 MIN_CLASS = 50  # Fewer defaults or non-defaults than this marks a group as small.
+
+
+def validate_output_paths(report_dir, model_path):
+    """Resolve output aliases and refuse occupied or conflicting destinations before fitting."""
+    requested_report = Path(report_dir).expanduser()
+    requested_model = Path(model_path).expanduser()
+    report_dir = requested_report.resolve()
+    model_path = requested_model.resolve()
+    seed_path = (model_path.parent / SEED_MODELS_PATH.name).resolve()
+    occupied = []
+    for requested, resolved in [(requested_model, model_path),
+                                (model_path.parent / SEED_MODELS_PATH.name, seed_path)]:
+        if requested.exists() or requested.is_symlink() or resolved.exists():
+            occupied.append(str(requested))
+    if requested_report.is_symlink() and not requested_report.exists():
+        occupied.append(str(requested_report))
+    elif report_dir.exists() and (not report_dir.is_dir() or any(report_dir.iterdir())):
+        occupied.append(str(requested_report))
+    for folder in [model_path.parent, report_dir.parent]:
+        for parent in [folder, *folder.parents]:
+            if parent.exists() and not parent.is_dir():
+                occupied.append(str(parent))
+    if occupied:
+        raise FileExistsError("Training outputs already exist: " + ", ".join(occupied)
+                              + ". Choose fresh --model-path and --report-dir locations; existing results are preserved.")
+    report_files = [report_dir / name for name in [
+        "final_model_oof_predictions.csv", "final_model_groups.csv", "final_model_policy.json",
+        "final_model_metadata.json", "final_model.md",
+    ]]
+    output_files = [model_path, seed_path, *report_files]
+    if (len(set(output_files)) != len(output_files)
+            or any(path == report_dir or path in report_dir.parents for path in [model_path, seed_path])):
+        raise ValueError("Training output paths conflict. Choose fresh, distinct model, seed and report-file locations.")
+    return report_dir, model_path, seed_path
+
+
+def resolve_review_date(review_date=None):
+    """Use an explicit ISO date, or today's date in the project's UK time zone."""
+    if review_date is None:
+        return datetime.now(ZoneInfo("Europe/London")).date().isoformat()
+    return date.fromisoformat(review_date).isoformat()
+
+
+def evaluation_history_text(completed):
+    """Distinguish this development run from an already completed reserved evaluation."""
+    if completed:
+        return ("A completed reserved evaluation is already recorded in reports/19_final_test/evaluation_completed.json. "
+                "Its results belong to the frozen version identified there. This run is subsequent development; "
+                "it does not inherit that evaluation. The original reserved sample must not be reused and described "
+                "as an untouched final test.")
+    return ("No completed reserved-evaluation marker was found in this project copy. That absence does not establish "
+            "that the reserved sample is untouched. This run does not perform a final predictive evaluation; "
+            "the intended version must be frozen and suitable independent data confirmed before one is undertaken.")
+
+
+def completed_reserved_evaluation_recorded():
+    """Check the completion marker without opening the reserved data or its results."""
+    return (ROOT / "reports" / "19_final_test" / "evaluation_completed.json").is_file()
 
 
 def held_out_predictions(X, y, folds=5):
@@ -133,12 +193,14 @@ def _rate(value, lower=None, upper=None):
 def _write_report(path, meta, groups, training):
     """I write reports/14_final_model/final_model.md from the saved results."""
     s, lr, ev, at_half = meta["selected"], meta["logistic_candidate"], meta["constrained_vs_unconstrained"], meta["selected_at_50"]
+    prior_evaluation = bool(meta.get("prior_reserved_evaluation_completed", False)) or completed_reserved_evaluation_recorded()
     lines = [
         "# Final model and cutoff", "", f"Review date: {meta['review_date']}", "",
         "I selected an additive Explainable Boosting Machine (EBM) with the repayment-to-income ratio and monotone shape "
         "constraints. This report records the constraint test, the cutoff, the held-out errors, what those errors mean and "
-        "the group results for this model. All figures are development results. The reserved test split has not been read; "
-        "I will evaluate it once, after these choices are fixed.", "",
+        "the group results for this model. All figures are development results. This training command does not read "
+        "the reserved test split or produce a final-test estimate. "
+        + evaluation_history_text(prior_evaluation), "",
         "## The model and the constraint it must pass", "",
         "My design constraint is intrinsic interpretability, stated as a test of the saved model:", "",
         "1. Every prediction is an intercept plus one contribution per transformed input, with no interaction terms.",
@@ -187,7 +249,8 @@ def _write_report(path, meta, groups, training):
         f"Logistic regression's candidate cutoff, chosen by the same rule, caught {lr['tp']} defaults with {lr['fp']} false "
         f"flags and missed {lr['fn']}. At the same number of false flags the EBM catches {s['tp'] - lr['tp']} more defaults.", "",
         "## What the errors mean in practice", "",
-        f"A false flag is an applicant who would have repaid but is declined. At this cutoff that is {s['fp']} of "
+        f"A false flag is a declined applicant labelled as having no default within 24 months. That label does not "
+        f"establish full repayment or affordability. At this cutoff that is {s['fp']} of "
         f"{s['non_defaults']:,} non-defaulters, about {1000 * s['fp'] / s['applicants']:.0f} in every 1,000 applicants. "
         f"Together they asked to borrow £{meta['money']['false_flag_loans']:,.0f}. For them the decision means losing access "
         "to this credit, possibly turning to a more expensive lender, and a declined application that some lenders ask "
@@ -195,7 +258,8 @@ def _write_report(path, meta, groups, training):
         f"A missed default is an applicant who is approved and then defaults within two years: {s['fn']} of "
         f"{s['defaults']:,} defaulters, about {1000 * s['fn'] / s['applicants']:.0f} in every 1,000 applicants. They asked "
         f"for £{meta['money']['missed_default_loans']:,.0f} in total. The lender loses part of that money, and the applicant "
-        "takes on debt they cannot manage, with arrears and a damaged credit file.", "",
+        "may experience arrears and a damaged credit file. Requested principal is exposure, not measured loss; "
+        "the data do not provide loss given default or the financial cost of an incorrect decline.", "",
         f"Moving the cutoff changes the balance. At 50% this model would make {at_half['fp']} false flags and catch "
         f"{at_half['tp']} defaults, so my cutoff turns away {at_half['fp'] - s['fp']} fewer people who would repay but "
         f"misses {at_half['tp'] - s['tp']} more defaults. I put more weight on false flags because a wrongful decline "
@@ -226,9 +290,11 @@ def _write_report(path, meta, groups, training):
         "data are synthetic, so they may carry bias from how they were generated; and leaving the audit attributes out of the "
         "model does not stop other inputs acting as proxies for them. The proxy check and my fairness response are in "
         "[the proxy check report](../16_proxy_fairness/proxy_fairness.md).", "",
-        "## Still to do", "",
-        "- Evaluate the reserved 1,200 records once with this model and cutoff.",
-        "- Choose a development applicant this model gets wrong for the demonstration.", "",
+        "## Validation status", "",
+        evaluation_history_text(prior_evaluation), "",
+        "The model, preprocessing, cut-off and application-decision policy need to be identified together. "
+        "A changed version needs its own justified validation evidence. A development failure can illustrate the "
+        "consequences of an error, with its prediction scope labelled separately from any full-development app score.", "",
         "## Saved evidence", "",
         "[Policy](final_model_policy.json) · [Held-out predictions](final_model_oof_predictions.csv) · "
         "[Results by group](final_model_groups.csv) · [Provenance](final_model_metadata.json)", "",
@@ -237,11 +303,13 @@ def _write_report(path, meta, groups, training):
 
 
 def run(train_file=PROCESSED_DIR / "train.csv", report_dir=REPORT_DIR, model_path=MODEL_PATH,
-        review_date="2026-11-23", folds=5):
+        review_date=None, folds=5):
     """I run the whole procedure and save the model, the seed refits, the cutoff policy and the report."""
-    date.fromisoformat(review_date)
     # I stop at once if someone points this at the reserved test file.
     train_file = validate_training_path(train_file)
+    report_dir, model_path, seed_path = validate_output_paths(report_dir, model_path)
+    review_date = resolve_review_date(review_date)
+    prior_reserved_evaluation_completed = completed_reserved_evaluation_recorded()
     data = pd.read_csv(train_file)
     if data[ID_COL].isna().any() or not data[ID_COL].is_unique:
         raise ValueError("Development identities must be unique and non-missing.")
@@ -268,7 +336,6 @@ def run(train_file=PROCESSED_DIR / "train.csv", report_dir=REPORT_DIR, model_pat
     constraint = check_constraint(final)
     if not constraint["passed"]:
         raise RuntimeError("The fitted model does not meet the stated interpretability test.")
-    report_dir, model_path = Path(report_dir), Path(model_path)
     report_dir.mkdir(parents=True, exist_ok=True)
     model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(final, model_path)
@@ -278,7 +345,6 @@ def run(train_file=PROCESSED_DIR / "train.csv", report_dir=REPORT_DIR, model_pat
     seed_models = {seed: fit_final(X, y, random_state=seed) for seed in STABILITY_SEEDS}
     if not all(check_constraint(model)["passed"] for model in seed_models.values()):
         raise RuntimeError("A seed refit does not meet the stated interpretability test.")
-    seed_path = model_path.parent / SEED_MODELS_PATH.name
     joblib.dump(seed_models, seed_path)
     seed_sha = hashlib.sha256(seed_path.read_bytes()).hexdigest()
     # I save the held-out predictions with the audit columns, so later fairness work fits no model of its own.
@@ -288,7 +354,9 @@ def run(train_file=PROCESSED_DIR / "train.csv", report_dir=REPORT_DIR, model_pat
     groups.to_csv(report_dir / "final_model_groups.csv", index=False, float_format="%.17g")
     # The earlier logistic candidate, for the like-for-like comparison in the report.
     logistic = json.loads(LOGISTIC_POLICY.read_text())["candidate"] if LOGISTIC_POLICY.is_file() else {}
-    policy = dict(schema_version=1, review_date=review_date, status="selected_development_model",
+    policy = dict(schema_version=1, review_date=review_date,
+                  status="subsequent_development_model" if prior_reserved_evaluation_completed else "selected_development_model",
+                  prior_reserved_evaluation_completed=prior_reserved_evaluation_completed,
                   model="ebm_affordability_monotone", model_file=str(model_path.relative_to(ROOT)) if model_path.is_relative_to(ROOT) else str(model_path),
                   model_sha256=model_sha, seed_models_sha256=seed_sha, stability_seeds=list(STABILITY_SEEDS), cutoff=cutoff, false_positive_rate_cap=ALLOWANCE, false_flag_budget=budget,
                   selection_data="pooled held-out predictions from five stratified folds (seed 42)", test_set_used=False,
@@ -306,6 +374,7 @@ def run(train_file=PROCESSED_DIR / "train.csv", report_dir=REPORT_DIR, model_pat
         gaps=dict(sex=gap("sex", "Female", "Male"), housing=gap("housing_status", "Renting", "Mortgage")),
         ebm_parameters=EBM_PARAMETERS, increasing=list(INCREASING), decreasing=list(DECREASING), ratio=AFFORDABILITY,
         input_columns=INPUT_COLUMNS, protected_excluded=PROTECTED, final_test_used=False, folds=folds,
+        prior_reserved_evaluation_completed=prior_reserved_evaluation_completed,
         model_file=policy["model_file"], model_sha256=model_sha,
         training_sha256=hashlib.sha256(train_file.read_bytes()).hexdigest(),
         source_sha256={name: hashlib.sha256((ROOT / "src" / name).read_bytes()).hexdigest()
@@ -316,13 +385,18 @@ def run(train_file=PROCESSED_DIR / "train.csv", report_dir=REPORT_DIR, model_pat
     return dict(policy=policy, meta=meta, groups=groups, predictions=predictions, model=final)
 
 
-def main():
+def main(argv=None):
     """When I run this file from the terminal, I run the training and print the cutoff and its held-out errors."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-file", type=Path, default=PROCESSED_DIR / "train.csv")
-    parser.add_argument("--review-date", default="2026-11-23")
-    args = parser.parse_args()
-    result = run(args.train_file, review_date=args.review_date)
+    parser.add_argument("--model-path", type=Path, default=MODEL_PATH,
+                        help="Fresh model output path; a seed-model file is also written alongside it.")
+    parser.add_argument("--report-dir", type=Path, default=REPORT_DIR,
+                        help="Fresh or empty directory for this version's report and policy.")
+    parser.add_argument("--review-date", default=None,
+                        help="Review date as YYYY-MM-DD; defaults to today in Europe/London.")
+    args = parser.parse_args(argv)
+    result = run(args.train_file, report_dir=args.report_dir, model_path=args.model_path, review_date=args.review_date)
     held = result["policy"]["held_out"]
     print(f"Cutoff {result['policy']['cutoff']:.6f}: {held['tp']} defaults caught, {held['fp']} false flags, {held['fn']} missed")
 

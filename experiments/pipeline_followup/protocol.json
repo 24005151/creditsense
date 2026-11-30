@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-27",
+  "scope": "Further development after the frozen reserved evaluation and studies23/24. No new independent final evaluation and no deployment.",
+  "status": "Fixed before any predictor fitting in this study, after inspecting prior development evidence and pipeline source.",
+  "candidates": ["ebm_all", "ebm_lambda5", "ebm_weight4", "ebm_lambda5_weight4", "ebm_passers_only", "ebm_ratios_instead_of_raw", "logistic_all", "logistic_weight4", "logistic_passers_only"],
+  "changes": {
+    "ebm_all": "Exact unchanged48-input EBM control.",
+    "ebm_lambda5": "Change only EBM reg_lambda from0to5 on original48inputs.",
+    "ebm_weight4": "Fit on all training rows with X-only4:1weights for gate passers:failures; normalise weights to mean1 within each fitting partition. Shared preprocessing medians stay unweighted and fit on the fitting rows only.",
+    "ebm_lambda5_weight4": "Combine the two isolated changes, completing2x2regularisation/weighting comparison.",
+    "ebm_passers_only": "Fit entire pipeline only on repayment-rule passers within each fitting partition. Conditional-risk research candidate, not a drop-in all-applicant model.",
+    "ebm_ratios_instead_of_raw": "Remove three raw burden predictor columns(existing debt, monthlyexpenses, loanamount), retain all20rawapplication inputs forvalidation/engineering/gate and threefinancialratios, income,savings,term.45transformedterms. Retained directionalterms unchanged.",
+    "logistic_all": "Exact48-input current logistic control from study23.",
+    "logistic_weight4": "Same normalised4:1X-only fittingweights forlogistic, with otherwiseidentical preprocessing andC1.",
+    "logistic_passers_only": "Fit complete logistic pipeline on fitting passers only; conditional-risk research candidate."
+  },
+  "outer_cv": {"folds": 5, "shuffle": true, "seed": 42},
+  "inner_cv": {"folds": 3, "shuffle": true, "seed": "42 + outer fold number"},
+  "regimes": {"passer_1pct": "Primary: at mostfloor(.01*Nnondefault_passers) extra inner false flags.", "passer_0_5pct": "Secondary: analogous .005allowance."},
+  "score_scope": "Every procedure scored only on gate-passers for metric comparability. Gate failures are declined by the unchanged deterministic rule without requesting a risk-stage estimate in this experimental architecture. Omit full-population probabilityAP/Brier; report passerAP/AUC/Brier and combined confusioncounts separately.",
+  "selection": "Thresholds use only inner OOF probabilities among training gate passers. Fitallfixedcandidates; no outer-label modelchoiceinside this study.",
+  "naive": "Include repayment rule alone, equivalentto always-approve risk stage. No inner or outer riskstage declines.",
+  "data": ["data/processed/train.csv", "experiments/income_loan_followup/results/oof_predictions.csv"],
+  "evidence": "Save all inner/outer rows with riskstage_scored boolean and NaN for unscored gatefailures, original actualfit-index hashes, input-onlyweights/medians, thresholds, pairedfoldresults, individualdecisionreversals andallfiveauditgroups.",
+  "interpretability": "EBMs have no interactions, original directions forretainedfinancialterms; logisticadditivebutnot guaranteedtofollowtheEBM'sninedirections. Conditionalexpertsandweightedmodelsrequirematchingexplanations/finalscopejustificationbeforedeployment.",
+  "stress": "Same21fictionalloan/income cases. Gatefirst; no failed gate bypass. These cases have no outcomelabels.",
+  "limits": ["Gate floor681developmentfalseflags cannot be removed by riskstage.", "4:1weights andlambda5 are fixedexperimentalprobes, notagreedbusinesscosts.", "Conditionalexpert scope differsfrombrief'sall-applicant risk/explanation requirement; donot silentlyreplacefinalapp.", "Repeateddevelopmentsearches limitselectionclaims; noindependentnewfinaltest available.", "Syntheticdefaultlabels do notestablish affordability/fullrepayment."],
+  "safeguards": {"live_app_changed": false, "saved_model_replaced": false, "saved_cutoff_changed": false, "reserved_evaluation_repeated": false, "github_uploaded": false}
+}

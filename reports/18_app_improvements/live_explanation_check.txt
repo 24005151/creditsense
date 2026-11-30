@@ -1,0 +1,20 @@
+Actual SHAP AdditiveExplainer calls: 3
+Background: all 4,800 transformed development rows; 48 inputs; no subsampling
+Output scale: log-odds of default within 24 months
+
+Declined example: 59.1636%; Awaiting staff review
+  SHAP baseline -1.477069228611 + contributions +1.847800195036 = +0.370730966425
+  Model score +0.370730966415; absolute residual 9.669e-12
+
+Approved example: 42.0149%; Approved
+  SHAP baseline -1.477069228611 + contributions +1.154905757192 = -0.322163471419
+  Model score -0.322163471428; absolute residual 9.668e-12
+
+Development false flag: 55.5356%; Awaiting staff review
+  SHAP baseline -1.477069228611 + contributions +1.699406142168 = +0.222336913557
+  Model score +0.222336913547; absolute residual 9.671e-12
+
+Saved models, policy and SHAP reference unchanged: yes
+Applicant CSV reads and predictor fitting were blocked during this check.
+No reserved predictive evaluation was performed.
+Saved check: reports/18_app_improvements/live_explanation_check.json

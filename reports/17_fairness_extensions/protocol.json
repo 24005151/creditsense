@@ -1,0 +1,38 @@
+{
+  "analysis_date": "2026-11-26",
+  "analysis": "descriptive extension of saved development OOF scores",
+  "intersections": [
+    "sex",
+    "housing_status"
+  ],
+  "minimum_per_class": 50,
+  "calibration_attributes": [
+    "age_years",
+    "sex",
+    "marital_status",
+    "residency_status",
+    "housing_status"
+  ],
+  "fixed_probability_edges": [
+    0.0,
+    0.1,
+    0.2,
+    0.30000000000000004,
+    0.4,
+    0.5,
+    0.6000000000000001,
+    0.7000000000000001,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "close_band_width": 0.1,
+  "review_segments": [
+    "Unemployed",
+    "Zero-hours"
+  ],
+  "model_refit": false,
+  "threshold_tuning": false,
+  "test_set_used": false,
+  "intervals": "95% Wilson outcome intervals conditional on fixed fitted scores and cutoff"
+}

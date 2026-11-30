@@ -1,0 +1,21 @@
+reason,mean_absolute_shap
+Expenses compared with income,0.698777761573981
+Debt compared with income,0.408659376137392
+Repayment history,0.383959337355429
+Loan repayment compared with income,0.321960279359843
+Income,0.235510301760448
+Loan purpose,0.120991225091163
+Time in current job,0.0941037719323118
+Loan length,0.0908590614172854
+Employment type,0.0883641081519681
+Amount requested,0.0841771486358502
+Current account,0.0825256093817445
+Previous declined application,0.0683510542885973
+Savings,0.0667621200983646
+Region,0.0649138402761026
+Savings account,0.06343529739622
+Guarantor,0.0487919368298316
+Dependants,0.0475727873053344
+Time at current address,0.0241680185841435
+How the application was made,0.0237704987839577
+Existing credit accounts,0.00901354086015524

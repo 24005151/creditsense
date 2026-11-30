@@ -45,11 +45,11 @@ The model is additive, so the gap in average score between two groups splits exa
 | Repayment history | +0.005 | 1% | +0.028 | 15% |
 | All reasons | +0.906 | 100% | +0.184 | 100% |
 
-Among applicants who repaid, renters score 0.91 log-odds higher than mortgage holders on average. 88% of that gap comes from expenses compared with income and 15% from income; the other reasons roughly cancel out. Renters who repaid declared outgoings at a median of 82% of their monthly income, against 57% for mortgage holders. The dictionary describes these as self-declared monthly outgoings and does not say what they include. For women and men the gap is much smaller, 0.18 log-odds, and comes from income (43%), expenses compared with income (39%) and repayment history (15%). These are the model's figures for the saved model fitted on all development records.
+Among records labelled as having no default within 24 months, renters score 0.91 log-odds higher than mortgage holders on average. 88% of that gap comes from expenses compared with income and 15% from income; the other reasons roughly cancel out. Renters with no recorded default within 24 months declared outgoings at a median of 82% of their monthly income, against 57% for mortgage holders. The dictionary describes these as self-declared monthly outgoings and does not say what they include. For women and men the gap is much smaller, 0.18 log-odds, and comes from income (43%), expenses compared with income (39%) and repayment history (15%). These are the model's figures for the saved model fitted on all development records.
 
 ## Is the model overstating any group's risk?
 
-These use the held-out predictions. If a group defaults about as often as predicted, the model is not overstating that group's risk.
+These use held-out development predictions. Comparing group averages is a broad check; agreement of averages does not establish calibration within score bands or explain away unequal error rates.
 
 | Group | Applicants | Mean predicted risk | Observed default rate |
 | --- | ---: | ---: | ---: |
@@ -62,7 +62,7 @@ These use the held-out predictions. If a group defaults about as often as predic
 | Female, cutoff to 10 points above | 120 | 60.1% | 54.2% |
 | Male, cutoff to 10 points above | 85 | 59.9% | 61.2% |
 
-Overall, predicted risk matches each large group's observed default rate closely: renters 35.6% predicted against 36.4% observed, and women 27.0% against 27.2%. The model slightly overstates mortgage holders' risk (14.6% against 12.9%). So renters and women are not wrongly declined more often because the model overstates their risk. More of them have the high outgoings and lower incomes that the model links with default, and those factors go with default in their groups too. This is the conflict between equal error rates and calibration (Chouldechova, 2017): when groups default at different rates, a calibrated score cannot also give them equal false-positive rates. One caution: just above the cutoff, women defaulted at 54.2% against a predicted 60.1%. That band holds only 120 women, so the difference is uncertain, but it is another reason for a person to check close declines.
+The overall averages are close for renters (35.6% predicted against 36.4% observed) and women (27.0% against 27.2%). This does not establish calibration throughout either group or determine why their false-positive rates differ. Near the cut-off, the 120 women in the illustrated band have a 54.2% observed rate against 60.1% predicted; the small count makes that comparison uncertain. The 26 November extension adds score-band results and fixed-score intervals for all five attributes. Differences in base rates, calibration and error rates need to be considered together, without treating these descriptive findings as proof of fairness.
 
 ## Responses I tested: before and after
 
@@ -99,13 +99,13 @@ This is a change to the process, not the model. Declines scoring within 10 point
 
 ## My fairness response
 
-- Keep one model and one cutoff for everyone. I do not use separate cutoffs, and I keep expenses and income because they are the affordability measures the lender must assess and the model's predictions match each large group's default rate.
+- Keep one model and one cutoff for everyone. Expenses and income remain in the selected predictor; agreement of group-average predictions with outcomes does not by itself justify fairness.
 - Send close declines, and declines of unemployed and zero-hours applicants, to a person before the applicant is told. The reviewer sees the technical explanation and records the decision and the reason.
 - Ask the reviewer to confirm declared outgoings with the applicant, because that one self-declared input drives most of the housing gap.
 - Monitor decline rates by sex and housing status every month, and false-positive rates as outcomes arrive. Review the model if the Female minus Male gap rises above 4.4 points or the Renting minus Mortgage gap above 10.0 points, the top of their development ranges.
 - The applicant notice already says how to ask for a person to review the decision and how to correct wrong information.
 
-This response reduces how often a wrongful decline reaches an applicant without a person checking it. It does not remove the gaps, and I cannot measure its effect without reviewer outcomes.
+This proposed response would route the specified declines to review before a final notice. The application itself now gives a plain Approved or Declined result, so this review route is a proposal for a real deployment rather than part of the demonstration, and no real reviewer outcomes establish a reduction in false flags. The predictive model and its measured development gaps are unchanged.
 
 ## Limits
 
@@ -122,3 +122,12 @@ This response reduces how often a wrongful decline reaches an applicant without 
 ```bash
 OMP_NUM_THREADS=1 python -m src.studies.review_proxy_fairness
 ```
+
+
+## Clarification on 26 November
+
+I clarified the calibration and review wording without changing the saved numeric results or refitting a model. The new [intersection and calibration evidence](../17_fairness_extensions/fairness_extensions.md) keeps sampling uncertainty separate from fitting uncertainty. The source fingerprints in the original metadata describe the code used for that historical run.
+
+## Clarification on 30 November
+
+I moved these clarifications into this study's script, so re-running it reproduces this report, and corrected the review paragraph: since 27 November the application gives a plain Approved or Declined result and has no staff-review form (Entry 46). No numbers changed.

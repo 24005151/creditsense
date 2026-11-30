@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "field": "num_dependents",
+      "value": 0.5,
+      "raw_pipeline_accepts": true,
+      "application_accepts": false,
+      "application_error": "Number of dependants must be a whole number."
+    },
+    {
+      "field": "months_in_current_job",
+      "value": 12.5,
+      "raw_pipeline_accepts": true,
+      "application_accepts": false,
+      "application_error": "Months in current job must be a whole number."
+    },
+    {
+      "field": "num_late_payments_24m",
+      "value": 0.25,
+      "raw_pipeline_accepts": true,
+      "application_accepts": false,
+      "application_error": "Late payments in the last two years must be a whole number."
+    },
+    {
+      "field": "num_existing_credit_lines",
+      "value": true,
+      "raw_pipeline_accepts": true,
+      "application_accepts": false,
+      "application_error": "num_existing_credit_lines must be a number, not Yes or No."
+    }
+  ],
+  "predictor_refitted": false,
+  "live_app_changed": false,
+  "reserved_test_used": false,
+  "interpretation": "Whole-number and boolean checks exist at the application boundary. Direct pipeline callers must respect its schema; this is not an observed customer-interface failure."
+}

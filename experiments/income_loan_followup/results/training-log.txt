@@ -1,0 +1,43 @@
+Outer fold 1/5: 3840 fitting rows, 960 held out
+  Inner fold 1/3: 13 fixed candidates
+  Inner fold 2/3: 13 fixed candidates
+  Inner fold 3/3: 13 fixed candidates
+  Fold 1 complete; inner-selected EBM: ebm_regularised_cashflow; elapsed 26.5s
+Outer fold 2/5: 3840 fitting rows, 960 held out
+  Inner fold 1/3: 13 fixed candidates
+  Inner fold 2/3: 13 fixed candidates
+  Inner fold 3/3: 13 fixed candidates
+  Fold 2 complete; inner-selected EBM: ebm_current; elapsed 53.1s
+Outer fold 3/5: 3840 fitting rows, 960 held out
+  Inner fold 1/3: 13 fixed candidates
+  Inner fold 2/3: 13 fixed candidates
+  Inner fold 3/3: 13 fixed candidates
+  Fold 3 complete; inner-selected EBM: ebm_regularised_cashflow; elapsed 80.8s
+Outer fold 4/5: 3840 fitting rows, 960 held out
+  Inner fold 1/3: 13 fixed candidates
+  Inner fold 2/3: 13 fixed candidates
+  Inner fold 3/3: 13 fixed candidates
+  Fold 4 complete; inner-selected EBM: ebm_regularised_cashflow; elapsed 106.9s
+Outer fold 5/5: 3840 fitting rows, 960 held out
+  Inner fold 1/3: 13 fixed candidates
+  Inner fold 2/3: 13 fixed candidates
+  Inner fold 3/3: 13 fixed candidates
+  Fold 5 complete; inner-selected EBM: ebm_cashflow; elapsed 134.3s
+                      candidate  tp  fp   recall  false_positive_rate  average_precision
+               logistic_current 829 706 0.676183             0.197538           0.650890
+              logistic_cashflow 828 708 0.675367             0.198097           0.650251
+                  tree_cashflow 779 681 0.635400             0.190543           0.605549
+                forest_cashflow 817 714 0.666395             0.199776           0.682300
+                  hist_cashflow 812 698 0.662316             0.195299           0.684287
+         hist_monotone_cashflow 815 701 0.664763             0.196139           0.685072
+hist_additive_monotone_cashflow 807 705 0.658238             0.197258           0.671085
+                    ebm_current 822 711 0.670473             0.198937           0.678804
+                   ebm_cashflow 821 709 0.669657             0.198377           0.675217
+       ebm_regularised_cashflow 820 712 0.668842             0.199217           0.676580
+                mlp_cashflow_42 823 713 0.671289             0.199496           0.686648
+                mlp_cashflow_43 825 716 0.672920             0.200336           0.681580
+                mlp_cashflow_44 821 706 0.669657             0.197538           0.679206
+              mlp_seed_ensemble 826 713 0.673736             0.199496           0.690548
+             ebm_inner_selected 821 713 0.669657             0.199496           0.675325
+           majority_approve_all 779 681 0.635400             0.190543           0.255250
+Complete: 260 development fits in 137.1s. Live artifacts unchanged.

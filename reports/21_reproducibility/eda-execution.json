@@ -1,0 +1,177 @@
+{
+  "started_at_utc": "2026-11-26T12:14:01.934147+00:00",
+  "status": "passed",
+  "notebook": "<verification-root>/project/notebooks/01_eda.ipynb",
+  "output": "<verification-root>/project/notebooks/01_eda.ipynb",
+  "requested_python": "<verification-root>/venv/bin/python",
+  "project": "<verification-root>/project",
+  "before_notebook_sha256": "f574238f8b239b8eac34369fd312202cfb370403149aba5445761038c6733356",
+  "cells": [
+    {
+      "notebook_cell_index": 1,
+      "execution_count": 1,
+      "status": "ok",
+      "seconds": 0.014,
+      "output_types": [
+        "stream",
+        "execute_result"
+      ],
+      "image_outputs": 0
+    },
+    {
+      "notebook_cell_index": 2,
+      "execution_count": 2,
+      "status": "ok",
+      "seconds": 0.007,
+      "output_types": [
+        "execute_result"
+      ],
+      "image_outputs": 0
+    },
+    {
+      "notebook_cell_index": 3,
+      "execution_count": 3,
+      "status": "ok",
+      "seconds": 0.004,
+      "output_types": [
+        "execute_result"
+      ],
+      "image_outputs": 0
+    },
+    {
+      "notebook_cell_index": 4,
+      "execution_count": 4,
+      "status": "ok",
+      "seconds": 0.006,
+      "output_types": [
+        "stream"
+      ],
+      "image_outputs": 0
+    },
+    {
+      "notebook_cell_index": 5,
+      "execution_count": 5,
+      "status": "ok",
+      "seconds": 0.013,
+      "output_types": [
+        "stream"
+      ],
+      "image_outputs": 0
+    },
+    {
+      "notebook_cell_index": 6,
+      "execution_count": 6,
+      "status": "ok",
+      "seconds": 0.502,
+      "output_types": [
+        "stream",
+        "display_data"
+      ],
+      "image_outputs": 1
+    },
+    {
+      "notebook_cell_index": 7,
+      "execution_count": 7,
+      "status": "ok",
+      "seconds": 0.004,
+      "output_types": [
+        "execute_result"
+      ],
+      "image_outputs": 0
+    },
+    {
+      "notebook_cell_index": 8,
+      "execution_count": 8,
+      "status": "ok",
+      "seconds": 0.014,
+      "output_types": [
+        "stream"
+      ],
+      "image_outputs": 0
+    },
+    {
+      "notebook_cell_index": 9,
+      "execution_count": 9,
+      "status": "ok",
+      "seconds": 0.006,
+      "output_types": [
+        "stream"
+      ],
+      "image_outputs": 0
+    },
+    {
+      "notebook_cell_index": 10,
+      "execution_count": 10,
+      "status": "ok",
+      "seconds": 0.044,
+      "output_types": [
+        "stream",
+        "display_data",
+        "execute_result"
+      ],
+      "image_outputs": 1
+    }
+  ],
+  "kernel_registered_globally": false,
+  "protected_files_sha256_before": {
+    "models/ebm_final.joblib": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+    "models/ebm_final_shap_reference.npz": "39ff8129a600d7c6a4e2b077c04ec73d8012dfe8a91463fb9d11585db0cf1247",
+    "models/ebm_seed_checks.joblib": "c73f0f288f5f0244eabc863a7cfc73a67f38786ebae7f98ba9afb595e0296d62",
+    "models/logistic_baseline.joblib": "6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38",
+    "reports/06_false_flags/false_flag_policy.json": "88452bfadd2302415dff6f69cd6c5a3a739b6dd48264babb56efe19a6caf24cd",
+    "reports/14_final_model/final_model_policy.json": "f5a45c706c0bbda31d5e1f4fb564d52d9a8f22023edfcd8bde8ae1ec2bc3a5f1",
+    "src/core/config.py": "d897af2b470e452b4e1da48220f6f1ec76709d91e138040773d89d65742d104f",
+    "src/core/preprocessing.py": "d153983d17d1d87214a973595712c8d077e70c78b1636ed1495befd7caf051cd",
+    "src/explain/explain_ebm_shap.py": "696528ac6ec269ce4bdaecdf3c27898faa5263dbd64f71f51bfc0e8ed57d8099",
+    "src/model/assess_final.py": "d59d6c822c1d4fe16c4b113ddff6edd1da049a88153e06448304bbbaea317cce",
+    "src/model/final_model.py": "8480e43a2068ca424a0c31d46ffc59d8496875d3596bcec83a550ce42ef79653",
+    "src/model/review_policy.py": "c4a8f832f71c03a6b62bdec836fe73f43b8fd6c1944360a6d902461643532978",
+    "src/model/train_baseline.py": "95264206ea0675757f8ad3393a6139206382b8a29655994c733f67a501ae482d",
+    "src/model/train_final_model.py": "c10dc751d908e1ddbce9cd71bec3715d0dba0928d267e0d80c0490525e80defc",
+    "src/preprocessing.py": "dc4db0911d34289a60fd4ca406acc506543ffc6df2ab4339591d41857025e69f",
+    "src/studies/evaluate_final_test.py": "94abe455b2edabefaf3f70d9480689e848304fd150ea52e41a0934dafcecac44",
+    "src/studies/review_fairness_extensions.py": "5d157ab7c61bb659979a1a6f1cf40edbd523ff8419a10c6460af418dcc833c23",
+    "src/studies/review_threshold_options.py": "3c167a9266cad790e19ae07275b68693f49ebfd0ae17d7a83fff081010def927",
+    "src/studies/review_validation.py": "74a6b15c3586cca97f59c56d1aa3fa1333d20e667f81468b89e8bf24998a8e35"
+  },
+  "python_executable": "<verification-root>/venv/bin/python",
+  "python_version": "3.12.2 | packaged by conda-forge | (main, Feb 16 2024, 20:54:21) [Clang 16.0.6 ]",
+  "csv_reads": [
+    "<verification-root>/project/data/processed/train.csv",
+    "<verification-root>/project/data/raw/creditsense_data_dictionary.csv"
+  ],
+  "denied_csv_reads": [],
+  "development_shape": [
+    4800,
+    27
+  ],
+  "config_file": "<verification-root>/project/src/core/config.py",
+  "notebook_structure_preserved": true,
+  "protected_files_sha256_after": {
+    "models/ebm_final.joblib": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+    "models/ebm_final_shap_reference.npz": "39ff8129a600d7c6a4e2b077c04ec73d8012dfe8a91463fb9d11585db0cf1247",
+    "models/ebm_seed_checks.joblib": "c73f0f288f5f0244eabc863a7cfc73a67f38786ebae7f98ba9afb595e0296d62",
+    "models/logistic_baseline.joblib": "6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38",
+    "reports/06_false_flags/false_flag_policy.json": "88452bfadd2302415dff6f69cd6c5a3a739b6dd48264babb56efe19a6caf24cd",
+    "reports/14_final_model/final_model_policy.json": "f5a45c706c0bbda31d5e1f4fb564d52d9a8f22023edfcd8bde8ae1ec2bc3a5f1",
+    "src/core/config.py": "d897af2b470e452b4e1da48220f6f1ec76709d91e138040773d89d65742d104f",
+    "src/core/preprocessing.py": "d153983d17d1d87214a973595712c8d077e70c78b1636ed1495befd7caf051cd",
+    "src/explain/explain_ebm_shap.py": "696528ac6ec269ce4bdaecdf3c27898faa5263dbd64f71f51bfc0e8ed57d8099",
+    "src/model/assess_final.py": "d59d6c822c1d4fe16c4b113ddff6edd1da049a88153e06448304bbbaea317cce",
+    "src/model/final_model.py": "8480e43a2068ca424a0c31d46ffc59d8496875d3596bcec83a550ce42ef79653",
+    "src/model/review_policy.py": "c4a8f832f71c03a6b62bdec836fe73f43b8fd6c1944360a6d902461643532978",
+    "src/model/train_baseline.py": "95264206ea0675757f8ad3393a6139206382b8a29655994c733f67a501ae482d",
+    "src/model/train_final_model.py": "c10dc751d908e1ddbce9cd71bec3715d0dba0928d267e0d80c0490525e80defc",
+    "src/preprocessing.py": "dc4db0911d34289a60fd4ca406acc506543ffc6df2ab4339591d41857025e69f",
+    "src/studies/evaluate_final_test.py": "94abe455b2edabefaf3f70d9480689e848304fd150ea52e41a0934dafcecac44",
+    "src/studies/review_fairness_extensions.py": "5d157ab7c61bb659979a1a6f1cf40edbd523ff8419a10c6460af418dcc833c23",
+    "src/studies/review_threshold_options.py": "3c167a9266cad790e19ae07275b68693f49ebfd0ae17d7a83fff081010def927",
+    "src/studies/review_validation.py": "74a6b15c3586cca97f59c56d1aa3fa1333d20e667f81468b89e8bf24998a8e35"
+  },
+  "protected_files_unchanged": true,
+  "completed_at_utc": "2026-11-26T12:14:26.103251+00:00",
+  "executed_notebook_sha256": "409efb7d801356fcc9e751f1032719270f24fd21de33e1b0558288d5a7aea264",
+  "executed_code_cells": 10,
+  "total_code_cells": 10,
+  "captured_images": 2
+}

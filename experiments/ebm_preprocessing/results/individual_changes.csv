@@ -1,0 +1,6 @@
+variant,false_flags_removed,false_flags_added,detections_added,detections_lost,decisions_changed
+Add missing-value flags,0,0,0,0,0
+Native missing-value bins,1,0,0,0,1
+Native categories,6,4,0,6,16
+Native categories + missing flags,5,4,1,6,16
+Ordinal scores + off-scale flags,4,3,2,2,11

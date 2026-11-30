@@ -1,0 +1,22 @@
+Outer fold 1/5: 3840 parent fitting rows; 960 held out
+  36 base fits complete; 45.9s elapsed
+Outer fold 2/5: 3840 parent fitting rows; 960 held out
+  72 base fits complete; 87.5s elapsed
+Outer fold 3/5: 3840 parent fitting rows; 960 held out
+  108 base fits complete; 129.3s elapsed
+Outer fold 4/5: 3840 parent fitting rows; 960 held out
+  144 base fits complete; 170.6s elapsed
+Outer fold 5/5: 3840 parent fitting rows; 960 held out
+  180 base fits complete; 213.0s elapsed
+                candidate  tp  fp  risk_tp  risk_fp  risk_average_precision  risk_brier_score
+                  ebm_all 822 711       43       30                0.360847          0.101650
+              ebm_lambda5 817 708       38       27                0.360568          0.101599
+              ebm_weight4 823 705       44       24                0.372651          0.100616
+      ebm_lambda5_weight4 828 712       49       31                0.373329          0.100708
+         ebm_passers_only 821 706       42       25                0.368261          0.101077
+ebm_ratios_instead_of_raw 818 708       39       27                0.365104          0.101246
+             logistic_all 829 706       50       25                0.373760          0.103003
+         logistic_weight4 823 704       44       23                0.377736          0.100942
+    logistic_passers_only 819 710       40       29                0.376320          0.100403
+               rule_alone 779 681        0        0                0.130560          0.115936
+Completed development study; no saved predictor or app was replaced.

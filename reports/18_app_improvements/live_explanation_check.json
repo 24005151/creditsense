@@ -1,0 +1,106 @@
+{
+  "software_check": "live EBM SHAP execution and exact reconstruction",
+  "package_versions": {
+    "shap": "0.54.1",
+    "interpret-core": "0.7.8",
+    "scikit-learn": "1.7.2"
+  },
+  "actual_shap_library_calls": [
+    {
+      "implementation": "shap.explainers._additive.AdditiveExplainer",
+      "input_shape": [
+        1,
+        48
+      ],
+      "background_shape": [
+        4800,
+        48
+      ]
+    },
+    {
+      "implementation": "shap.explainers._additive.AdditiveExplainer",
+      "input_shape": [
+        1,
+        48
+      ],
+      "background_shape": [
+        4800,
+        48
+      ]
+    },
+    {
+      "implementation": "shap.explainers._additive.AdditiveExplainer",
+      "input_shape": [
+        1,
+        48
+      ],
+      "background_shape": [
+        4800,
+        48
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "example": "Declined example",
+      "method": "shap_additive_interventional_transformed_inputs",
+      "background_rows": 4800,
+      "native_baseline_log_odds": -1.4770692286141907,
+      "shap_baseline_log_odds": -1.4770692286112372,
+      "shap_values_sum_log_odds": 1.8478001950363705,
+      "reconstructed_log_odds": 0.37073096642513326,
+      "model_log_odds": 0.3707309664154643,
+      "absolute_log_odds_residual": 9.668932321460488e-12,
+      "predicted_probability": 0.5916355938739561,
+      "cutoff": 0.5499752098111433,
+      "model_recommendation": "Declined",
+      "application_status": "Awaiting staff review"
+    },
+    {
+      "example": "Approved example",
+      "method": "shap_additive_interventional_transformed_inputs",
+      "background_rows": 4800,
+      "native_baseline_log_odds": -1.4770692286141907,
+      "shap_baseline_log_odds": -1.4770692286112372,
+      "shap_values_sum_log_odds": 1.1549057571924184,
+      "reconstructed_log_odds": -0.32216347141881885,
+      "model_log_odds": -0.32216347142848734,
+      "absolute_log_odds_residual": 9.668488232250638e-12,
+      "predicted_probability": 0.4201485839606498,
+      "cutoff": 0.5499752098111433,
+      "model_recommendation": "Approved",
+      "application_status": "Approved"
+    },
+    {
+      "example": "Development false flag",
+      "method": "shap_additive_interventional_transformed_inputs",
+      "background_rows": 4800,
+      "native_baseline_log_odds": -1.4770692286141907,
+      "shap_baseline_log_odds": -1.4770692286112372,
+      "shap_values_sum_log_odds": 1.6994061421683315,
+      "reconstructed_log_odds": 0.22233691355709428,
+      "model_log_odds": 0.22233691354742335,
+      "absolute_log_odds_residual": 9.670930722904814e-12,
+      "predicted_probability": 0.5553563768215575,
+      "cutoff": 0.5499752098111433,
+      "model_recommendation": "Declined",
+      "application_status": "Awaiting staff review"
+    }
+  ],
+  "artifact_sha256_before": {
+    "models/ebm_final.joblib": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+    "models/ebm_seed_checks.joblib": "c73f0f288f5f0244eabc863a7cfc73a67f38786ebae7f98ba9afb595e0296d62",
+    "models/ebm_final_shap_reference.npz": "39ff8129a600d7c6a4e2b077c04ec73d8012dfe8a91463fb9d11585db0cf1247",
+    "reports/14_final_model/final_model_policy.json": "f5a45c706c0bbda31d5e1f4fb564d52d9a8f22023edfcd8bde8ae1ec2bc3a5f1"
+  },
+  "artifact_sha256_after": {
+    "models/ebm_final.joblib": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+    "models/ebm_seed_checks.joblib": "c73f0f288f5f0244eabc863a7cfc73a67f38786ebae7f98ba9afb595e0296d62",
+    "models/ebm_final_shap_reference.npz": "39ff8129a600d7c6a4e2b077c04ec73d8012dfe8a91463fb9d11585db0cf1247",
+    "reports/14_final_model/final_model_policy.json": "f5a45c706c0bbda31d5e1f4fb564d52d9a8f22023edfcd8bde8ae1ec2bc3a5f1"
+  },
+  "artifact_bytes_unchanged": true,
+  "csv_reads_blocked": true,
+  "predictor_fitting_blocked": true,
+  "reserved_performance_evaluated": false
+}

@@ -1,0 +1,304 @@
+{
+  "cutoffs_changed": false,
+  "evaluated_at_utc": "2026-11-26T11:30:28.239274+00:00",
+  "limitations": [
+    "Synthetic random held-out records do not establish real-world or temporal generalisation.",
+    "Development model selection reused one sample; the reserved assessment is a single final snapshot.",
+    "The development five-per-cent false-positive allowance is not a reserved or future guarantee.",
+    "Comparators retain their own predeclared cut-offs; their held-out false-positive rates may differ.",
+    "Intervals condition on this fitted model and frozen choices; they omit fitting and dataset-generation uncertainty.",
+    "Group and risk-band comparisons are descriptive, unadjusted for multiplicity; small class counts are inconclusive.",
+    "A recorded non-default within 24 months is not proof of full repayment or suitability for credit.",
+    "Referral coverage does not establish reviewer decisions or corrected errors.",
+    "Meridian's actual legacy rules and outcomes are unavailable, so superiority to that system is unmeasured."
+  ],
+  "model_selection_changed": false,
+  "models": {
+    "logistic_comparator": {
+      "accuracy": 0.7958333333333333,
+      "applicants": 1200,
+      "average_precision": 0.6149901023680384,
+      "brier_score": 0.14248921094040645,
+      "cutoff": 0.557535462,
+      "decline_rate": 0.14166666666666666,
+      "declined": 170,
+      "default_rate": 0.25583333333333336,
+      "defaults": 307,
+      "false_negative_rate": 0.6221498371335505,
+      "false_positive_rate": 0.060470324748040316,
+      "fn": 191,
+      "fp": 54,
+      "log_loss": 0.44797965583774785,
+      "non_defaults": 893,
+      "precision": 0.6823529411764706,
+      "rate_intervals": {
+        "accuracy": {
+          "denominator": 1200,
+          "events": 955,
+          "lower": 0.7720995649959038,
+          "upper": 0.8176790929808112
+        },
+        "decline_rate": {
+          "denominator": 1200,
+          "events": 170,
+          "lower": 0.12307880679953023,
+          "upper": 0.16254141029909644
+        },
+        "default_rate": {
+          "denominator": 1200,
+          "events": 307,
+          "lower": 0.231952417239258,
+          "upper": 0.28127252138841086
+        },
+        "false_negative_rate": {
+          "denominator": 307,
+          "events": 191,
+          "lower": 0.5667194956789601,
+          "upper": 0.6745610602820871
+        },
+        "false_positive_rate": {
+          "denominator": 893,
+          "events": 54,
+          "lower": 0.046640063696301096,
+          "upper": 0.07806587816298871
+        },
+        "precision": {
+          "denominator": 170,
+          "events": 116,
+          "lower": 0.6089994541492108,
+          "upper": 0.7476473458753385
+        },
+        "recall": {
+          "denominator": 307,
+          "events": 116,
+          "lower": 0.32543893971791293,
+          "upper": 0.4332805043210399
+        },
+        "specificity": {
+          "denominator": 893,
+          "events": 839,
+          "lower": 0.9219341218370113,
+          "upper": 0.953359936303699
+        }
+      },
+      "recall": 0.3778501628664495,
+      "roc_auc": 0.8120342439020831,
+      "specificity": 0.9395296752519597,
+      "tn": 839,
+      "tp": 116
+    },
+    "majority_reference": {
+      "accuracy": 0.7441666666666666,
+      "applicants": 1200,
+      "average_precision": 0.25583333333333336,
+      "brier_score": 0.19038281250000003,
+      "cutoff": 0.5,
+      "decline_rate": 0.0,
+      "declined": 0,
+      "default_rate": 0.25583333333333336,
+      "defaults": 307,
+      "false_negative_rate": 1.0,
+      "false_positive_rate": 0.0,
+      "fn": 307,
+      "fp": 0,
+      "log_loss": 0.5686538960278817,
+      "non_defaults": 893,
+      "precision": null,
+      "rate_intervals": {
+        "accuracy": {
+          "denominator": 1200,
+          "events": 893,
+          "lower": 0.718727478611589,
+          "upper": 0.7680475827607419
+        },
+        "decline_rate": {
+          "denominator": 1200,
+          "events": 0,
+          "lower": 0.0,
+          "upper": 0.0031910006027349217
+        },
+        "default_rate": {
+          "denominator": 1200,
+          "events": 307,
+          "lower": 0.231952417239258,
+          "upper": 0.28127252138841086
+        },
+        "false_negative_rate": {
+          "denominator": 307,
+          "events": 307,
+          "lower": 0.9876417424005526,
+          "upper": 0.9999999999999998
+        },
+        "false_positive_rate": {
+          "denominator": 893,
+          "events": 0,
+          "lower": 0.0,
+          "upper": 0.0042833198475742485
+        },
+        "precision": {
+          "denominator": 0,
+          "events": 0,
+          "lower": null,
+          "upper": null
+        },
+        "recall": {
+          "denominator": 307,
+          "events": 0,
+          "lower": 0.0,
+          "upper": 0.012358257599447283
+        },
+        "specificity": {
+          "denominator": 893,
+          "events": 893,
+          "lower": 0.9957166801524256,
+          "upper": 0.9999999999999999
+        }
+      },
+      "recall": 0.0,
+      "roc_auc": 0.5,
+      "specificity": 1.0,
+      "tn": 893,
+      "tp": 0
+    },
+    "selected_ebm": {
+      "accuracy": 0.8116666666666666,
+      "applicants": 1200,
+      "average_precision": 0.6567917508865248,
+      "brier_score": 0.1352264570238534,
+      "cutoff": 0.5499752098111433,
+      "decline_rate": 0.14916666666666667,
+      "declined": 179,
+      "default_rate": 0.25583333333333336,
+      "defaults": 307,
+      "false_negative_rate": 0.5765472312703583,
+      "false_positive_rate": 0.054871220604703244,
+      "fn": 177,
+      "fp": 49,
+      "log_loss": 0.4259468778280441,
+      "non_defaults": 893,
+      "precision": 0.7262569832402235,
+      "rate_intervals": {
+        "accuracy": {
+          "denominator": 1200,
+          "events": 974,
+          "lower": 0.7885638173462818,
+          "upper": 0.83278045894468
+        },
+        "decline_rate": {
+          "denominator": 1200,
+          "events": 179,
+          "lower": 0.13013072405022044,
+          "upper": 0.17044162803936522
+        },
+        "default_rate": {
+          "denominator": 1200,
+          "events": 307,
+          "lower": 0.231952417239258,
+          "upper": 0.28127252138841086
+        },
+        "false_negative_rate": {
+          "denominator": 307,
+          "events": 177,
+          "lower": 0.5206644922237497,
+          "upper": 0.6305379895118398
+        },
+        "false_positive_rate": {
+          "denominator": 893,
+          "events": 49,
+          "lower": 0.04175221195081992,
+          "upper": 0.07180348712960731
+        },
+        "precision": {
+          "denominator": 179,
+          "events": 130,
+          "lower": 0.6566997900555958,
+          "upper": 0.7863069575520882
+        },
+        "recall": {
+          "denominator": 307,
+          "events": 130,
+          "lower": 0.36946201048816013,
+          "upper": 0.4793355077762503
+        },
+        "specificity": {
+          "denominator": 893,
+          "events": 844,
+          "lower": 0.9281965128703926,
+          "upper": 0.95824778804918
+        }
+      },
+      "recall": 0.4234527687296417,
+      "roc_auc": 0.8251219218605805,
+      "specificity": 0.9451287793952967,
+      "tn": 844,
+      "tp": 130
+    }
+  },
+  "predictor_refitted": false,
+  "review_coverage": {
+    "applicants": 1200,
+    "correct_approvals": 844,
+    "declines": 179,
+    "defaults": 307,
+    "defaults_reviewed": 72,
+    "detected_defaults": 130,
+    "false_flags": 49,
+    "false_flags_reviewed": 33,
+    "false_negative_rate": 0.5765472312703583,
+    "false_positive_rate": 0.054871220604703244,
+    "fnr_lower": 0.5206644922237497,
+    "fnr_upper": 0.6305379895118398,
+    "fpr_lower": 0.04175221195081992,
+    "fpr_upper": 0.07180348712960731,
+    "missed_defaults": 177,
+    "non_defaults": 893,
+    "review_coverage": 0.5865921787709497,
+    "reviewed": 105,
+    "small_group": false,
+    "staff_outcomes_measured": false
+  },
+  "schema_version": 1,
+  "scope": "once-only reserved synthetic hold-out",
+  "selected_group_gaps": [
+    {
+      "attribute": "sex",
+      "difference": 0.00803782505910166,
+      "first": "Female",
+      "lower": -0.022255113760724875,
+      "metric": "false_positive_rate",
+      "second": "Male",
+      "small_group": false,
+      "upper": 0.039421007621409085
+    },
+    {
+      "attribute": "sex",
+      "difference": -0.0258605998636674,
+      "first": "Female",
+      "lower": -0.13454044479474728,
+      "metric": "false_negative_rate",
+      "second": "Male",
+      "small_group": false,
+      "upper": 0.08418030297854823
+    },
+    {
+      "attribute": "housing_status",
+      "difference": 0.0825032141106394,
+      "first": "Renting",
+      "lower": 0.04670506842965911,
+      "metric": "false_positive_rate",
+      "second": "Mortgage",
+      "small_group": true,
+      "upper": 0.1194105564407783
+    },
+    {
+      "attribute": "housing_status",
+      "difference": -0.322943722943723,
+      "first": "Renting",
+      "lower": -0.43246236453877895,
+      "metric": "false_negative_rate",
+      "second": "Mortgage",
+      "small_group": true,
+      "upper": -0.16968762255090683
+    }
+  ]
+}

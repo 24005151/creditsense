@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-27",
+  "software_tests": {
+    "passed": 481,
+    "warnings": 1,
+    "seconds": 85.83,
+    "output": "software-tests.txt"
+  },
+  "final_app_checks": {
+    "passed": 56,
+    "output": "final-app-tests.txt"
+  },
+  "http_api_cases": 7,
+  "native_browser_captures": 6,
+  "frozen_predictor_changed": false,
+  "frozen_cutoff_changed": false,
+  "reserved_predictive_evaluation_rerun": false,
+  "original_venv_preserved": true,
+  "new_policy_validation": "Development saved-OOF consequences only; no independent final estimate",
+  "files_sha256": {
+    "reports/22_feedback/global_shap.json": "be76ce2f0539e013a20b074ea2dab54c05922e0d9efcec917f965fe326048f7f",
+    "reports/22_feedback/final-app-tests.txt": "e632c81a2d56b71ca39386a073a556b570b4ce16afb6739688d75ed2406f9b99",
+    "reports/22_feedback/global_shap.csv": "c587a10fe34e8df11a5a86565e617dd1656be63db2f7c03e6b52c840e4b244ba",
+    "reports/22_feedback/live_api_check.json": "b5a9ec36f3ba576a676619f9f1800884a554658e4a04d933cdeef13c3e310adc",
+    "reports/22_feedback/feedback_changes.md": "da03df317a7ded5bafc008143051dd60a95bd36e0e9363bbffd0eef7d1cf2f20",
+    "reports/22_feedback/income_13k_million_loan_12m-notice.txt": "2aeb20c57ca8763dd733cc03da1a7fbd45209a44d3f4d6f800ab6c8741aa83eb",
+    "reports/22_feedback/approved-notice.txt": "a4e01b1e1303bbc92677e3fb40a990afac490cc65487ab58d6354e3d9e584c12",
+    "reports/22_feedback/model_declined-notice.txt": "565a6adeafb6c300f50c70986fa0cb2c9dc6532ea1f890065369581e9a3168ed",
+    "reports/22_feedback/income_13k_million_loan_72m-notice.txt": "86d03ec8f4b580289a800db2799dd5a01fd6ce9fac30c2d594ba98fba679d45a",
+    "reports/22_feedback/application_policy_development.json": "c15fb9967fb9b415e83af7fe38fe51f3c23eb26ec5eff8e58adc7e90c2041d7e",
+    "reports/22_feedback/recovered_approved-notice.txt": "a4e01b1e1303bbc92677e3fb40a990afac490cc65487ab58d6354e3d9e584c12",
+    "reports/22_feedback/application_policy_groups.csv": "79ffda56d1f76c05a998bf373efaf338fc0e14f029484ec3699451cb18aa2a65",
+    "reports/22_feedback/software-tests.txt": "f5691e070918ca18f148165161bdcdc583cabf4eeb14ada6ad03ebbb35fafd83",
+    "reports/22_feedback/global_shap.png": "4a178b4655ef8371a85a58dd221a866f09bc38647bb4ccfea432c0e6c11ff53e",
+    "reports/22_feedback/application_policy_intersections.csv": "3b982737d08f80320c8285228b980df415b5e6ef9bf223c90f790ffd45b34a0e",
+    "reports/22_feedback/application_policy_development.md": "8cfb2137181ac6baa4b88221a170eb343572fa10b07ec7b6d93748100a12a752",
+    "reports/22_feedback/browser-evidence/03-approved-waterfall.png": "562b35d6a1a72c70bd4d65dcb61242ff3599fcd362fcb63be4728a4547bbdbd6",
+    "reports/22_feedback/browser-evidence/02-approved-calculation.png": "ffeb37d4777a6d41807ff514b25f7ad47d9ba420930b17624f3d98a624a4b039",
+    "reports/22_feedback/browser-evidence/04-approved-lime.png": "4b58cba12626fa533dada183ad64595d0757356c33fd48cbab1352275a9d3b72",
+    "reports/22_feedback/browser-evidence/06-excessive-loan-declined.png": "1cd801b71e3da31e99d0b0667774064cac17b6aa5de312d1cee09c9d0800a935",
+    "reports/22_feedback/browser-evidence/05-global-shap.png": "300b6eb22277ee83e66fae1a0c10b0d998fd708eb9f8bd278fb33613241b365f",
+    "reports/22_feedback/browser-evidence/01-approved-notice.png": "b02729c4d93b7dfc7704ef886cd95fa3d4c8cfcb4af21c706a230a763c771b34",
+    "reports/22_feedback/affordability_examples/regression_examples.json": "d386218848b68b37df609d076f80ed6ffe125316715d71d7f9f776ba60abc4b8",
+    "reports/22_feedback/affordability_examples/regression_examples.md": "467ba89c208caa814ab6d2a30e338d3c4970847ea260b6a716a8804e226f34ad"
+  }
+}

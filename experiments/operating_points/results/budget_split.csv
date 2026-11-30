@@ -1,0 +1,9 @@
+rule,false_flag_cap,rule_alone_false_flags,feasible,cutoff,caught,false_flags,renters_fpr,mortgage_fpr,approved_with_cost_ratio_at_least_1
+none (model only),178,0,True,0.5499752098111433,511.0,178.0,0.09771309771309772,0.014634146341463415,825.0
+declared costs at least 3.0 x income,178,6,True,0.5528012680368741,509.0,178.0,0.09702009702009702,0.014634146341463415,826.0
+declared costs at least 2.0 x income,178,44,True,0.5722750597427188,496.0,178.0,0.10048510048510048,0.013008130081300813,834.0
+declared costs at least 1.5 x income,178,114,True,0.6200559313124716,485.0,178.0,0.10602910602910603,0.00894308943089431,832.0
+declared costs at least 1.25 x income,178,240,False,,,,,,
+declared costs at least 1.15 x income,178,338,False,,,,,,
+declared costs at least 1.0 x income,178,681,False,,,,,,
+monthly principal alone at least income,178,0,True,0.5499752098111433,511.0,178.0,0.09771309771309772,0.014634146341463415,825.0

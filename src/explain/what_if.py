@@ -37,7 +37,7 @@ def _largest_passing_amount(pipeline, frame, column, lower, cutoff):
         return None
     passing, failing = float(lower), current
     for _ in range(SEARCH_STEPS):
-        middle = (passing + failing) / 2
+        middle = passing + (failing - passing) / 2
         if _risk(pipeline, frame, column, middle) < cutoff:
             passing = middle
         else:

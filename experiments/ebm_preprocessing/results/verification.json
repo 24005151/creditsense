@@ -1,0 +1,33 @@
+{
+  "checked_utc": "2026-11-27T14:43:17.737803+00:00",
+  "passed": true,
+  "fit_events_checked": 120,
+  "inner_prediction_rows_checked": 19200,
+  "inner_probability_values_checked": 115200,
+  "outer_prediction_rows_checked": 28800,
+  "cutoffs_reconstructed": 90,
+  "summary_rows_checked": 36,
+  "fold_rows_checked": 180,
+  "group_rows_checked": 684,
+  "stress_rows_checked": 1890,
+  "source_hashes_match": true,
+  "protocol_hash_matches": true,
+  "protected_hashes_match": true,
+  "csv_reads": [
+    "data/processed/train.csv",
+    "experiments/ebm_preprocessing/results/oof_predictions.csv",
+    "experiments/ebm_preprocessing/results/inner_oof_predictions.csv",
+    "experiments/ebm_preprocessing/results/fit_events.csv",
+    "experiments/ebm_preprocessing/results/inner_thresholds.csv",
+    "experiments/ebm_preprocessing/results/summary.csv",
+    "experiments/ebm_preprocessing/results/fold_metrics.csv",
+    "experiments/ebm_preprocessing/results/group_metrics.csv",
+    "experiments/ebm_preprocessing/results/stress_results.csv"
+  ],
+  "predictor_fitted": false,
+  "reserved_input_read": false,
+  "live_app_changed": false,
+  "fitting_warning_rows": 20,
+  "scope": "Independent post-run reconstruction of folds, fitting medians, inner cut-offs, saved metrics and stress policy decisions. No model fitting.",
+  "limitation": "Saved probability values are not recomputed from fitted models; a training rerun is needed to reproduce the fitted estimators themselves."
+}

@@ -1,0 +1,51 @@
+{
+  "constraint": "monotone directions applied after fitting, exactly as for the final model",
+  "control_ebm_parameters": {
+    "early_stopping_rounds": 50,
+    "inner_bags": 0,
+    "interactions": 0,
+    "learning_rate": 0.02,
+    "max_rounds": 5000,
+    "n_jobs": 1,
+    "outer_bags": 8,
+    "random_state": 42
+  },
+  "control_must_reproduce": {
+    "column": "ebm_affordability_monotone_probability",
+    "file": "experiments/affordability_monotone/results/oof_predictions.csv",
+    "max_abs_difference": 1e-06
+  },
+  "cutoffs_chosen": false,
+  "decision_rule": {
+    "max_mean_brier_change": 0.0,
+    "min_folds_with_higher_average_precision": 4,
+    "min_mean_average_precision_gain": 0.005,
+    "otherwise": "keep the existing model"
+  },
+  "fold_seed": 42,
+  "metrics": [
+    "average_precision",
+    "roc_auc",
+    "brier_score",
+    "log_loss"
+  ],
+  "outer_folds": 5,
+  "purpose": "Test whether one EBM setting at a time improves the final model's ranking on development data.",
+  "reserved_test_used": false,
+  "series": "ebm_affordability",
+  "variants": {
+    "coarser_bins": {
+      "max_bins": 64
+    },
+    "control": {},
+    "larger_leaves": {
+      "min_samples_leaf": 20
+    },
+    "more_bags": {
+      "outer_bags": 32
+    },
+    "slower_learning": {
+      "learning_rate": 0.01
+    }
+  }
+}

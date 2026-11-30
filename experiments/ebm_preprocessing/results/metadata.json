@@ -1,0 +1,28 @@
+{
+  "completed_utc": "2026-11-27T14:41:56.674473+00:00",
+  "elapsed_seconds": 189.32636037500197,
+  "rows": 4800,
+  "defaults": 1226,
+  "non_defaults": 3574,
+  "fits": 120,
+  "variants": 6,
+  "csv_reads": [
+    "data/processed/train.csv",
+    "experiments/income_loan_followup/results/oof_predictions.csv"
+  ],
+  "baseline_max_probability_error": 0.0,
+  "baseline_decisions_match_previous_study": true,
+  "live_app_changed": false,
+  "reserved_test_used": false,
+  "source_hashes_recorded_before_fit": true,
+  "package_versions": {
+    "scikit-learn": "1.7.2",
+    "interpret-core": "0.7.8",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6"
+  },
+  "sources": {
+    "EBM": "https://interpret.ml/docs/python/api/ExplainableBoostingClassifier.html",
+    "imputation": "https://scikit-learn.org/1.7/modules/impute.html"
+  }
+}

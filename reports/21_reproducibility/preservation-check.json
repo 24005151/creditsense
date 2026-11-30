@@ -1,0 +1,10 @@
+{
+  "original_environment_preserved": true,
+  "original_package_count": 102,
+  "original_python_sha256_unchanged": true,
+  "original_venv_configuration_unchanged": true,
+  "git_head_unchanged": "95e376edd20b351c478677385a746833588d083b",
+  "stage_only_change_before_integration": "notebooks/01_eda.ipynb",
+  "frozen_files_verified": 19,
+  "reserved_predictive_evaluation_repeated": false
+}

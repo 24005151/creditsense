@@ -1,0 +1,26 @@
+{
+  "development_reserved_id_overlap": 0,
+  "input_and_decision_hashes_unchanged": true,
+  "model_and_policy_unchanged": true,
+  "outputs_sha256": {
+    "calibration.csv": "e8cfb5903416668b1b9414b8e91b4c00bc9f405f8cfb620e8135a1a418d69d30",
+    "final_test_predictions.csv": "6ce762ff841fcca04eb1abb8472fe2d85f80f5ee8e2d396d52a5644e77f2f4a6",
+    "group_metrics.csv": "cc79528f0566dc86750034a86b4cbaf472da4f123a067460bff5e93d50571136",
+    "intersectional_errors.csv": "4c0994d68632fbb3304bd543949930c2dad74a5586354fd7aa196083fc3a8304",
+    "metrics.json": "ab68a26151c91306e7d18f2d7a50ac8b8ab76bcf85eaf937c9e2298a08ceef5f",
+    "review_coverage_by_group.csv": "c4216195bad709465071c52fd396d0869eda08600acbc8d11a96194a49589812",
+    "selected_group_calibration.csv": "97735aaf512152c15a626f25009ca351976723558d70478161d9dc1279eece39"
+  },
+  "privacy": "Synthetic applicant-level ledger retained locally; no real people or external transmissions.",
+  "protocol_sha256": "38b24868d867428108c40d21123bbdfa8a28ece66c51645fd38d75eb1c5ce326",
+  "reserved_rows": 1200,
+  "versions": {
+    "interpret-core": "0.7.8",
+    "joblib": "1.6.0",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "python": "3.12.2",
+    "scikit-learn": "1.7.2",
+    "shap": "0.54.1"
+  }
+}

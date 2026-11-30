@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-27",
+  "source_project": "$PROJECT_ROOT",
+  "images": [
+    {
+      "file": "11-current-policy-fairness.jpg",
+      "caption": "Current combined-policy development audit: 810 detected defaults, 704 false flags, FPR 19.70%, recall 66.07%, group denominators and small-class warnings.",
+      "width": 2648,
+      "height": 1780,
+      "sha256": "b15f58b38ec758e2673a91187c91514e02a6eed19e1ecae306daa75ab83b4716",
+      "format": "JPEG",
+      "visually_checked": true
+    },
+    {
+      "file": "12-invalid-income-field.jpg",
+      "caption": "The app rejects zero income and displays a message beside the income field. The guidance identifies gross yearly income before tax.",
+      "width": 2648,
+      "height": 1780,
+      "sha256": "e23ef606e827481a5677f9501d98fec2c5f863eb8775360c263baf3a3e592137",
+      "format": "JPEG",
+      "visually_checked": true
+    }
+  ],
+  "test_runs": {
+    "full-tests-terminal.txt": 481,
+    "repayment-tests-terminal.txt": 9,
+    "workflow-tests-terminal.txt": 7,
+    "explanation-tests-terminal.txt": 31
+  },
+  "project_files_unchanged_verified": 341,
+  "github_uploaded": false,
+  "image_pixels_edited": false
+}

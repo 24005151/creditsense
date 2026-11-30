@@ -1,0 +1,15 @@
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Executing notebook cell 2/12
+Executing notebook cell 3/12
+Executing notebook cell 4/12
+Executing notebook cell 5/12
+Executing notebook cell 6/12
+Executing notebook cell 7/12
+Executing notebook cell 8/12
+Executing notebook cell 9/12
+Executing notebook cell 10/12
+Executing notebook cell 11/12
+EDA passed: 10 code cells; 2 actual plot outputs.
+Kernel: <verification-root>/venv/bin/python
+CSV access: development train.csv and data dictionary only; frozen files unchanged.
+Receipt: <verification-root>/evidence/eda-execution.json

@@ -1,0 +1,18 @@
+Outer fold 1/5: 3840 fitting rows; 960 held out
+  Completed: 24 fits; 38.0s elapsed
+Outer fold 2/5: 3840 fitting rows; 960 held out
+  Completed: 48 fits; 74.9s elapsed
+Outer fold 3/5: 3840 fitting rows; 960 held out
+  Completed: 72 fits; 112.2s elapsed
+Outer fold 4/5: 3840 fitting rows; 960 held out
+  Completed: 96 fits; 149.6s elapsed
+Outer fold 5/5: 3840 fitting rows; 960 held out
+  Completed: 120 fits; 188.3s elapsed
+              candidate  tp  fp  fn  average_precision  brier_score
+               baseline 822 711 404           0.678804     0.130023
+          missing_flags 822 711 404           0.677533     0.130309
+         native_missing 822 710 404           0.678099     0.130212
+      native_categories 816 709 410           0.678373     0.129965
+native_categories_flags 817 710 409           0.678768     0.130098
+           ordinal_both 822 710 404           0.678029     0.130076
+Complete: 120 development fits; app, model and cut-off unchanged.

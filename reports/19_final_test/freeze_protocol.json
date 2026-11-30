@@ -1,0 +1,253 @@
+{
+  "after_evaluation": "Keep the frozen choice unchanged. Any later tuning needs new independent validation.",
+  "artifact_sha256": {
+    "models/ebm_final.joblib": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+    "models/ebm_final_shap_reference.npz": "39ff8129a600d7c6a4e2b077c04ec73d8012dfe8a91463fb9d11585db0cf1247",
+    "models/ebm_seed_checks.joblib": "c73f0f288f5f0244eabc863a7cfc73a67f38786ebae7f98ba9afb595e0296d62",
+    "models/logistic_baseline.joblib": "6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38",
+    "reports/06_false_flags/false_flag_policy.json": "88452bfadd2302415dff6f69cd6c5a3a739b6dd48264babb56efe19a6caf24cd",
+    "reports/14_final_model/final_model_policy.json": "f5a45c706c0bbda31d5e1f4fb564d52d9a8f22023edfcd8bde8ae1ec2bc3a5f1"
+  },
+  "audit_attributes": [
+    "age_years",
+    "sex",
+    "marital_status",
+    "residency_status",
+    "housing_status"
+  ],
+  "calibration_edges": [
+    0.0,
+    0.1,
+    0.2,
+    0.30000000000000004,
+    0.4,
+    0.5,
+    0.6000000000000001,
+    0.7000000000000001,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "constraint": {
+    "interactions": 0,
+    "monotone_terms": {
+      "annual_income_gbp": {
+        "direction": "decreasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "debt_to_annual_income": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "existing_debt_gbp": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "expenses_to_monthly_income": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "loan_amount_gbp": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "monthly_expenses_gbp": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "num_late_payments_24m": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "repayment_to_monthly_income": {
+        "direction": "increasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      },
+      "savings_balance_gbp": {
+        "direction": "decreasing",
+        "direction_changes": 0,
+        "follows_direction": true
+      }
+    },
+    "passed": true,
+    "single_input_terms": true,
+    "terms": 48
+  },
+  "decision_rule": "probability >= each model's previously fixed cut-off",
+  "development_default_prior": 0.2554166666666667,
+  "development_file": "$PROJECT_ROOT/data/processed/train.csv",
+  "development_rows": 4800,
+  "development_sha256": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+  "expected_reserved_rows": 1200,
+  "exploratory_intersection": [
+    "sex",
+    "housing_status"
+  ],
+  "fitted_preprocessing_fingerprint": "3aad52543a4466cbb458eb346e1accea",
+  "frozen_at_utc": "2026-11-26T11:29:45.318441+00:00",
+  "input_columns": [
+    "num_dependents",
+    "months_in_current_job",
+    "annual_income_gbp",
+    "monthly_expenses_gbp",
+    "years_at_current_address",
+    "existing_debt_gbp",
+    "num_existing_credit_lines",
+    "num_late_payments_24m",
+    "savings_balance_gbp",
+    "loan_amount_gbp",
+    "loan_term_months",
+    "has_savings_account",
+    "has_guarantor",
+    "previous_application_declined",
+    "region",
+    "employment_status",
+    "credit_history",
+    "checking_account_status",
+    "loan_purpose",
+    "application_channel"
+  ],
+  "intervals": "95% Wilson binomial intervals for rates; Newcombe differences; fixed model and cut-off",
+  "limitations": [
+    "Synthetic random held-out records do not establish real-world or temporal generalisation.",
+    "Development model selection reused one sample; the reserved assessment is a single final snapshot.",
+    "The development five-per-cent false-positive allowance is not a reserved or future guarantee.",
+    "Comparators retain their own predeclared cut-offs; their held-out false-positive rates may differ.",
+    "Intervals condition on this fitted model and frozen choices; they omit fitting and dataset-generation uncertainty.",
+    "Group and risk-band comparisons are descriptive, unadjusted for multiplicity; small class counts are inconclusive.",
+    "A recorded non-default within 24 months is not proof of full repayment or suitability for credit.",
+    "Referral coverage does not establish reviewer decisions or corrected errors.",
+    "Meridian's actual legacy rules and outcomes are unavailable, so superiority to that system is unmeasured."
+  ],
+  "minimum_per_class": 50,
+  "models": {
+    "logistic_comparator": {
+      "cutoff": 0.557535462,
+      "model_file": "models/logistic_baseline.joblib",
+      "model_sha256": "6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38",
+      "policy_file": "reports/06_false_flags/false_flag_policy.json"
+    },
+    "majority_reference": {
+      "constant_probability": 0.2554166666666667,
+      "cutoff": 0.5,
+      "majority_class": 0
+    },
+    "selected_ebm": {
+      "cutoff": 0.5499752098111433,
+      "model_file": "models/ebm_final.joblib",
+      "model_sha256": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+      "policy_file": "reports/14_final_model/final_model_policy.json"
+    }
+  },
+  "no_fitting": true,
+  "no_threshold_tuning": true,
+  "planned_classification_metrics": [
+    "tp",
+    "fp",
+    "fn",
+    "tn",
+    "precision",
+    "recall",
+    "specificity",
+    "false_positive_rate",
+    "false_negative_rate",
+    "accuracy",
+    "decline_rate"
+  ],
+  "planned_gaps": [
+    [
+      "sex",
+      "Female",
+      "Male"
+    ],
+    [
+      "housing_status",
+      "Renting",
+      "Mortgage"
+    ]
+  ],
+  "planned_probability_metrics": [
+    "roc_auc",
+    "average_precision",
+    "brier_score",
+    "log_loss"
+  ],
+  "prior_reserved_use": "Split-integrity checks inspected the file structurally; not used for fitting, model selection, cut-off tuning or predictive evaluation before this final assessment.",
+  "required_columns": [
+    "application_id",
+    "num_dependents",
+    "months_in_current_job",
+    "annual_income_gbp",
+    "monthly_expenses_gbp",
+    "years_at_current_address",
+    "existing_debt_gbp",
+    "num_existing_credit_lines",
+    "num_late_payments_24m",
+    "savings_balance_gbp",
+    "loan_amount_gbp",
+    "loan_term_months",
+    "has_savings_account",
+    "has_guarantor",
+    "previous_application_declined",
+    "region",
+    "employment_status",
+    "credit_history",
+    "checking_account_status",
+    "loan_purpose",
+    "application_channel",
+    "age_years",
+    "sex",
+    "marital_status",
+    "residency_status",
+    "housing_status",
+    "default_within_24m"
+  ],
+  "reserved_csv_parsed_at_freeze": false,
+  "reserved_file": "$PROJECT_ROOT/data/processed/test.csv",
+  "reserved_sha256": "13fc274ed05f5725b7cb7ca63801e77a2d3d1dafdb2325ddf19b796a81da6686",
+  "review_policy": {
+    "close_band_width": 0.1,
+    "employment_segments": [
+      "Unemployed",
+      "Zero-hours"
+    ],
+    "measured_outcomes": false
+  },
+  "root_at_freeze": "$PROJECT_ROOT",
+  "schema_version": 1,
+  "source_sha256": {
+    "src/core/config.py": "d897af2b470e452b4e1da48220f6f1ec76709d91e138040773d89d65742d104f",
+    "src/core/preprocessing.py": "d153983d17d1d87214a973595712c8d077e70c78b1636ed1495befd7caf051cd",
+    "src/explain/explain_ebm_shap.py": "696528ac6ec269ce4bdaecdf3c27898faa5263dbd64f71f51bfc0e8ed57d8099",
+    "src/model/assess_final.py": "d59d6c822c1d4fe16c4b113ddff6edd1da049a88153e06448304bbbaea317cce",
+    "src/model/final_model.py": "8480e43a2068ca424a0c31d46ffc59d8496875d3596bcec83a550ce42ef79653",
+    "src/model/review_policy.py": "c4a8f832f71c03a6b62bdec836fe73f43b8fd6c1944360a6d902461643532978",
+    "src/model/train_baseline.py": "95264206ea0675757f8ad3393a6139206382b8a29655994c733f67a501ae482d",
+    "src/model/train_final_model.py": "c10dc751d908e1ddbce9cd71bec3715d0dba0928d267e0d80c0490525e80defc",
+    "src/preprocessing.py": "dc4db0911d34289a60fd4ca406acc506543ffc6df2ab4339591d41857025e69f",
+    "src/studies/evaluate_final_test.py": "94abe455b2edabefaf3f70d9480689e848304fd150ea52e41a0934dafcecac44",
+    "src/studies/review_fairness_extensions.py": "5d157ab7c61bb659979a1a6f1cf40edbd523ff8419a10c6460af418dcc833c23",
+    "src/studies/review_threshold_options.py": "3c167a9266cad790e19ae07275b68693f49ebfd0ae17d7a83fff081010def927",
+    "src/studies/review_validation.py": "74a6b15c3586cca97f59c56d1aa3fa1333d20e667f81468b89e8bf24998a8e35"
+  },
+  "split_seed": 42,
+  "status": "frozen_before_final_predictive_evaluation",
+  "test_fraction": 0.2,
+  "versions": {
+    "interpret-core": "0.7.8",
+    "joblib": "1.6.0",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "python": "3.12.2",
+    "scikit-learn": "1.7.2",
+    "shap": "0.54.1"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "started_utc": "2026-11-27T19:19:43.018535+00:00",
+  "protocol_sha256": "90cba3d42c102fa0a81f35d16519b92ea2f2c8f5ff35e9a198ffe462f7c9a64b",
+  "source_sha256": {
+    "experiments/pipeline_followup/run.py": "754fdff9a3dee7ebe5f78f3ac3952e2e4142f277f2001fc935b7bb33656ce092",
+    "experiments/pipeline_followup/models.py": "c7cdd55077ec594234fba914b35713ad8a11ed9b75244d756a7f48afc3dc7053",
+    "experiments/pipeline_followup/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "src/core/preprocessing.py": "d153983d17d1d87214a973595712c8d077e70c78b1636ed1495befd7caf051cd",
+    "src/model/final_model.py": "8480e43a2068ca424a0c31d46ffc59d8496875d3596bcec83a550ce42ef79653",
+    "src/model/application_policy.py": "490ae0707b68e8950422f5fd0f59b43e2436a00f7f9acc2163e67080fc6c2520",
+    "src/model/train_final_model.py": "5acdddfb5782be9f3d02ec2cf84ba4f2fe1e3a05b74c79e75b4a1849b22960c0",
+    "src/studies/review_validation.py": "74a6b15c3586cca97f59c56d1aa3fa1333d20e667f81468b89e8bf24998a8e35",
+    "experiments/income_loan_followup/models.py": "96003185e886f16c747c31fc1d650fe01a81f936efbc7a4e0a0b26d8f762abb3"
+  },
+  "protected_sha256": {
+    "models/ebm_final_lime_reference.json": "33f6b274af62468da86662aea7fb1f9c3da26c54f0b30ce0a781877b6591b69e",
+    "models/logistic_baseline_shap_reference.json": "9de3ad6890de92b204b96030f3fd4777265c92c10d2014c1ec0c6c8e039e67ab",
+    "models/logistic_baseline.joblib": "6c6dfd6ff19a7133910edca42ae95a8961c2c10d6ee7ae8850b397fe81bd6f38",
+    "models/ebm_final_shap_reference.npz": "39ff8129a600d7c6a4e2b077c04ec73d8012dfe8a91463fb9d11585db0cf1247",
+    "models/logistic_baseline_lime_reference.json": "b6ee001e17af3a5ebc201b6d4d190abeae578e553594f10fc323f24e32a3709b",
+    "models/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "models/decision_tree_comparison.joblib": "919ef3edceec0eaa8690f126015a1ff3325e37931d5a6ea3c801e5045feb72f2",
+    "models/ebm_final.joblib": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+    "models/ebm_seed_checks.joblib": "c73f0f288f5f0244eabc863a7cfc73a67f38786ebae7f98ba9afb595e0296d62",
+    "reports/14_final_model/final_model_groups.csv": "f233c52ab8275e5cba2bd151eb36df21c3209d486fdbf72948e9f7d76dcb8f5b",
+    "reports/14_final_model/final_model.md": "e8c960516001ac48029caebf766ea56349b2c3433304e1973200687a68645e72",
+    "reports/14_final_model/final_model_oof_predictions.csv": "19fef52b93e05dd55558982002a298feaedf4687646b15654bf93ed541b5a31b",
+    "reports/14_final_model/final_model_metadata.json": "e2ac00ca34254ae8e96d95f6e72060201a8d3b2f8746c3d59f3d70ff3440cb3a",
+    "reports/14_final_model/final_model_policy.json": "f5a45c706c0bbda31d5e1f4fb564d52d9a8f22023edfcd8bde8ae1ec2bc3a5f1",
+    "data/processed/train.csv": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+    "data/raw/creditsense_data_dictionary.csv": "9628374bae06dc50bed7da1680c7e67b258434668a18b82eff66da8db841b06e"
+  },
+  "reserved_test_used": false
+}

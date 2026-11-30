@@ -1,0 +1,5 @@
+population,records,missing_savings,missing_address,either_missing
+all_non_defaults,3574,160,105,259
+model_false_flags,178,4,4,8
+model_added_false_flags,23,0,1,1
+repayment_rule_false_flags,681,23,19,41

@@ -1,0 +1,7 @@
+HTTP approved: 42.01%; ## Approved
+HTTP review: 59.16%; ## Awaiting staff review
+HTTP development-false-flag: 55.54%; ## Awaiting staff review
+HTTP invalid-zero-income: no score; ## Please check the application
+HTTP recovered-approved: 42.01%; ## Approved
+Passed 5 actual HTTP cases and 5 callback checks.
+CSV reads: 0; fitting attempts: 0; frozen model, cut-off and final-evaluation evidence unchanged.

@@ -1,0 +1,11 @@
+Your application to borrow £13,000 over 48 months is approved in this demonstration.
+
+These parts of your application supported the decision:
+- Your regular monthly spending (£2,000) compared with your income.
+- The amount you already owe (£5,000) compared with your yearly income (£32,000).
+
+If any information you entered is wrong, correct it and calculate again.
+
+The repayment check uses income before tax and excludes interest, fees and other commitments you have not entered. Passing it does not establish that the loan is affordable.
+
+This is a learning demonstration. No loan is offered or application sent.

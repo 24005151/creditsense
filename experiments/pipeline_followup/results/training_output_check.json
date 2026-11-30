@@ -1,0 +1,11 @@
+{
+  "existing_default_outputs_refused_before_csv_or_fitting": true,
+  "predictor_refitted": false,
+  "message": "Training outputs already exist: $PROJECT_ROOT/models/ebm_final.joblib, $PROJECT_ROOT/models/ebm_seed_checks.joblib, $PROJECT_ROOT/reports/14_final_model. Choose fresh --model-path and --report-dir locations; existing results are preserved.",
+  "artifact_hashes_unchanged": {
+    "models/ebm_final.joblib": "f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d",
+    "models/ebm_seed_checks.joblib": "c73f0f288f5f0244eabc863a7cfc73a67f38786ebae7f98ba9afb595e0296d62",
+    "models/ebm_final_shap_reference.npz": "39ff8129a600d7c6a4e2b077c04ec73d8012dfe8a91463fb9d11585db0cf1247",
+    "reports/14_final_model/final_model_policy.json": "f5a45c706c0bbda31d5e1f4fb564d52d9a8f22023edfcd8bde8ae1ec2bc3a5f1"
+  }
+}

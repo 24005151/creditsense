@@ -1,0 +1,10 @@
+check,records,default_rate,default_rate_others,flagged_by_model
+duplicate application ids,0,,0.2554166666666667,0
+job tenure longer than working life from age 16,0,,0.2554166666666667,0
+years at address greater than age,0,,0.2554166666666667,0
+no savings account but a positive balance,0,,0.2554166666666667,0
+declared expenses above gross monthly income,902,0.5942350332594235,0.17701385325808106,494
+loan above five times annual income,0,,0.2554166666666667,0
+"non-positive income, expenses or loan",0,,0.2554166666666667,0
+missing years at address,142,0.2605633802816901,0.25525976814083295,21
+missing savings balance,211,0.24170616113744076,0.25604706907823055,23

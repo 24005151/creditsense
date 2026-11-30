@@ -1,0 +1,18 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.2, pytest-9.1.1, pluggy-1.6.0 -- $PROJECT_ROOT/.venv/bin/python
+rootdir: $PROJECT_ROOT
+configfile: pytest.ini
+plugins: platformdirs-4.12.4, anyio-4.15.1
+collecting ... collected 35 items / 26 deselected / 9 selected
+
+tests/test_application_policy.py::test_impossible_principal_payment_overrides_an_approving_model_without_changing_it PASSED [ 11%]
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[12] PASSED [ 22%]
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[24] PASSED [ 33%]
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[36] PASSED [ 44%]
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[48] PASSED [ 55%]
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[60] PASSED [ 66%]
+tests/test_application_policy.py::test_reported_thirteen_thousand_income_cannot_support_a_million_pound_loan[72] PASSED [ 77%]
+tests/test_application_policy.py::test_equality_fails_but_one_pound_of_extra_annual_income_passes_the_lower_bound PASSED [ 88%]
+tests/test_application_policy.py::test_fractional_monthly_income_does_not_turn_exact_equality_into_an_approval PASSED [100%]
+
+======================= 9 passed, 26 deselected in 0.91s =======================

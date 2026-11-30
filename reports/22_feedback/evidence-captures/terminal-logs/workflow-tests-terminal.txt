@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.2, pytest-9.1.1, pluggy-1.6.0 -- $PROJECT_ROOT/.venv/bin/python
+rootdir: $PROJECT_ROOT
+configfile: pytest.ini
+plugins: platformdirs-4.12.4, anyio-4.15.1
+collecting ... collected 29 items / 22 deselected / 7 selected
+
+tests/test_app_workflow.py::test_editing_clears_every_notice_plot_download_and_comparison PASSED [ 14%]
+tests/test_app_workflow.py::test_invalid_cashflow_field_has_an_inline_message_and_no_old_result[annual_income_gbp-0] PASSED [ 28%]
+tests/test_app_workflow.py::test_invalid_cashflow_field_has_an_inline_message_and_no_old_result[monthly_expenses_gbp--1] PASSED [ 42%]
+tests/test_app_workflow.py::test_invalid_cashflow_field_has_an_inline_message_and_no_old_result[loan_amount_gbp-0] PASSED [ 57%]
+tests/test_app_workflow.py::test_invalid_cashflow_field_has_an_inline_message_and_no_old_result[loan_term_months-18] PASSED [ 71%]
+tests/test_app_workflow.py::test_customer_interface_has_no_pending_outcome_or_staff_override_controls PASSED [ 85%]
+tests/test_app_workflow.py::test_download_is_created_only_on_request_and_matches_the_current_notice PASSED [100%]
+
+======================= 7 passed, 22 deselected in 3.02s =======================

@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.2, pytest-9.1.1, pluggy-1.6.0
+rootdir: $PROJECT_ROOT
+configfile: pytest.ini
+plugins: platformdirs-4.12.4, anyio-4.15.1
+collected 31 items
+
+tests/test_explain_ebm_lime.py ........................                  [ 77%]
+tests/test_global_ebm_shap.py .......                                    [100%]
+
+============================== 31 passed in 2.22s ==============================

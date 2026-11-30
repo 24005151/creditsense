@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-27",
+  "scope": "Actual local HTTP/API calls on port7865; synthetic inputs only",
+  "http_status": 200,
+  "checks": [
+    {
+      "case": "approved",
+      "status": "## Approved\nYour result and the reasons are below. This demonstration does not offer a loan.",
+      "model_probability": "42.01%",
+      "model_only_decision": "Approved: estimated risk is below the 55.00% cut-off",
+      "output_count": 35,
+      "shap_plot_present": true,
+      "lime_plot_present": true,
+      "notice_has_no_probability": true
+    },
+    {
+      "case": "model_declined",
+      "status": "## Declined\nYour result and the reasons are below. This demonstration does not offer a loan.",
+      "model_probability": "59.16%",
+      "model_only_decision": "Declined: estimated risk is at or above the 55.00% cut-off",
+      "output_count": 35,
+      "shap_plot_present": true,
+      "lime_plot_present": true,
+      "notice_has_no_probability": true
+    },
+    {
+      "case": "income_13k_million_loan_12m",
+      "status": "## Declined\nYour result and the reasons are below. This demonstration does not offer a loan.",
+      "model_probability": "78.61%",
+      "model_only_decision": "Declined: estimated risk is at or above the 55.00% cut-off",
+      "output_count": 35,
+      "shap_plot_present": true,
+      "lime_plot_present": true,
+      "notice_has_no_probability": true
+    },
+    {
+      "case": "income_13k_million_loan_72m",
+      "status": "## Declined\nYour result and the reasons are below. This demonstration does not offer a loan.",
+      "model_probability": "69.77%",
+      "model_only_decision": "Declined: estimated risk is at or above the 55.00% cut-off",
+      "output_count": 35,
+      "shap_plot_present": true,
+      "lime_plot_present": true,
+      "notice_has_no_probability": true
+    },
+    {
+      "case": "invalid_income",
+      "status": "## Please check the application\nAnnual income must be greater than zero.",
+      "model_probability": "",
+      "model_only_decision": "",
+      "output_count": 35,
+      "shap_plot_present": false,
+      "lime_plot_present": false,
+      "notice_has_no_probability": true
+    },
+    {
+      "case": "fractional_dependants",
+      "status": "## Please check the application\nNumber of dependants must be a whole number.",
+      "model_probability": "",
+      "model_only_decision": "",
+      "output_count": 35,
+      "shap_plot_present": false,
+      "lime_plot_present": false,
+      "notice_has_no_probability": true
+    },
+    {
+      "case": "recovered_approved",
+      "status": "## Approved\nYour result and the reasons are below. This demonstration does not offer a loan.",
+      "model_probability": "42.01%",
+      "model_only_decision": "Approved: estimated risk is below the 55.00% cut-off",
+      "output_count": 35,
+      "shap_plot_present": true,
+      "lime_plot_present": true,
+      "notice_has_no_probability": true
+    }
+  ],
+  "github_uploaded": false
+}

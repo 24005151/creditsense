@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-27",
+  "scope": "Further development after earlier model comparison and the frozen-model reserved evaluation. No new independent final validation.",
+  "before_fitting": "Variants and settings fixed after reviewing preprocessing source and earlier logistic-only encoding trials; saved before any fitting in this study.",
+  "variants": ["baseline", "missing_flags", "native_missing", "native_categories", "native_categories_flags", "ordinal_both"],
+  "definitions": {
+    "baseline": "Unchanged final additive monotone EBM pipeline, 48 transformed inputs.",
+    "missing_flags": "Baseline plus two indicators captured before imputing savings/address; 50 inputs.",
+    "native_missing": "Same numeric inputs and one-hot categories, retaining savings/address NaNs for EBM separate missing bins instead of median replacement. Structural zeros unchanged; 48 inputs.",
+    "native_categories": "Same median imputation/financial inputs with six original categories passed as nominal strings to EBM, retaining distinct off-scale categories; 23 inputs.",
+    "native_categories_flags": "Native-category variant plus the same two missingness flags; 25 inputs. Completes a 2x2 representation/flag comparison.",
+    "ordinal_both": "Same imputation and numeric features, replace two one-hot groups with separate ordinal scores and off-scale indicators using the existing study13 semantic scales; 45 inputs. EBM curves remain nonlinear and these new terms have no additional direction constraint."
+  },
+  "outer_cv": {"folds": 5, "shuffle": true, "seed": 42},
+  "inner_cv": {"folds": 3, "shuffle": true, "seed": "42 + outer fold number"},
+  "estimator": "Existing EBM_PARAMETERS, seed42, same nine post-fit monotone directions and no interactions. No hyperparameter search or full-development replacement model.",
+  "regimes": {"passer_1pct": "Primary: at most floor(.01*N) additional non-default flags among inner repayment-rule passers.", "passer_0_5pct": "Secondary: analogous .005 allowance.", "model_5pct": "Descriptive comparison with earlier all-record model-only .05 inner allowance."},
+  "selection": "Every cut-off learned only from inner OOF predictions inside the outer training partition. Report all fixed variants; do not choose a winner using outer labels inside this run.",
+  "metrics": "Both model-only and combined outcomes, TP/FP/FN/TN, AP/AUC/Brier, fold means/SDs and paired differences. All-five-attribute group sizes/default/decline/FPR/FNR and intervals. Count individual reversals, not only net differences.",
+  "inputs": ["data/processed/train.csv", "experiments/income_loan_followup/results/oof_predictions.csv", "reports/14_final_model/final_model_oof_predictions.csv"],
+  "evidence": "Persist inner and outer OOF probabilities, fitting-row hashes, thresholds, preprocessing medians, numeric/category feature counts, direction checks and source hashes.",
+  "stress": "Reuse the21 fictional income/loan boundary cases from the earlier follow-up. No truth labels; keep the exact unchanged repayment veto for every variant.",
+  "limits": ["Fixed gate imposes681development non-default declines; changing preprocessing cannot override it.", "Only one of23current model-added falseflags contains either missing input, but fitting changes could influence other rows.", "Synthetic default labels do not establish full repayment or true affordability.", "Multiple reused-development comparisons are exploratory; no claim of certainty or legal compliance."],
+  "safeguards": {"live_app_changed": false, "saved_models_changed": false, "saved_cutoff_changed": false, "reserved_predictive_evaluation_rerun": false, "github_uploaded": false}
+}

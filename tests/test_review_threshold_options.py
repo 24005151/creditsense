@@ -1,14 +1,13 @@
 """I check saved-score threshold analysis without fitting or changing the app policy."""
 
 import json
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 from sklearn.model_selection import StratifiedKFold
 
-from src.core.config import ID_COL, RANDOM_STATE, ROOT, TARGET
+from src.core.config import ID_COL, RANDOM_STATE, TARGET
 from src.studies.review_threshold_options import (
     FIXED_CUTOFFS, SOURCE_NAMES, fixed_cutoff_results, guard_input_path,
     matched_budget_results, metric_counts, read_input_csv, review_route_results,

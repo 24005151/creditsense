@@ -1,0 +1,29 @@
+{
+  "allowances_percent": [
+    5.0,
+    4.0,
+    3.0,
+    2.5,
+    2.0,
+    1.5,
+    1.0
+  ],
+  "rule_thresholds": [
+    3.0,
+    2.0,
+    1.5,
+    1.25,
+    1.15,
+    1.0
+  ],
+  "ceiling_allowance_percent": 1.0,
+  "ceiling_caught": 501,
+  "frozen_cutoff": 0.5499752098111433,
+  "files": {
+    "train": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+    "final_oof": "19fef52b93e05dd55558982002a298feaedf4687646b15654bf93ed541b5a31b",
+    "followup_oof": "a7ba24fde3cbf3175b1cce2d6434ceb47afef34b474d3612b55b1f240da0436b"
+  },
+  "reserved_split_read": false,
+  "predictor_refitted": false
+}
