@@ -40,8 +40,8 @@ FINAL_EXAMPLES["Development false flag"] = {
 }
 # APP-005602: a development record with no recorded default within 24 months. Its out-of-fold score is 56.3675%,
 # above the 54.9975% cut-off; the saved full-development model trained on it and gives 60.5819%, so label the two
-# scores separately. It passes the separate cash-flow rule (GBP 60.42 a month left), so the model alone causes the
-# decline. Inputs come from experiments/income_loan_followup/results/current_bad_case_inputs.csv. It was chosen after
+# scores separately. It passes the repayment guard, and it also passed the broader 27 November cash-flow rule
+# (GBP 60.42 a month left), so the model alone causes the decline. Inputs come from experiments/income_loan_followup/results/current_bad_case_inputs.csv. It was chosen after
 # studying development errors: an illustration of a failure, not an estimate of the error rate.
 FINAL_EXAMPLES["Model-only false flag (APP-005602)"] = {
     "num_dependents": 6, "months_in_current_job": 69, "annual_income_gbp": 39380, "monthly_expenses_gbp": 3090,
@@ -147,20 +147,20 @@ def _change_words(change, row):
 
 
 def _passing_changes(pipeline, frame, cutoff):
-    """Only show alternatives that pass both the fixed model and the cashflow check."""
+    """I only show alternatives that pass both the fixed model and the repayment guard."""
     row = frame.iloc[0]
     # Do not generate personal-looking alternatives for amounts/income beyond marginal development support.
     if not (800 <= row.loan_amount_gbp <= 45000 and 6500 <= row.annual_income_gbp <= 171520):
         return []
     candidates = actionable_changes(pipeline, frame, cutoff)
-    # An amount found by the old score-only search may still exceed available gross income.
-    # Include a principal-only bound, rounded down, then re-score it through the unchanged pipeline.
-    capacity = (row.annual_income_gbp / 12 - row.monthly_expenses_gbp) * row.loan_term_months
+    # An amount found by the score-only search may still reach gross monthly income in principal alone, which the
+    # guard declines. I add the largest amount just under that bound, rounded down, and re-score it unchanged.
+    capacity = row.annual_income_gbp / 12 * row.loan_term_months
     if np.isfinite(capacity) and capacity > 800:
         amount = np.floor(np.nextafter(min(float(row.loan_amount_gbp), capacity), -np.inf) / 100) * 100
         if amount >= 800:
             candidates.append(dict(input="loan_amount_gbp", value=float(amount)))
-    # A nearest score-only term may fail cashflow even when a longer term passes.
+    # A nearer term can fail the guard's principal check when a longer one passes, so I try every supported term.
     from src.core.preprocessing import LOAN_TERMS
     for term in sorted(LOAN_TERMS, key=lambda value: (abs(value - row.loan_term_months), value)):
         if term != row.loan_term_months:
@@ -183,7 +183,7 @@ def _passing_changes(pipeline, frame, cutoff):
 def assess(record, pipeline=None, policy=None, seed_models=None):
     """Score the frozen model, then apply the separately declared application policy.
 
-    SHAP explains the model output; a cashflow decline has its own arithmetic reason.
+    SHAP explains the model output; a repayment-guard decline has its own plain reason.
     No live call fits the predictor or reads applicant datasets.
     """
     for name in NUMERIC_COLUMNS:
@@ -259,12 +259,32 @@ def assess(record, pipeline=None, policy=None, seed_models=None):
         support_warnings.append("Declared income is outside the £6,500–£171,520 development range; the probability is not validated for this income.")
     loan = f"£{row.loan_amount_gbp:,.0f} over {int(row.loan_term_months)} months"
     lines = [f"Your application to borrow {loan} is {'declined' if declined else 'approved'} in this demonstration."]
-    cash = decision["affordability"]
-    if not cash["passes_lower_bound"]:
-        lines += ["The requested repayments and your stated expenses use up or exceed your income.",
-                  f"Your income before tax is £{cash['gross_monthly_income']:,.2f} a month. "
-                  f"Your stated expenses are £{cash['declared_monthly_expenses']:,.2f} a month and repaying "
-                  f"the amount borrowed alone would take £{cash['monthly_principal']:,.2f} a month, before interest or fees."]
+    guard = decision["repayment_guard"]
+    if guard["principal_reaches_income"]:
+        lines += ["Repaying the amount borrowed would take all of your income or more.",
+                  f"Repaying £{row.loan_amount_gbp:,.0f} over {int(row.loan_term_months)} months would take "
+                  f"£{guard['monthly_principal']:,.2f} a month before any interest or fees, and your income before tax "
+                  f"is £{guard['gross_monthly_income']:,.2f} a month."]
+    outside, unusual = guard["outside_development_range"], guard["unusual_for_employment"]
+    if outside or unusual:
+        limits, parts = guard["development_range"], []
+        if "income_below_range" in outside:
+            parts.append(f"your yearly income is below £{limits['income_min']:,.0f}")
+        if "income_above_range" in outside:
+            parts.append(f"your yearly income is above £{limits['income_max']:,.0f}")
+        if "loan_above_range" in outside:
+            parts.append(f"the amount you asked to borrow is above £{limits['loan_max']:,.0f}")
+        # A combination the model never saw, such as an unemployed applicant with a high income, is treated the same way.
+        group = str(guard["employment_status"]).lower()
+        if "income_unusual_for_employment" in unusual:
+            parts.append(f"no {group} applicant in the data it was built on declared a yearly income like yours "
+                         f"(£{row.annual_income_gbp:,.0f})")
+        if "loan_unusual_for_employment" in unusual:
+            parts.append(f"no {group} applicant in that data asked to borrow more than "
+                         f"£{guard['employment_range']['loan_max']:,.0f}")
+        lines += ["This demonstration cannot assess your application automatically because " + " and ".join(parts) + ". "
+                  "It was only built and checked on applications like those in that data. A real lender would pass an "
+                  "application like this to a person to assess, rather than decide it automatically."]
     if (not declined) or model_declined:
         lines += ["", "These parts of your application supported the decision:"]
         if stable:
@@ -284,8 +304,8 @@ def assess(record, pipeline=None, policy=None, seed_models=None):
             caveat += " Changing existing debt assumes your other figures, including savings, stay the same."
         lines.append(caveat)
     if not declined:
-        lines += ["", "The repayment check uses income before tax and excludes interest, fees and other commitments "
-                  "you have not entered. Passing it does not establish that the loan is affordable."]
+        lines += ["", "This demonstration does not fully check whether you can afford the loan. A real lender would "
+                  "also check your income after tax, your regular spending and the cost of interest and fees."]
     lines += ["", "This is a learning demonstration. No loan is offered or application sent."]
     if filled:
         lines += ["", *filled]
@@ -301,7 +321,11 @@ def assess(record, pipeline=None, policy=None, seed_models=None):
 def technical_summary(result):
     """Explain the frozen probability and the separate binary application policy."""
     total = result["contributions"]["contribution"].sum()
-    cash = result["affordability"]
+    guard = result["repayment_guard"]
+    limits, status_limits = guard["development_range"], guard["employment_range"]
+    outside = ", ".join(item.replace("_", " ") for item in guard["outside_development_range"] + guard["unusual_for_employment"]) or "none"
+    status_text = (f"; for {str(guard['employment_status']).lower()} applicants, income £{status_limits['income_min']:,.0f} "
+                   f"to £{status_limits['income_max']:,.0f} and loan up to £{status_limits['loan_max']:,.0f}") if status_limits else ""
     return (
         "Model: additive Explainable Boosting Machine, repayment-to-income ratio, nine monotone constraints.\n\n"
         "Output scale: log-odds of recorded default within 24 months, converted by the logistic function.\n\n"
@@ -314,15 +338,17 @@ def technical_summary(result):
         f"SHAP baseline {result['shap']['baseline']:+.6f} plus all 48 effects reconstructs the same score. "
         "Positive effects raise default log-odds; negative effects lower them. Independent masking does not preserve "
         "every relationship among ratios and categories. This explains the predictor, not causes of default.\n\n"
-        f"Separate repayment check (cash-flow rule): £{cash['gross_monthly_income']:,.2f} gross monthly income "
-        f"minus £{cash['declared_monthly_expenses']:,.2f} declared monthly expenses "
-        f"minus £{cash['monthly_principal']:,.2f} loan principal per month "
-        f"= £{cash['remaining_before_tax_interest_and_other_costs']:,.2f}. "
-        "A zero or negative remainder causes decline, regardless of the model score. "
-        "Passing this check is insufficient to establish affordability: tax, interest, fees and unreported costs are absent.\n\n"
+        f"Separate repayment guard: loan principal £{guard['monthly_principal']:,.2f} a month against "
+        f"£{guard['gross_monthly_income']:,.2f} gross monthly income "
+        f"({'reaches it: decline' if guard['principal_reaches_income'] else 'below it: pass'}). "
+        f"Development range: income £{limits['income_min']:,.0f} to £{limits['income_max']:,.0f} and loan up to "
+        f"£{limits['loan_max']:,.0f}{status_text}; outside: {outside}. Any failure causes decline, regardless of the model score; "
+        "a real lender would refer an out-of-range application to a person, but this demonstration has no review stage. "
+        "On the 4,800 development applications the guard adds no declines. It is not an affordability assessment: "
+        "it does not use tax, interest, fees, declared expenses or unreported costs.\n\n"
         f"Input range: {'; '.join(result['support_warnings']) or 'loan amount and income are each within the development ranges, which does not show the combination is typical.'}\n\n"
         f"Application status: {result['application_status']}. "
-        "SHAP and LIME explain the model, not this separate repayment check.\n\n"
+        "SHAP and LIME explain the model, not this separate repayment guard.\n\n"
         f"Stable signed reasons in every seed version's top three: {', '.join(result['stable_reasons']) or 'none'}. "
         f"Left out of the notice as unstable: {', '.join(result['unstable_reasons']) or 'none'}."
     )

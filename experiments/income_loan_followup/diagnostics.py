@@ -7,6 +7,7 @@ from src.core.config import ROOT,ID_COL,TARGET
 from src.core.preprocessing import INPUT_COLUMNS,select_model_inputs
 from src.model.final_model import load_final_model,load_final_policy
 from src.model.assess_final import assess,technical_summary
+from src.model.application_policy import cash_flow_lower_bound
 from experiments.income_loan_followup.run import gate_flags,metrics
 
 DIRECTORY=ROOT/'experiments/income_loan_followup/results'
@@ -29,14 +30,15 @@ def main():
     if not len(show):return
     row=show.iloc[0];record={name:row[name].item() if isinstance(row[name],np.generic) else row[name] for name in INPUT_COLUMNS}
     result=assess(record)
-    assert result['application_status']=='Declined' and result['affordability']['passes_lower_bound']
+    # The broad 27 November rule this example was chosen under (replaced on 6 December, Entry 57).
+    cash=cash_flow_lower_bound(record)
+    assert result['application_status']=='Declined' and cash['passes_lower_bound']
     pd.DataFrame([record]).to_csv(DIRECTORY/'current_bad_case_inputs.csv',index=False)
     obj={'application_id':row[ID_COL],'recorded_default_within_24m':0,'oof_probability':float(row.oof_probability),
          'current_full_development_probability':result['probability'],'cutoff':base,'application_status':result['application_status'],
-         'affordability':result['affordability'],'notice':result['notice'],'technical_explanation':technical_summary(result),
+         'affordability':cash,'notice':result['notice'],'technical_explanation':technical_summary(result),
          'notice_reasons':result['notice_reasons'],'scope':'Development error; full-development illustration has trained on this row; OOF error evidence remains separate'}
     (DIRECTORY/'current_bad_case.json').write_text(json.dumps(obj,indent=2)+'\n')
-    cash=result['affordability']
     text=f'''# Current application failure example
 
 This synthetic development record, **{row[ID_COL]}**, has no recorded default within 24 months. Its out-of-fold default estimate is **{row.oof_probability:.4%}**, above the fixed **{base:.4%}** model cut-off. Its label therefore identifies a default-prediction false flag. A non-default label does not establish full repayment or prove real affordability.

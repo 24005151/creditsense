@@ -75,7 +75,7 @@ def test_only_a_declined_notice_offers_a_person_review_and_it_promises_no_staff_
 
 
 def test_declined_notice_offers_correction_and_changes_that_pass_both_checks():
-    """Suggested changes must pass the score and the separate cashflow rule."""
+    """I check suggested changes pass both the score and the separate repayment guard."""
     record = FINAL_EXAMPLES["Declined example"]
     result = assess(record)
     assert "information you entered is wrong" in result["notice"]
@@ -133,7 +133,8 @@ def test_approved_application_explains_its_protective_factors_in_plain_words():
     for name in result["notice_reasons"]:
         assert f"- {words[name]}." in result["notice"]
     assert "staff" not in result["notice"].lower()
-    assert "does not establish" in result["notice"]
+    # An approval must not read as an affordability promise.
+    assert "does not fully check whether you can afford the loan" in result["notice"]
     assert "We will contact you" not in result["notice"]
     assert "%" not in result["notice"]
     assert all(word not in result["notice"].lower() for word in TECHNICAL_WORDS)
@@ -196,11 +197,12 @@ def test_million_pound_request_with_thirteen_thousand_income_is_declined_for_the
     assert result["probability"] == pytest.approx(expected_probability, abs=1e-12)
     assert result["model_decision"] == "Approved" and not result["model_declined"]
     assert result["application_status"] == "Declined" and result["declined"]
-    assert result["decision_reasons"] == ["insufficient_income_lower_bound"]
+    assert result["decision_reasons"] == ["principal_reaches_income", "outside_development_range"]
     assert result["notice_reasons"] == []
-    assert "requested repayments and your stated expenses" in result["notice"]
+    assert "would take all of your income or more" in result["notice"]
+    assert "the amount you asked to borrow is above £45,000" in result["notice"]
     assert "These parts of your application supported" not in result["notice"]
-    assert "before interest or fees" in result["notice"]
+    assert "before any interest or fees" in result["notice"]
     assert result["changes"] == [], "Do not suggest personal-looking alternatives outside development support."
     assert any("£800–£45,000" in warning for warning in result["support_warnings"])
     for change in result["changes"]:
@@ -213,7 +215,8 @@ def test_finite_extreme_amounts_do_not_overflow_the_optional_alternative_search(
                   monthly_expenses_gbp=0, loan_amount_gbp=1e308, loan_term_months=72)
     result = assess(record)
     assert result["application_status"] == "Declined"
-    assert "insufficient_income_lower_bound" in result["decision_reasons"]
+    assert "principal_reaches_income" in result["decision_reasons"]
+    assert "outside_development_range" in result["decision_reasons"]
     assert np.isfinite(result["probability"])
     for change in result["changes"]:
         assert np.isfinite(change["risk"])
@@ -233,9 +236,20 @@ def test_seed_disagreement_is_descriptive_and_does_not_change_the_saved_predicti
     assert result["seed_sensitivity"]["maximum"] > result["cutoff"]
 
 
-def test_model_only_false_flag_is_declined_by_the_model_while_passing_the_cashflow_rule():
-    """APP-005602 has no recorded default: the decline must come from the model, not the added cash-flow rule."""
+def test_model_only_false_flag_is_declined_by_the_model_while_passing_the_repayment_guard():
+    """I check APP-005602, which has no recorded default, is declined by the model and not by the guard."""
     result = assess(FINAL_EXAMPLES["Model-only false flag (APP-005602)"])
     assert result["model_declined"] and result["declined"]
-    assert result["affordability"]["passes_lower_bound"]
+    assert result["repayment_guard"]["passes_guard"]
+    assert result["decision_reasons"] == ["model_risk_at_or_above_cutoff"]
     assert result["probability"] == pytest.approx(0.6058194950157041, abs=1e-9)
+
+
+def test_an_unusual_combination_is_declined_with_wording_that_a_person_would_assess_it():
+    """I check an unemployed applicant declaring £32,000 gets a plain notice saying a real lender would pass it to a person."""
+    result = assess(dict(FINAL_EXAMPLES["Approved example"], employment_status="Unemployed", months_in_current_job=0))
+    assert result["model_decision"] == "Approved" and result["application_status"] == "Declined"
+    assert "unusual_for_employment_status" in result["decision_reasons"]
+    assert "no unemployed applicant in the data it was built on declared a yearly income like yours (£32,000)" in result["notice"]
+    assert "A real lender would pass an application like this to a person to assess" in result["notice"]
+    assert "These parts of your application supported" not in result["notice"]

@@ -1,0 +1,75 @@
+{
+  "question": "Would more training rows improve the models I tested, and would it change which model is best?",
+  "data": "development split only (data/processed/train.csv, 4,800 rows); the reserved split is not read",
+  "folds": "the saved fold of every development row, the same five stratified folds (seed 42) as every earlier study",
+  "fractions_of_each_training_fold": [
+    0.125,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "draws_below_full_fold": 5,
+  "slices": "class-stratified and nested: for each fold and draw, defaults and non-defaults are shuffled once with seed 20261127 + 100 x fold + draw, and each fraction keeps the first ceil(fraction x class size) of each class",
+  "candidates": {
+    "ebm_current": {
+      "label": "EBM (selected)",
+      "fitted_series": [
+        "ebm_current"
+      ],
+      "settings": "The frozen final model's settings: additive, 48 single-input terms, nine monotone directions"
+    },
+    "logistic_current": {
+      "label": "Logistic regression",
+      "fitted_series": [
+        "logistic_current"
+      ],
+      "settings": "L2 logistic regression, C = 1, scaled inputs, the EBM's inputs"
+    },
+    "hist_cashflow": {
+      "label": "Gradient boosting",
+      "fitted_series": [
+        "hist_cashflow"
+      ],
+      "settings": "Histogram gradient boosting, 100 rounds, 15 leaves, with the two cash-flow features"
+    },
+    "forest_cashflow": {
+      "label": "Random forest",
+      "fitted_series": [
+        "forest_cashflow"
+      ],
+      "settings": "Random forest, 300 trees, depth 8, with the two cash-flow features"
+    },
+    "mlp_seed_ensemble": {
+      "label": "Neural network (3 seeds)",
+      "fitted_series": [
+        "mlp_cashflow_42",
+        "mlp_cashflow_43",
+        "mlp_cashflow_44"
+      ],
+      "settings": "Four tanh units, alpha 10, seeds 42 to 44 averaged, with the two cash-flow features"
+    },
+    "tree_cashflow": {
+      "label": "Decision tree (depth 3)",
+      "fitted_series": [
+        "tree_cashflow"
+      ],
+      "settings": "Depth 3, at least 50 rows per leaf, with the two cash-flow features"
+    }
+  },
+  "model_settings": "unchanged from experiments/income_loan_followup/models.py; data preparation fitted on each slice only",
+  "reference": "ebm_current",
+  "primary_summary": "change in pooled held-out average precision across the last doubling (fraction 0.5 to the full fold), averaged over draws, with the fold-by-fold changes",
+  "secondary": [
+    "held-out average precision, ROC AUC, Brier score and log loss at every size",
+    "defaults caught within the 5% and 1% false-flag caps of the pooled held-out scores",
+    "training minus held-out average precision",
+    "each model minus the reference at every size",
+    "power law a - b x rows^-c fitted to the sizes, and the last doubling's gain repeated, at 4,800, 6,000 and 7,680 rows"
+  ],
+  "reproduction_check": "each fold's full-fold fits must match the saved scores in experiments/income_loan_followup/results/oof_predictions.csv to 1e-10; mode 'enforce'",
+  "planned_fits": 840,
+  "reserved_split_read": false,
+  "predictor_refitted": false,
+  "adopted": "nothing; evidence for the report and for the presentation's 'more data' question"
+}

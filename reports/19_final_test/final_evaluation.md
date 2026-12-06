@@ -2,6 +2,8 @@
 
 Evaluation completed: 2026-11-26T11:30:28.239274+00:00
 
+This copy of the freeze protocol replaces three machine-specific path prefixes with `$PROJECT_ROOT`. The freeze receipts retain the original protocol hash. The saved results and their output hashes are unchanged.
+
 I froze the saved EBM, its fitted preprocessing, cut-off, explanation reference, review rule, comparator policies and analysis code before this reserved predictive evaluation. Earlier split-integrity checks inspected the reserved file structurally, but it was not used for fitting, selection, cut-off tuning or predictive performance evaluation. The same saved pipelines then scored the reserved records once. No predictor was fitted and no cut-off or model was changed after these results. The freeze hashes the reserved file as opaque bytes, without inspecting outcomes.
 
 The selected EBM uses its previously chosen cut-off of 0.5499752098 (55.00%). Positive means a default within 24 months. A false positive is a model decline recommendation for a record with no observed default in that window; a false negative is a model approval recommendation for a recorded default. These recommendation metrics precede staff review.

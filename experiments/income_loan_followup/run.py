@@ -16,7 +16,8 @@ from threadpoolctl import threadpool_limits
 from experiments.income_loan_followup.models import BASE_SERIES, describe_series, fit_candidate
 from src.core.config import ROOT, PROCESSED_DIR, ID_COL, TARGET, PROTECTED
 from src.core.preprocessing import INPUT_COLUMNS, select_model_inputs
-from src.model.application_policy import application_decision
+from src.model.application_policy import cash_flow_lower_bound
+# The app replaced this broad 27 November rule on 6 December (Entry 57); I keep using it here so these results reproduce.
 from src.model.assess_final import FINAL_EXAMPLES
 from src.studies.review_threshold_options import audit_groups
 from src.studies.review_validation import cutoff_for_budget, wilson_interval
@@ -31,7 +32,7 @@ SERIES=(*BASE_SERIES,'mlp_seed_ensemble','ebm_inner_selected','majority_approve_
 def hash_file(path):return sha256(Path(path).read_bytes()).hexdigest()
 def hash_rows(frame):return sha256(np.asarray(frame.index,dtype='<i8').tobytes()).hexdigest()
 def gate_flags(data):
-    return np.array([not application_decision(row,0.,.55)['affordability']['passes_lower_bound']
+    return np.array([not cash_flow_lower_bound(row)['passes_lower_bound']
                      for row in data.to_dict('records')],dtype=bool)
 
 def metrics(y,p,flags):

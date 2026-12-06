@@ -1,7 +1,8 @@
 """Local customer demonstration with binary decisions and optional technical evidence.
 
-The frozen model predicts default risk. A separate principal-only cashflow check can veto
-approval. SHAP and LIME explain the predictor, not the cashflow rule. Run python app.py.
+The frozen model predicts default risk. A separate narrow repayment guard can veto approval when
+the loan principal alone reaches gross income or the request is outside the development range.
+SHAP and LIME explain the predictor, not the guard. Run python app.py.
 """
 from functools import lru_cache
 import json
@@ -12,10 +13,10 @@ import pandas as pd
 
 from src.core.config import ROOT
 from src.core.preprocessing import CATEGORIES, INPUT_COLUMNS, LOAN_TERMS
-from src.explain.ui_charts import lime_bars, shap_bars
+from src.explain.ui_charts import lime_bars, seed_sensitivity_plot, shap_bars
 from src.model.assess_final import CONTRIBUTION_COLUMNS, FINAL_EXAMPLES, assess, reason_group, technical_summary
 from src.model.final_model import load_final_model, load_final_policy, load_seed_models
-from src.model.predict_applicant import FIELD_LABELS
+from src.model.predict_applicant import FIELD_LABELS, _prepare_record
 from src.model.application_policy import application_decision
 
 POLICY = load_final_policy()
@@ -157,7 +158,7 @@ def _empty_ui(summary, technical="", errors=None):
     return (summary, "", "", "", technical, None, pd.DataFrame(columns=CONTRIBUTION_COLUMNS),
             None, pd.DataFrame(columns=CONTRIBUTION_COLUMNS), "", pd.DataFrame(columns=ALTERNATIVE_COLUMNS),
             None, gr.update(interactive=False), gr.update(value=None, interactive=False), None, "",
-            pd.DataFrame(columns=CONTRIBUTION_COLUMNS), *(errors or [""] * len(INPUT_COLUMNS)))
+            pd.DataFrame(columns=CONTRIBUTION_COLUMNS), None, *(errors or [""] * len(INPUT_COLUMNS)))
 
 
 def clear_ui():
@@ -171,6 +172,7 @@ def check_ui(*values):
         result = _assess_values(values)
         record = dict(zip(INPUT_COLUMNS, values))
         shap_chart = shap_bars(result)
+        sensitivity_chart = seed_sensitivity_plot(result, _prepare_record(record), load_final_model(), load_seed_models())
         alternatives = alternative_comparison(result, record)
     except (ValueError, TypeError, OverflowError) as error:
         if _system_explanation_error(error):
@@ -185,7 +187,6 @@ def check_ui(*values):
     lime_plot, lime_text, lime_values = None, "", pd.DataFrame(columns=CONTRIBUTION_COLUMNS)
     try:
         from src.explain.explain_ebm_lime import explain_ebm_lime
-        from src.model.predict_applicant import _prepare_record
         approximate = explain_ebm_lime(_prepare_record(record), pipeline=load_final_model())
         lime_plot = lime_bars(approximate)
         lime_values = approximate["values"]
@@ -199,14 +200,16 @@ def check_ui(*values):
                      "This measures how well the approximation fits, not predictive accuracy; "
                      "use the exact SHAP explanation for this decision. "
                      + approximate["reference_description"] + " SHAP uses log-odds; LIME uses probability, "
-                     "so their bar sizes cannot be compared directly. Neither chart includes the separate repayment check.")
+                     "so their bar sizes cannot be compared directly. LIME's bars use the names of the SHAP reasons, but LIME changes "
+                     "the original inputs, so a change to income or the loan also moves the ratios built from them. "
+                     "Neither chart includes the separate repayment guard.")
     except (ValueError, TypeError, OverflowError, FileNotFoundError, OSError, ImportError) as error:
         lime_text = f"LIME comparison unavailable: {error}. The exact SHAP explanation above remains available."
     return (application_summary(result), f"{result['probability']:.2%}", _model_recommendation(result),
             result["notice"], technical_summary(result), _native_bars(result), _display_table(result["contributions"]),
             shap_chart, _display_table(result["shap_contributions"]), sensitivity_summary(result), alternatives, result,
             gr.update(interactive=True), gr.update(value=None, interactive=False), lime_plot, lime_text,
-            lime_values, *([""] * len(INPUT_COLUMNS)))
+            lime_values, sensitivity_chart, *([""] * len(INPUT_COLUMNS)))
 
 
 def load_example_ui(name):
@@ -280,9 +283,9 @@ def calibration_table(attribute):
 
 @lru_cache(maxsize=1)
 def application_policy_evidence():
-    """Load the current policy's saved development audit without reading applicants."""
+    """I load the current policy's saved development audit (study 26) without reading applicants."""
     from hashlib import sha256
-    path = ROOT / "reports" / "22_feedback" / "application_policy_development.json"
+    path = ROOT / "reports" / "26_repayment_guard" / "repayment_guard.json"
     saved = json.loads(path.read_text())
     if (saved["model_sha256"] != sha256((ROOT/"models/ebm_final.joblib").read_bytes()).hexdigest()
             or saved["application_policy_sha256"] != sha256((ROOT/"src/model/application_policy.py").read_bytes()).hexdigest()
@@ -292,10 +295,10 @@ def application_policy_evidence():
 
 
 def application_policy_group_table():
-    """I list the combined model and repayment-check errors for all five audit attributes."""
+    """I list the current application's errors (model plus repayment guard) for all five audit attributes."""
     rows = []
     for row in application_policy_evidence()["groups"]:
-        if row["policy"] == "combined_application":
+        if row["policy"] == "repayment_guard":
             rows.append([row["attribute"], row["group"], row["applicants"],
                          f"{row['fp']} / {row['non_defaults']}", _interval(row["false_positive_rate"], row["fpr_lower"], row["fpr_upper"]),
                          f"{row['fn']} / {row['defaults']}", "Small class: inconclusive" if row["small_group"] else "Development only"])
@@ -304,7 +307,7 @@ def application_policy_group_table():
 
 
 HELP = {
-    "annual_income_gbp": "Required. Total yearly gross income before tax, in pounds. It is divided by 12 for the repayment check.",
+    "annual_income_gbp": "Required. Total yearly gross income before tax, in pounds. It is divided by 12 for the repayment guard.",
     "monthly_expenses_gbp": "Required. Regular monthly spending, in pounds.",
     "existing_debt_gbp": "Required. Total existing debt, in pounds.",
     "savings_balance_gbp": "Optional when an account holder's balance is unknown. With no savings account, enter 0.",
@@ -376,7 +379,7 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
             download_notice = gr.DownloadButton("Download applicant notice", interactive=False)
         gr.Markdown("Your notice explains the result in everyday words. Open the Technical explanation tab for SHAP, LIME and the full calculation.")
     with gr.Tab("Technical explanation", id="technical"):
-        gr.Markdown("## Your technical explanation\nBoth approved and declined applications receive explanations. SHAP and LIME describe the model; the separate repayment check can also cause a decline.")
+        gr.Markdown("## Your technical explanation\nBoth approved and declined applications receive explanations. SHAP and LIME describe the model; the separate repayment guard can also cause a decline.")
         with gr.Row():
             risk = gr.Textbox(label="Estimated default risk within 24 months", interactive=False)
             decision = gr.Textbox(label="Model recommendation", interactive=False, lines=2)
@@ -386,6 +389,11 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
                     "Each value is a change in default log-odds. The exact calculation above and the full table "
                     "below include all 48 contributions.")
         sensitivity = gr.Textbox(label="Sensitivity to the saved training seeds", interactive=False, lines=3)
+        sensitivity_plot = gr.Plot(label="Sensitivity to the training seed", format="png")
+        gr.Markdown("Each dot is one saved version of the model: the one the app uses and four refits that differ only in "
+                    "their training seed. The left panel shows whether the decision holds in every version; the right "
+                    "panel shows how much each main reason moves. A reason only appears in the notice if every version "
+                    "has it among its three strongest. This is sensitivity to training, not a confidence interval.")
         with gr.Accordion("Every SHAP contribution", open=False):
             shap_table = gr.Dataframe(headers=CONTRIBUTION_COLUMNS, interactive=False, wrap=True)
         with gr.Accordion("Native EBM calculation for comparison", open=False):
@@ -408,7 +416,9 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
                 from src.explain.global_ebm_shap import load_global_evidence
                 global_evidence = load_global_evidence()
                 global_path = ROOT / "reports" / "22_feedback" / "global_shap.png"
-                gr.Image(value=str(global_path), interactive=False, label="Global mean absolute grouped SHAP (development)")
+                # The chart carries its own title, so I hide the image label that would otherwise sit over it.
+                gr.Image(value=str(global_path), interactive=False, show_label=False,
+                         label="Global mean absolute grouped SHAP (development)")
                 gr.Markdown("The largest average absolute grouped effects across all 4,800 development applications. "
                             "Effects are grouped within each application before averaging their absolute sizes. "
                             "This describes model behaviour, not causes or the reason for one individual's outcome. "
@@ -417,17 +427,18 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
                 gr.Markdown(f"Global SHAP evidence unavailable: {error}")
     with gr.Tab("Fairness evidence", id="fairness"):
         current_policy = application_policy_evidence()
-        combined = current_policy["combined_application"]
-        gr.Markdown(f"## Current application policy: development evidence\nThe model plus the repayment check detects "
-                    f"{combined['tp']} defaults with {combined['fp']} false flags across 4,800 development records. "
-                    f"False-flag rate: {combined['false_positive_rate']:.2%}; recall: {combined['recall']:.2%}. "
-                    "The repayment check adds 825 declines: 299 recorded defaults and 526 recorded non-defaults. "
-                    "It does not preserve the earlier model-only 5% allowance. This is subsequent development using saved "
-                    "out-of-fold model scores, not independent final validation of the new policy.")
+        current, broad = current_policy["policies"]["repayment_guard"], current_policy["policies"]["broad_rule_27_nov"]
+        gr.Markdown(f"## Current application policy: development evidence\nThe model plus the repayment guard detects "
+                    f"{current['tp']} defaults with {current['fp']} false flags across 4,800 development records. "
+                    f"False-flag rate: {current['false_positive_rate']:.2%}; recall: {current['recall']:.2%}. "
+                    f"The guard adds {current['extra_declines']} declines here, so it keeps the model's 5% allowance. "
+                    f"The broader rule it replaced on 6 December gave {broad['tp']} defaults and {broad['fp']} false flags "
+                    f"({broad['false_positive_rate']:.2%}). The guard has not been tested on requests outside the development "
+                    "range. This uses saved out-of-fold model scores, not independent validation.")
         gr.Dataframe(value=application_policy_group_table(), interactive=False, wrap=True,
-                     label="Combined application policy: all five audit attributes")
+                     label="Current application (model plus repayment guard): all five audit attributes")
         gr.Markdown(f"## Selected-model development evidence\nAt the saved {POLICY['cutoff']:.2%} cut-off, the model detects {HELD_OUT['tp']} of {HELD_OUT['defaults']:,} recorded defaults and falsely flags {HELD_OUT['fp']} of {HELD_OUT['non_defaults']:,} non-defaulters. These are development findings, not the reserved-test evaluation.")
-        gr.Markdown("The existing Female minus Male false-positive-rate gap is 2.95 percentage points; Renting minus Mortgage is 8.31 points. These results describe the frozen model-only decisions. The repayment check was added later; these rates do not cover it.")
+        gr.Markdown("The existing Female minus Male false-positive-rate gap is 2.95 percentage points; Renting minus Mortgage is 8.31 points. These results describe the frozen model-only decisions; on development data the repayment guard adds no declines, so they also describe the application.")
         gr.Markdown("### Sex and housing intersections\nSmall groups are marked inconclusive. Error rates use the appropriate default or non-default denominator; intervals describe fixed-score sampling uncertainty.")
         intersection_grid = gr.Dataframe(value=intersection_table(), interactive=False, wrap=True, label="Intersectional development audit")
         gr.Markdown("### Calibration within risk bands\nCompare predicted and observed default rates within a group and band. Similar group-wide averages alone do not establish calibration throughout the score range.")
@@ -437,11 +448,12 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
             figure_path = ROOT / "reports" / "17_fairness_extensions" / "calibration_by_group.png"
             gr.Image(value=str(figure_path) if figure_path.is_file() else None, interactive=False,
                      label="Development reliability plots and fixed-score intervals")
-        gr.Markdown("Audit attributes are excluded from prediction inputs. Intersections and small cells are exploratory; many comparisons and synthetic labels limit the conclusions. The common cut-off was selected on the same pooled out-of-fold scores. None of these results establishes fairness for a real population or validates the repayment check.")
+        gr.Markdown("Audit attributes are excluded from prediction inputs. Intersections and small cells are exploratory; many comparisons and synthetic labels limit the conclusions. The common cut-off was selected on the same pooled out-of-fold scores. None of these results establishes fairness for a real population or validates the repayment guard.")
         calibration_attribute.change(calibration_table, [calibration_attribute], [calibration_grid], api_visibility="private")
     outputs = [risk, decision, notice, technical, chart, table]
     ui_outputs = [status, risk, decision, notice, technical, chart, table, shap_chart, shap_table, sensitivity,
-                  alternatives, session_result, prepare_download, download_notice, lime_plot, lime_text, lime_table, *[errors[name] for name in INPUT_COLUMNS]]
+                  alternatives, session_result, prepare_download, download_notice, lime_plot, lime_text, lime_table, sensitivity_plot,
+                  *[errors[name] for name in INPUT_COLUMNS]]
     gr.on(triggers=[control.input for control in inputs], fn=clear_ui, inputs=[], outputs=ui_outputs,
           concurrency_limit=1, concurrency_id="application", api_visibility="private")
     submit.click(check_ui, inputs=inputs, outputs=ui_outputs, api_name="assess_applicant",

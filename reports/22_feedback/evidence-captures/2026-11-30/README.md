@@ -1,6 +1,6 @@
 # Software test evidence, 30 November 2026
 
-The full-suite run used CreditSense commit `2f33ed1`. The focused repayment rerun on 30 November 2026 used the local working tree after the SHAP chart change. Both runs used the project's Python 3.12 environment and exited successfully. The screenshots show the saved terminal output open in VS Code.
+The full-suite run used CreditSense commit `2f33ed1`. That was an earlier local version of commit `e27ef14`, the one on GitHub; the amendment only replaced local folder paths in the study 21 evidence, so the tested code is identical (Entry 53). The focused repayment rerun on 30 November 2026 used the local working tree after the SHAP chart change. Both runs used the project's Python 3.12 environment and exited successfully. The screenshots show the saved terminal output open in VS Code.
 
 | Run | Result | Evidence |
 | --- | --- | --- |

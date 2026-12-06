@@ -52,7 +52,7 @@ def test_editing_clears_every_notice_plot_download_and_comparison():
     assert cleared[12]["interactive"] is False
     assert cleared[13]["value"] is None and cleared[13]["interactive"] is False
     assert cleared[14] is None and cleared[15] == "" and cleared[16].empty
-    assert all(message == "" for message in cleared[17:])
+    assert all(message == "" for message in cleared[18:])
 
 
 @pytest.mark.parametrize("field,value", [
@@ -65,8 +65,8 @@ def test_invalid_cashflow_field_has_an_inline_message_and_no_old_result(field, v
     assert "Please check" in shown[0]
     assert shown[1] == shown[3] == "" and shown[7] is None and shown[11] is None
     field_index = app.INPUT_COLUMNS.index(field)
-    assert "Check this entry" in shown[17 + field_index]
-    assert sum(bool(text) for text in shown[17:]) == 1
+    assert "Check this entry" in shown[18 + field_index]
+    assert sum(bool(text) for text in shown[18:]) == 1
     assert app.check_ui(*values("Approved example"))[1] == "42.01%"
 
 
@@ -81,7 +81,7 @@ def test_mismatched_explanation_is_a_system_error_and_clears_the_application(mon
     assert shown[5] is None and shown[7] is None and shown[13]["value"] is None
     assert "python -m src.explain.explain_ebm_shap" in shown[4]
     assert shown[14] is None and shown[16].empty
-    assert all(message == "" for message in shown[17:])
+    assert all(message == "" for message in shown[18:])
 
 
 def test_alternatives_show_the_saved_rescores_without_retraining():
@@ -134,7 +134,7 @@ def test_malformed_numeric_inputs_clear_previous_success_and_both_explanations(f
 
 
 @pytest.mark.parametrize("term", [12, 72])
-def test_large_loan_decline_shows_the_cashflow_reason_even_when_the_model_approves(term):
+def test_large_loan_decline_shows_the_guard_reason_even_when_the_model_approves(term):
     record = dict(FINAL_EXAMPLES["Approved example"], num_dependents=0, months_in_current_job=120,
                   annual_income_gbp=13000, monthly_expenses_gbp=500, existing_debt_gbp=0,
                   num_existing_credit_lines=1, num_late_payments_24m=0, savings_balance_gbp=1000,
@@ -144,10 +144,10 @@ def test_large_loan_decline_shows_the_cashflow_reason_even_when_the_model_approv
     shown = app.check_ui(*[record[column] for column in app.INPUT_COLUMNS])
     assert shown[0].startswith("## Declined")
     assert shown[2].startswith("Approved")
-    assert "requested repayments and your stated expenses" in shown[3]
+    assert "would take all of your income or more" in shown[3]
     assert "Application status: Declined" in shown[4]
     assert "Model-only decision: Approved" in shown[4]
-    assert shown[11]["decision_reasons"] == ["insufficient_income_lower_bound"]
+    assert shown[11]["decision_reasons"] == ["principal_reaches_income", "outside_development_range"]
     assert shown[11]["notice_reasons"] == []
     assert shown[7] is not None
 

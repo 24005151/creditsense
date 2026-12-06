@@ -18,7 +18,7 @@ joblib==1.6.0
 interpret-core==0.7.8
 # Live SHAP explanation of the selected EBM and the historical logistic comparison.
 shap==0.54.1
-# The live SHAP waterfall and fairness charts.
+# The live SHAP bar chart, the seed-sensitivity plot and the fairness charts.
 matplotlib==3.11.2
 # Used directly by the SHAP, LIME and experiment code; both also come with scikit-learn.
 scipy==1.18.1

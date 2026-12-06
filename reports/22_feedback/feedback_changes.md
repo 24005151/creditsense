@@ -61,7 +61,7 @@ The model-card, regulatory-implementation and monitoring descriptions have been 
 
 ## Verification of this version
 
-All **481 software tests passed**, with one environment warning about physical-core detection, in 85.83 seconds. This count checks software behaviour and is separate from the default-detection results. The original project environment was used; the separate fresh-install verification remains the dated 26 November evidence. `software-tests.txt` retains the actual full-suite output. The later wording-only clarification identifies income as gross yearly income before tax and dates the frozen-result reference explicitly; the affected app and assessment checks were rerun.
+All **481 software tests passed**, with one environment warning about physical-core detection, in 85.83 seconds. This count checks software behaviour and is separate from the default-detection results. The original project environment was used. The separate fresh-install verification remains the dated 26 November evidence. `software-tests.txt` shows the full-suite output with the machine-specific path prefix replaced by `$PROJECT_ROOT`. The later wording-only clarification identifies income as gross yearly income before tax and dates the frozen-result reference explicitly. The affected app and assessment checks were rerun.
 
 Seven actual HTTP/API calls checked approval, model decline, £13,000 income with £1 million requests at 12 and 72 months, invalid income, fractional dependants and recovery to a valid approval. `live_api_check.json` stores the actual outcomes. The API omits state and ordinary button outputs; its public response has 35 values.
 

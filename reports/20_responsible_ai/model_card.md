@@ -1,6 +1,6 @@
 # CreditSense model card
 
-Implementation review: 27 November 2026
+Implementation review: 27 November 2026; application policy updated 6 December 2026
 
 Frozen predictor assessment: 26 November 2026
 
@@ -8,7 +8,7 @@ This card describes the saved additive Explainable Boosting Machine used by the 
 
 ## Intended use and affected people
 
-The model estimates the probability of a recorded default within 24 months from the application inputs. Its recommendation is separate from the customer application's binary result: the latter can also decline because of a new lower-bound cash-flow check. The current customer interface has no pending-review status or staff-outcome controls. The intended users are the student developer and assessor; a hypothetical lender, its applicants and its reviewers are the audiences used to evaluate the design.
+The model estimates the probability of a recorded default within 24 months from the application inputs. Its recommendation is separate from the customer application's binary result: the latter can also decline because of a separate narrow repayment guard. The current customer interface has no pending-review status or staff-outcome controls. The intended users are the student developer and assessor; a hypothetical lender, its applicants and its reviewers are the audiences used to evaluate the design.
 
 An applicant wrongly flagged as high risk could lose access to credit. An applicant whose default is missed could be offered debt they cannot manage, while the lender could suffer a loss. A non-default label establishes no recorded default in the first 24 months, not repayment of the entire loan. Requested principal is not a measured financial loss.
 
@@ -20,20 +20,21 @@ Twenty application inputs are used for prediction. The identifier, target and fi
 
 The saved pipeline includes all preparation. It preserves genuine structural zeros, uses the development median among account holders for missing savings and the development median for missing address tenure, encodes binary answers and categorical levels, and adds debt-to-income, expenses-to-monthly-income and principal-repayment-to-monthly-income ratios. Unsupported categories and invalid inputs fail clearly. The EBM uses unscaled numeric inputs. Twenty raw inputs become 48 transformed inputs. The principal-only repayment ratio excludes interest and fees.
 
-## Current application policy — added 27 November
+## Current application policy — narrow repayment guard from 6 December
 
-The saved predictor and cut-off are unchanged. `src/model/application_policy.py` declines a request if either the model reaches its cut-off or declared monthly expenses plus requested principal divided by term leave no gross monthly income. Gross monthly income is annual income divided by 12; equality fails. Model reasons and this separate arithmetic reason must not be confused. The customer receives Approved or Declined and plain-English reasons for either result.
+The saved predictor and cut-off are unchanged. `src/model/application_policy.py` declines a request if the model reaches its cut-off, if the monthly principal alone (loan amount divided by term) reaches gross monthly income, or if income or the loan amount is outside the development data (income £6,500 to £171,520, loan up to £45,000), overall or for the applicant's employment status. An out-of-range decline says that a real lender would pass the case to a person, because the demonstration has no review stage. Equality counts as reaching income. Model reasons and the guard's reason are kept separate, and the customer receives Approved or Declined with plain-English reasons for either result.
 
-The rule is a necessary lower bound, not a full affordability or creditworthiness assessment. It excludes tax, interest, fees and any existing debt servicing or dependant costs absent from declared expenses. Passing does not establish affordability. No product maximum, percentage cap or tuned income multiple has been imposed. The development loan range is £800–£45,000 and income range £6,500–£171,520. A £1 million request is outside observed loan support; the fixed EBM can assign an approving score because its end-bin effects plateau. The arithmetic check corrects the reported low-income/large-loan case without altering that score.
+The guard is not an affordability or creditworthiness assessment. It ignores tax, interest, fees and declared expenses, and passing it does not establish affordability. It stops two failures: a loan that could not be repaid even with no other spending, and a request where the model's estimate is unsupported. A £1 million request on £13,000 income is declined at every term, although the fixed EBM gives it an approving score because its end-bin effects plateau.
 
-The rule was introduced after the reserved model evaluation. It has no independent final-test performance or fairness estimate. The [separate development audit](../22_feedback/application_policy_development.md) joins saved out-of-fold model scores to development inputs without fitting or rescoring the predictor:
+From 27 November to 6 December the app used a broader rule that also counted declared expenses. I replaced it because of its cost on development data, set out in the [before-and-after audit](../26_repayment_guard/repayment_guard.md), which joins saved out-of-fold scores to development inputs without fitting, rescoring or opening the reserved split:
 
-| Development policy | Defaults caught | False flags | Defaults missed | Correct non-default decisions | FPR | Recall |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Fixed predictor only | 511 | 178 | 715 | 3,396 | 4.98% | 41.68% |
-| Predictor plus lower-bound rule | 810 | 704 | 416 | 2,870 | 19.70% | 66.07% |
+| Development policy | Defaults caught | False flags | Defaults missed | Correct non-default decisions | FPR | Recall | Renting minus mortgage FPR gap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixed predictor only | 511 | 178 | 715 | 3,396 | 4.98% | 41.68% | 8.31 points |
+| Predictor plus broad rule (27 November, replaced) | 810 | 704 | 416 | 2,870 | 19.70% | 66.07% | 33.10 points |
+| Predictor plus narrow guard (current) | 511 | 178 | 715 | 3,396 | 4.98% | 41.68% | 8.31 points |
 
-The additional 825 declines include 299 recorded defaults and 526 recorded non-defaults. This addresses a demonstrated cash-flow inconsistency while materially increasing false flags against the synthetic default label. It is not an overall performance improvement and does not inherit the model-only 5% development allowance. Default labels do not establish true affordability or full repayment. These are subsequent development consequences, not independent validation or a basis for tuning the rule to this sample.
+The broad rule's 825 extra declines included 299 recorded defaults and 526 recorded non-defaults, and it declined 54.3% of renters. The narrow guard adds no development declines, by construction: the range comes from the same applications and none has principal alone at or above gross monthly income. Its behaviour on out-of-range requests cannot be measured on this data, and the reserved results remain model-only. These are development consequences, not independent validation.
 
 ## Frozen model and explanation
 
@@ -65,7 +66,7 @@ The selected FPR is 5.49% (95% Wilson interval 4.18% to 7.18%); recall is 42.35%
 
 Development out-of-fold evidence remains separate: 511 detected defaults, 178 false flags, 715 missed defaults and 3,396 correct non-default decisions across 4,800 records. The common cut-off was selected on those same pooled development scores.
 
-The frozen model SHA-256 is `f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d`. The freeze was recorded at `2026-11-26T11:29:45.318441+00:00`; the evaluation completion time and full artifact, source and data hashes are retained in study 19.
+The frozen model SHA-256 is `f9bd3f9737cfcef92983c89f5cd6bc40ac91fee8c5655f210d98ae0be708fb9d`. The freeze was recorded at `2026-11-26T11:29:45.318441+00:00`; the evaluation completion time and full artefact, source and data hashes are retained in study 19.
 
 ## Fairness and historical review evidence
 
@@ -84,7 +85,7 @@ The reserved Female minus Male FPR gap is +0.80 percentage points (95% Newcombe 
 
 The former route covered model declines from the cut-off to, but excluding, ten percentage points above it, plus declined applications with unemployed or zero-hours employment. Its session-only demonstration did not establish meaningful operational oversight. Those controls were removed from the customer interface on 27 November; the historical policy and coverage studies remain available. No authenticated reviewer, durable decision record, external notification or operational challenge service is implemented. Removing the form does not remove safeguards that would need assessing before real use.
 
-The reserved group table above and its intervals concern the frozen predictor only. They must not be used as the fairness result for the new lower-bound policy. Study 22 provides [separate combined-policy development group results](../22_feedback/application_policy_groups.csv) and [sex-by-housing intersections](../22_feedback/application_policy_intersections.csv), with class counts and uncertainty. The policy was introduced after the reserved assessment; these new tables are descriptive development evidence, not independent policy validation. The fairness tab distinguishes those scopes.
+The reserved group table above and its intervals concern the frozen predictor only. On development data the current guard adds no declines, so its [group results](../26_repayment_guard/repayment_guard_groups.csv) and [sex-by-housing intersections](../26_repayment_guard/repayment_guard_intersections.csv) equal the model's; study 22 keeps the [broad 27 November rule's group results](../22_feedback/application_policy_groups.csv) as history. The guard was introduced after the reserved assessment; these tables are descriptive development evidence, not independent policy validation. The fairness tab distinguishes those scopes.
 
 The audit reports sizes, recorded default rates, model-decline rates and both class-specific error rates for all five audit attributes, with denominators and 95% intervals. Class counts below 50 are marked inconclusive. The intervals condition on the frozen model and cut-off and omit fitting and selection uncertainty. Multiple group comparisons are exploratory and have no multiplicity correction. Sex-by-housing and band-calibration development checks are retained in study 17. Group averages alone do not establish calibration throughout the score range.
 
@@ -96,7 +97,7 @@ The audit reports sizes, recorded default rates, model-decline rates and both cl
 - False negatives, false positives and subgroup disparities remain. Small reserved-test groups can produce wide intervals or undefined rates.
 - The model lacks a complete lending affordability assessment, verified income/outgoings, interest/fees, prospective economic validation and the actual 2011 rules-system benchmark. The project does not establish superiority over Meridian's real incumbent process.
 - Input explanations, a fairness table, an arithmetic veto or a binary decision screen do not establish lawful processing, non-discrimination or effective human involvement.
-- The new cash-flow rule substantially increases development false flags and may change group disparities. Neither the frozen predictor results nor the earlier review-coverage figures validate this combined application policy.
+- The narrow repayment guard has no development evidence of its own beyond adding no declines; how it treats out-of-range requests is untested. The broad 27 November rule it replaced substantially increased development false flags, especially for renters.
 
 ## Governance and maintenance
 

@@ -1,0 +1,120 @@
+# CreditSense technical report
+
+**COM300 Applied Artificial Intelligence · Task 010 · 6 December 2026**
+
+## 1. Problem, data and preparation
+
+CreditSense estimates 24-month default risk from 6,000 course-supplied synthetic applications. It is a decision-support prototype for testing, not a system for live lending. Machine learning is a reasonable tool here: on the reserved records it caught 130 defaults with 49 false flags, against 116 and 54 for the logistic scorecard, and every score can be explained exactly. The gain is modest and the data synthetic, so I would run it alongside Meridian’s 2011 rules on real outcomes rather than replace them. Whether applicants can repay sustainably needs separate affordability evidence.
+
+I stratified the 80/20 split with seed 42. Development had 1,226 defaults in 4,800 rows. Five stratified folds gave out-of-fold scores. Preparation was fitted inside training folds, with tuning in inner folds for nested studies. I reserved 1,200 rows. Table 1 records preparation. [Data dictionary](data/raw/creditsense_data_dictionary.csv) · [EDA](notebooks/01_eda.ipynb) · [Pipeline](src/core/preprocessing.py)
+
+**Table 1. Preparation choices and reasons**
+
+| Decision | Reason |
+| --- | --- |
+| Exclude ID, target and five audit attributes | Avoid ID and label leakage. Audit age, sex, marital status, residency and housing. |
+| Impute savings and address tenure with training medians, using account holders for savings | Preserve genuine zeros for non-holders’ savings and unemployed applicants’ job tenure. Missingness added little signal. |
+| Encode yes/no as binary and categories using one-hot columns | Ordinal alternatives gave mixed results. Separate levels preserve “no account” and “no credits taken”. |
+| Scale logistic inputs and leave EBM numbers unscaled | Scaling supports regularisation. The EBM bins numeric inputs. |
+| Keep debt/income and expenses/income ratios and add principal repayment/monthly income | The first two jointly raised mean logistic average precision by 0.0096. The third captures principal burden. |
+| Retain original class weights | Balancing logistic regression raised false flags at 50% and worsened probability estimates. |
+
+## 2. Model design and justification
+
+My constraint is intrinsic interpretability. The Explainable Boosting Machine (EBM) sums an intercept and 48 single-input log-odds terms (Nori et al., 2019). I verify exact reconstruction, zero interactions and nine monotone directions. Holding other transformed inputs fixed, late payments, debt, expenses, loan amount and the three ratios have non-decreasing effects. Income and savings have non-increasing effects. Loan amount direction changes fell from 32.2 per fold on average to zero, giving Meridian a consistent explanation. [Constraint test](reports/14_final_model/final_model.md#the-model-and-the-constraint-it-must-pass)
+
+Table 2 compares average precision (AP) for the minority default class. The EBM beat logistic regression in all five folds by 0.0273 AP on average (paired SD 0.0136). The neural ensemble gained 0.0107 AP on average using different features and fails the single-input constraint. In the matched EBM comparison, monotonicity cost 0.0044 AP. At the 5% inner-fold target, both caught 523 defaults on outer folds, with 181 versus 176 false flags. I accepted that cost for traceable directions. [Paired comparisons](experiments/guidance_checks/results/report.md) · [Constraint comparison](experiments/affordability_monotone/results/report.md)
+
+**Table 2. Mean development AP ± sample SD on five common folds**
+
+| Dummy | Shallow tree | Logistic | Selected EBM | Forest | Boosting | Neural ensemble |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.2554 ± 0.0005 | 0.5759 ± 0.0130 | 0.6546 ± 0.0215 | 0.6820 ± 0.0223 | 0.6839 ± 0.0110 | 0.6868 ± 0.0319 | 0.6926 ± 0.0188 |
+
+The original dummy predicts fold prevalence. Tree, forest, boosting and neural models use two extra cash-flow features. Forest and boosting were ahead by only 0.0020 and 0.0048 AP, well inside the fold standard deviation of about 0.02, so the guidance favours the simpler, constrained model. The neural ensemble was ahead in all five folds, which is the real cost of the constraint. [Baseline folds](reports/01_baseline/baseline_cv_summary.csv) · [Full-fold fits from the learning-curve study](experiments/learning_curves/results/report.md)
+
+After the reserved evaluation, I tested on development data whether income relative to the regional median would help, since living costs vary by region. It entered as one extra monotone input, so every term stayed single-input. Medians were learned inside each training fold, the baseline reproduced the frozen out-of-fold results exactly (AUC 0.8377; 511 defaults at 178 false flags), and five tests check for leakage and that the reserved split is never read. AUC rose by 0.0010 and AP by 0.0017 in all six fold splits, catching about six more defaults. I kept the frozen model: the AP gain is under a tenth of its 0.0223 fold standard deviation, and adopting it would need a new cut-off and explanation references with no untouched test data left. The medians come from 4,800 synthetic rows (98 in Northern Ireland), approximate living costs crudely, and widened the female–male FPR gap from 2.95 to 3.18 points. [Post-freeze checks](experiments/post_freeze_checks/README.md) · [Leakage tests](tests/test_post_freeze_checks.py)
+
+## 3. Evaluation, errors and decision policy
+
+I selected 54.9975% on reused development scores, capping false flags at 178 of 3,574 non-defaults. It caught 511 defaults, 35 more than logistic at that budget. Against 50%, it spared 52 false declines and missed 68 more defaults. I prioritised credit access without measured lending costs. I froze the predictor, cut-off and comparators before scoring the reserved set once on 26 November (Table 3). [Selection](reports/14_final_model/final_model.md#the-cutoff) · [Freeze and evaluation](reports/19_final_test/final_evaluation.md)
+
+**Table 3. Reserved confusion matrix for the frozen EBM**
+
+| Recommendation | Recorded default | No recorded default |
+| --- | ---: | ---: |
+| Decline | 130 | 49 |
+| Approve | 177 | 844 |
+
+Recall was 42.35%, precision 72.63% and AP 0.6568 versus 0.6150 for frozen logistic regression. At their respective frozen cut-offs, the EBM caught 130 defaults with 49 false flags, compared with 116 and 54 for logistic regression. The EBM’s 5.49% false-positive rate (FPR) exceeded the development target. Its 95% Wilson interval (4.18–7.18%) includes 5% and omits fitting and selection uncertainty. Near the cut-off, the 50–60% band averaged 55.6% risk versus 56.9% observed across 58 records. That is a local calibration check with a small denominator. False flags deny credit and cost Meridian business. Missed defaults risk losses and arrears. Synthetic random splits limit real-world and temporal inference. [Calibration bands](reports/19_final_test/calibration.csv)
+
+The guard declines if monthly principal reaches gross monthly income, or income or the loan falls outside the development range overall (£6,500–£171,520; £45,000) or for the applicant’s employment status. Its notice says a real lender would refer such cases to a person. It catches the £1 million request on £13,000 income at all six terms. Replacing the former expenses rule avoids 526 development false flags at the cost of detecting 299 fewer defaults. The guard adds zero development declines and uses ranges derived from those rows (Table 5). The synthetic stress case checks arithmetic. Estimating additional declines and their distribution would require independently labelled requests outside the development range. Reserved results cover the model alone. The guard omits tax, interest, fees and expenses. [Policy comparison](reports/26_repayment_guard/repayment_guard.md)
+
+## 4. Explaining one decision
+
+APP-005602 had no recorded default and scored 56.37% out of fold, a false flag. The saved fit includes it and scores 60.58%. Adding 48 effects (+1.906842) to mean fitted development log-odds (−1.477069) gives +0.429773 before logistic conversion. The request meets the guard’s ranges and £131.25 monthly principal is below £3,281.67 gross monthly income. Figure 1 shows the model decline. [Failure case](experiments/income_loan_followup/results/current_bad_case.md)
+
+![CreditSense notice for the synthetic £6,300 application, showing a decline and plain reasons](reports/technical-report-assets/01-model-false-flag-notice.png)
+
+*Figure 1. The notice gives plain reasons, invites correction and describes human review for real lending.*
+
+SHAP reconstructs the score against 4,800 transformed development records (Lundberg and Lee, 2017). Repayment history adds +0.86 log-odds (Figure 2). The three leading reasons persist across five model seeds, with risks of 58.56–62.85%. Independent masking can disrupt ratio and category dependencies. LIME fits a local surrogate (Ribeiro, Singh and Guestrin, 2016). Here it gives 54.52%, below the cut-off despite held-out neighbourhood R² of 0.801. Both describe model behaviour. Establishing causes of default would require separate evidence. [Implementation](src/model/assess_final.py)
+
+![Local SHAP bar chart with signed contributions for APP-005602](reports/technical-report-assets/02-model-false-flag-shap.png)
+
+*Figure 2. Eight largest grouped contributions to default log-odds.*
+
+## 5. Fairness, regulation and intended use
+
+CreditSense is intended to support a human lender’s decision on synthetic data; if it fails, wrongly declined applicants, most often renters, lose access to credit, and missed defaults cost Meridian. Table 4 shows priority groups from the five-attribute audit. FPR uses non-defaults and false-negative rate (FNR) uses defaults. False flags affected 88/714 female renters (12.3%) and 53/729 male renters (7.3%). Housing remained inferable from retained inputs (AUC 0.876). Dropping address tenure barely narrowed the renting–mortgage FPR gap (8.31 to 8.16 points) and widened the sex gap. Separate cut-offs could equalise renters’ and other applicants’ FPRs (4.99% and 4.97%), but caught 41 fewer defaults at the same 178 false flags and would use housing, a protected attribute, directly in decisions. I retained one cut-off. The narrow guard reduced the broad rule’s 33.10-point gap to 8.31 (Table 5). Different base rates can put calibration and error parity in tension (Chouldechova, 2017). I prioritised the false-positive-rate gap (predictive equality, the false-flag half of equalised odds) over demographic parity, because a wrongful decline falls on someone who would have repaid. Closing it fully would need housing-based cut-offs, so I monitor the gap and removed the rule that widened it (Table 5). [Group audit](reports/17_fairness_extensions/fairness_extensions.md) · [Mitigations](reports/16_proxy_fairness/proxy_fairness.md)
+
+**Table 4. Priority groups at the current development operating point**
+
+| Group | Size | Default | Decline | FPR | FNR |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Female | 2,335 | 27.19% | 16.36% | 111/1,700 (6.53%) | 364/635 (57.32%) |
+| Male | 2,465 | 23.98% | 12.45% | 67/1,874 (3.58%) | 351/591 (59.39%) |
+| Renting | 2,269 | 36.40% | 25.69% | 141/1,443 (9.77%) | 384/826 (46.49%) |
+| Mortgage | 1,412 | 12.89% | 3.54% | 18/1,230 (1.46%) | 150/182 (82.42%) |
+
+Among development non-defaults, expenses relative to income accounted for 0.798 of the 0.906 log-odds mean score gap between renters and mortgage holders in the full fit. This identifies which input terms drive the fitted score gap. It makes verification of reported outgoings a priority for a later pilot. [Score gap analysis](reports/16_proxy_fairness/proxy_fairness.md#where-the-score-gaps-come-from)
+
+The reserved renting–mortgage FPR gap was similar at 8.25 points (95% interval 4.67–11.94). Both samples come from the same synthetic source. [Reserved group results](reports/19_final_test/final_evaluation.md#results-by-audit-group)
+
+**Table 5. Development results for each application policy**
+
+| Policy | Defaults caught | False flags | FPR | Renting–mortgage FPR gap |
+| --- | ---: | ---: | ---: | ---: |
+| Model only | 511 | 178 | 4.98% | 8.31 points |
+| Model plus broad rule (27 November, replaced) | 810 | 704 | 19.70% | 33.10 points |
+| Model plus narrow guard (current) | 511 | 178 | 4.98% | 8.31 points |
+
+[Before-and-after audit](reports/26_repayment_guard/repayment_guard.md)
+
+To answer the FCA, Meridian could give every declined applicant the plain notice and keep that decision’s technical record: baseline, 48 contributions, cut-off and any guard result. CONC 5.2A separates credit risk from affordability (Financial Conduct Authority, no date, CONC 5.2A.10R). In Great Britain, a common lending rule can indirectly disadvantage people sharing a protected characteristic (*Equality Act 2010*, ss. 19 and 29). The synthetic gaps warrant investigation of disadvantage and proportionality. UK GDPR Article 22C requires safeguards for significant solely automated decisions on personal data, including human intervention and contest (*Data (Use and Access) Act 2025*, s. 80). The app has no operational review service. In EU scope, creditworthiness scoring of natural persons is listed as high risk, subject to the fraud exception (Regulation (EU) 2024/1689, Annex III, point 5(b)). Relevant Chapter III provisions apply from 2 December 2027 (Regulation (EU) 2026/1744, art. 1(40), amending art. 113). Against the five high-risk areas, the prototype partly meets transparency (exact technical explanations and plain notices), data governance (documented preparation, a proxy check and group audits) and record keeping (a decision log and fingerprinted artefacts). It lacks a risk-management system, live decision logs and an operational human-oversight service. Real use would also need representative validation, accessible notices and impact assessments. [Model card](reports/20_responsible_ai/model_card.md) · [Regulatory assessment](reports/20_responsible_ai/regulatory_assessment.md)
+
+## 6. Application, monitoring and next work
+
+The Gradio app validates inputs, explains binary decisions and offers notice downloads. All 635 software tests passed, including in a fresh installation. In a pilot, the service owner would stop scoring on version mismatch or failed reconstruction. The model owner would investigate missingness, drift and a five-point decline-rate change from baseline across two consecutive windows of 200 or more comparable requests. Track model flags and guard declines separately. With mature outcomes, check calibration and group errors. Estimating population FPR requires outcomes for declined loans, which are unobserved. [Setup](README.md#setup-macos) · [Software evidence](reports/22_feedback/evidence-captures/2026-12-06/README.md) · [Monitoring plan](reports/20_responsible_ai/monitoring_plan.md)
+
+Learning curves show diminishing ranking gains. The last doubling added 0.0100 pooled AP while defaults caught at 178 false flags fell from 517.4 on average to 511. My next evaluation would use a later cohort and verified outgoings to test transfer and revisit the cut-off. I would ask unfamiliar readers to explain the notice and correction route in their own words. [Learning curves](experiments/learning_curves/results/report.md)
+
+## References
+
+Chouldechova, A. (2017) ‘Fair prediction with disparate impact: a study of bias in recidivism prediction instruments’, *Big Data*, 5(2), pp. 153–163. Available at: <https://journals.sagepub.com/doi/abs/10.1089/big.2016.0047> (Accessed: 6 December 2026).
+
+*Data (Use and Access) Act 2025*, c. 18. Available at: <https://www.legislation.gov.uk/ukpga/2025/18/section/80> (Accessed: 6 December 2026).
+
+*Equality Act 2010*, c. 15. Available at: <https://www.legislation.gov.uk/ukpga/2010/15/contents> (Accessed: 6 December 2026).
+
+Financial Conduct Authority (no date) *FCA Handbook: CONC 5.2A Creditworthiness assessment*. Available at: <https://handbook.fca.org.uk/handbook/conc5/conc5s6> (Accessed: 6 December 2026).
+
+Lundberg, S.M. and Lee, S.-I. (2017) ‘A unified approach to interpreting model predictions’, in I. Guyon et al. (eds.) *Advances in Neural Information Processing Systems 30*. Long Beach, CA, 4–9 December. Red Hook, NY: Curran Associates, pp. 4765–4774. Available at: <https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html> (Accessed: 6 December 2026).
+
+Nori, H., Jenkins, S., Koch, P. and Caruana, R. (2019) ‘InterpretML: a unified framework for machine learning interpretability’, *arXiv* [Preprint], arXiv:1909.09223. Available at: <https://arxiv.org/abs/1909.09223> (Accessed: 6 December 2026).
+
+‘Regulation (EU) 2024/1689 (Artificial Intelligence Act)’ (2024) *Official Journal of the European Union*, L, 2024/1689, 12 July. Available at: <https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng> (Accessed: 6 December 2026).
+
+‘Regulation (EU) 2026/1744 (Digital Omnibus on AI)’ (2026) *Official Journal of the European Union*, L, 2026/1744, 24 July. Available at: <https://eur-lex.europa.eu/eli/reg/2026/1744/oj> (Accessed: 6 December 2026).
+
+Ribeiro, M.T., Singh, S. and Guestrin, C. (2016) ‘“Why should I trust you?”: explaining the predictions of any classifier’, *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*. San Francisco, CA, 13–17 August. New York: Association for Computing Machinery, pp. 1135–1144. Available at: <https://dl.acm.org/doi/10.1145/2939672.2939778> (Accessed: 6 December 2026).

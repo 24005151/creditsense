@@ -159,7 +159,7 @@ def write_report(output_path, runs, stability, metadata):
         "features, no continuous-feature discretisation and the same development reference "
         f"statistics for every run. I repeated it with seeds {', '.join(map(str, metadata['seeds']))}. "
         "The live view fixes seed 42 for repeatable results. A fixed seed does not establish "
-        "stability across different sampled neighborhoods.", "",
+        "stability across different sampled neighbourhoods.", "",
         "I group the transformed terms using the same 19 reason groups in both methods. "
         "The top-three comparison uses only positive group sums. For each method's own units, "
         f"an absolute value at or below {metadata['zero_tolerance']:g} is treated as zero. "
@@ -168,7 +168,7 @@ def write_report(output_path, runs, stability, metadata):
         "Top-three Jaccard is the size of the shared set divided by the union; it is undefined "
         "when both sets are empty.", "",
         "## Same-application fit and agreement", "",
-        "| Case | Model risk | LIME risk range across seeds | LIME absolute error range, pp | Training-neighborhood R² range | Shared positive top-three groups | Group sign agreement range |",
+        "| Case | Model risk | LIME risk range across seeds | LIME absolute error range, pp | Training-neighbourhood R² range | Shared positive top-three groups | Group sign agreement range |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for name, group in runs.groupby("example", sort=False):
@@ -185,7 +185,7 @@ def write_report(output_path, runs, stability, metadata):
         f"{runs.shap_absolute_error_pp.max():.3g} percentage points. LIME's local probability "
         "is the surrogate's approximation, not another credit-risk prediction or a replacement "
         "for the saved model's probability. I report its absolute difference from that model "
-        "in percentage points. LIME's R² is the weighted fit on the neighborhood used to train "
+        "in percentage points. LIME's R² is the weighted fit on the neighbourhood used to train "
         "its surrogate. It is not held-out model accuracy, validation recall, or an independent "
         "measure of explanation fidelity on new perturbations.", "",
         f"At the app's provisional {metadata['candidate_cutoff']:.2%} cutoff, the saved model "
@@ -197,12 +197,12 @@ def write_report(output_path, runs, stability, metadata):
         "is displayed only as an explanation-quality check.", "",
         "## Fidelity on fresh mathematical neighbors", "",
         f"For each fitted LIME surrogate, I generated {metadata['neighborhood_check_samples']:,} "
-        "fresh neighbors with a separate random seed and compared the surrogate probability "
+        "fresh neighbours with a separate random seed and compared the surrogate probability "
         "against the saved logistic model on those vectors. The checks use the same sampling "
-        "distribution and kernel as the fitted neighborhood but new random draws. They are "
+        "distribution and kernel as the fitted neighbourhood but new random draws. They are "
         "independent of fitting the local surrogate, conditional on this procedure; they are "
         "not new real applicants or independent credit-risk outcome validation.", "",
-        "| Case | Fresh-neighborhood weighted MAE range, pp | Fresh-neighborhood weighted R² range |",
+        "| Case | Fresh-neighbourhood weighted MAE range, pp | Fresh-neighbourhood weighted R² range |",
         "| --- | ---: | ---: |",
     ]
     for name, group in runs.groupby("example", sort=False):
@@ -211,7 +211,7 @@ def write_report(output_path, runs, stability, metadata):
             f"{group.lime_fresh_weighted_r2.min():.4f}–{group.lime_fresh_weighted_r2.max():.4f} |"
         )
     lines += [
-        "", "A high neighborhood R² can coexist with a material error at the application itself. "
+        "", "A high neighbourhood R² can coexist with a material error at the application itself. "
         "I therefore report both measures. These checks quantify approximation of the saved "
         "model on generated vectors, not whether the model is correct about default outcomes.", "",
         "## Repeatability and seed sensitivity", "",
@@ -238,11 +238,11 @@ def write_report(output_path, runs, stability, metadata):
         "I use SHAP as the source of the applicant notice because its values exactly "
         "reconstruct this logistic model's log-odds relative to an explicit reference. "
         "LIME provides a separate local probability approximation in this offline comparison, "
-        "with its fit error and neighborhood R² recorded. Exact reconstruction alone does not establish "
+        "with its fit error and neighbourhood R² recorded. Exact reconstruction alone does not establish "
         "that a reference or reason grouping is the best explanation for an applicant.", "",
         "Both approaches explain transformed features. Their independent perturbation assumptions "
         "can break dependencies between income and its ratios and can produce impossible "
-        "combinations of one-hot categories. LIME's neighborhood therefore consists of mathematical "
+        "combinations of one-hot categories. LIME's neighbourhood therefore consists of mathematical "
         "model-input vectors, not necessarily valid loan applications. This comparison does not "
         "claim that the grouped terms are separately calculated Shapley values for the original "
         "20 inputs, causal effects, actions an applicant should take, or evidence of fair treatment.", "",

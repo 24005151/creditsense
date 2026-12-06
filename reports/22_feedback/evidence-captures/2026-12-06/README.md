@@ -1,0 +1,34 @@
+# Screenshot evidence — 6 December 2026
+
+Sixteen native window captures taken on 6 December for the current app: the narrow repayment guard with its overall and employment-status ranges, the referral wording for out-of-range applications, LIME bars named after the SHAP reasons and the global SHAP title no longer covered (decision log Entries 57 and 59). Images 01–06 show the saved test and audit output opened in VS Code, in the same format as 30 November. Images 07–16 show the app running locally at 127.0.0.1:7871 in a Chrome window. They replace the captures taken earlier the same day, before these changes.
+
+| Image | What it records |
+| --- | --- |
+| [01-full-suite-vscode.jpg](01-full-suite-vscode.jpg) | Complete software suite: 635 passed in 103.22 seconds, exit status 0. |
+| [02-repayment-guard-tests-start-vscode.jpg](02-repayment-guard-tests-start-vscode.jpg) | Start of the 55 repayment-guard tests (`tests/test_application_policy.py` and `tests/test_review_repayment_guard.py`): the command and the first results, including the £1 million request at all six terms, the development-range boundaries and the employment-status ranges. |
+| [03-repayment-guard-tests-end-vscode.jpg](03-repayment-guard-tests-end-vscode.jpg) | End of the same run, including the before-and-after audit tests: 55 passed in 1.59 seconds, exit status 0. The log is longer than the window, so 02 and 03 show its start and end. |
+| [04-repayment-guard-audit-vscode.jpg](04-repayment-guard-audit-vscode.jpg) | The before-and-after audit on saved development scores: model only 511 defaults caught and 178 false flags; the broad 27 November rule 810 and 704 with 825 added declines; the narrow guard, including the employment-status ranges, 511 and 178 with no added declines. |
+| [05-leakage-consistency-vscode.jpg](05-leakage-consistency-vscode.jpg) | The five leakage and consistency checks for the post-freeze comparison: 5 passed in 2.20 seconds. |
+| [06-charts-and-reasons-vscode.jpg](06-charts-and-reasons-vscode.jpg) | The eleven chart and reason checks in `tests/test_ui_charts.py`, including LIME using the SHAP reason names and the global SHAP image no longer covering its title: 11 passed in 8.49 seconds. |
+| [07-app-declined-notice.png](07-app-declined-notice.png) | Declined example (£13,000 over 48 months on £32,000 income): three reasons, the right to correct details and ask for a person to review, and possible changes with their limits. |
+| [08-app-technical-calculation.png](08-app-technical-calculation.png) | Technical tab for the same application: 59.16% against the 55% cut-off, the baseline plus 48 contributions, the live SHAP reference, and the separate repayment guard with the overall and employment-status ranges, noting that a real lender would refer an out-of-range application to a person. |
+| [09-app-shap-contributions.png](09-app-shap-contributions.png) | Local SHAP bar chart: the eight largest reason groups on the log-odds scale, led by repayment history (+0.73), debt compared with income (+0.40) and expenses compared with income (−0.31). |
+| [10-app-seed-sensitivity.png](10-app-seed-sensitivity.png) | Seed-sensitivity plot: the saved model and four refits give 59.16% to 60.54%, all above the 55% cut-off, and each of the six largest reasons keeps its sign in every version. |
+| [11-app-lime-comparison.png](11-app-lime-comparison.png) | LIME comparison labelled with the SHAP reason names (for example "Repayment history (credit record)", "Income" and "Loan length"), with its fit and a note that LIME changes the original inputs. |
+| [12-app-global-shap.png](12-app-global-shap.png) | Global SHAP inside the app with its full title visible: mean absolute grouped SHAP for all 20 reason groups across the 4,800 development applications. |
+| [13-app-approved-notice.png](13-app-approved-notice.png) | Approved example (£5,000 existing debt): two reasons and the statement that the demonstration does not fully check whether the loan is affordable. |
+| [14-app-model-only-false-flag.png](14-app-model-only-false-flag.png) | APP-005602: no recorded default within 24 months, declined by the model (out-of-fold score 56.37%) while passing the repayment guard. The app's score for this training row is not an independent prediction. |
+| [15-app-guard-decline.png](15-app-guard-decline.png) | The repayment guard: £1,000,000 over 48 months on £13,000 income, entered over the APP-005602 inputs. The notice says the repayment alone would take all of the monthly income, the loan is above the £45,000 range, and a real lender would pass an application like this to a person; the model also declines this record, so its reasons follow. |
+| [16-app-fairness-current-policy.png](16-app-fairness-current-policy.png) | Fairness tab: the current application (model plus guard) gives 511 defaults caught and 178 false flags (4.98%) on development data, the replaced broad rule gave 810 and 704 (19.70%), and the group table covers all five audit attributes. |
+
+## Reading the results
+
+The focused runs are part of the full suite; do not add 55, 5 or 11 to 635. All runs used `LOKY_MAX_CPU_COUNT=1`, `OMP_NUM_THREADS=1` and `PYTHONDONTWRITEBYTECODE=1`, and the focused runs used `--no-header` to keep local account paths out. They ran on my working tree on top of commit `cfca911`, with the 6 December changes not yet committed. The same 635 tests also passed in a fresh environment installed from `requirements.txt`, and rebuilding the model from scratch reproduced the saved model and seed refits byte for byte. Software tests check behaviour, not predictive performance.
+
+The audit in 04 and the fairness tab in 16 use saved out-of-fold development scores. The guard adds no declines there by construction, and its effect on requests outside the development ranges cannot be measured on this data. The reserved result is unchanged (130 defaults caught, 49 false flags, model only) and was not run again. The app examples are development records scored by the model fitted on all development data, so they are not independent predictions.
+
+## How these were captured
+
+For 01–06, the saved logs were opened in a separate VS Code window with a fresh profile and no extensions, and only that window was captured with macOS `screencapture`. For 07–16, a script started the app and opened it in a fresh Chrome window that was not signed in; it loaded each example, typed the two amounts for 15, opened the sections and scrolled, and only that window was captured. No account details appear in any image.
+
+The raw outputs are in `terminal-logs/`, and `capture_manifest.json` records image sizes and SHA-256 hashes. The images are the original captures; their pixels have not been edited. The temporary app server, browser and VS Code profile were closed afterwards, and nothing was committed or uploaded to GitHub.

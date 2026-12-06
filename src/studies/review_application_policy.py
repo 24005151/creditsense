@@ -1,4 +1,8 @@
-"""Audit the new binary policy on saved DEVELOPMENT out-of-fold scores only.
+"""Audit the 27 November binary policy on saved DEVELOPMENT out-of-fold scores only.
+
+The app replaced this broad cash-flow rule with a narrow repayment guard on 6 December (Entry 57);
+src/studies/review_repayment_guard.py compares the two. This study stays as the record of the old
+rule, so it applies that rule directly rather than the app's current decision.
 
 This is subsequent development after the frozen model's final test. It does not
 refit or rescore a predictor and does not open the reserved split. It cannot
@@ -12,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from src.core.config import ID_COL, PROCESSED_DIR, PROTECTED, ROOT, TARGET
-from src.model.application_policy import application_decision
+from src.model.application_policy import cash_flow_lower_bound
 from src.model.final_model import MODEL_PATH, load_final_policy
 from src.studies.review_threshold_options import audit_groups
 from src.studies.review_validation import wilson_interval
@@ -23,8 +27,8 @@ OOF_PATH = ROOT / 'reports' / '14_final_model' / 'final_model_oof_predictions.cs
 
 
 def policy_flags(data, cutoff):
-    """I apply the application's yes/no decision to every development row, using its saved out-of-fold score."""
-    return np.asarray([application_decision(row, row['probability'], cutoff)['application_status'] == 'Declined'
+    """I apply the 27 November decision to every development row: the model's saved score, or the broad rule failing."""
+    return np.asarray([row['probability'] >= cutoff or not cash_flow_lower_bound(row)['passes_lower_bound']
                        for row in data.to_dict('records')], dtype=bool)
 
 

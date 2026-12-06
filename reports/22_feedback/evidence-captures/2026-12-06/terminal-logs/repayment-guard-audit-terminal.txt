@@ -1,0 +1,23 @@
+$ .venv/bin/python -m src.studies.review_repayment_guard
+{
+  "model_only": {
+    "tp": 511,
+    "fp": 178,
+    "false_positive_rate": 0.049804141018466704,
+    "extra_declines": 0
+  },
+  "broad_rule_27_nov": {
+    "tp": 810,
+    "fp": 704,
+    "false_positive_rate": 0.1969781757134863,
+    "extra_declines": 825
+  },
+  "repayment_guard": {
+    "tp": 511,
+    "fp": 178,
+    "false_positive_rate": 0.049804141018466704,
+    "extra_declines": 0
+  }
+}
+
+Exit status 0

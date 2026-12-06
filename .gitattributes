@@ -27,6 +27,9 @@ reports/17_fairness_extensions/*.png -filter -diff -merge -text
 reports/21_reproducibility/*.png -filter -diff -merge -text
 reports/22_feedback/*.png -filter -diff -merge -text
 reports/22_feedback/browser-evidence/*.png -filter -diff -merge -text
+reports/22_feedback/evidence-captures/2026-12-06/*.png -filter -diff -merge -text
 reports/23_model_followup/figures/*.png -filter -diff -merge -text
 reports/24_preprocessing_check/figures/*.png -filter -diff -merge -text
 reports/25_pipeline_review/figures/*.png -filter -diff -merge -text
+reports/technical-report-assets/*.png -filter -diff -merge -text
+experiments/learning_curves/results/figures/*.png -filter -diff -merge -text

@@ -1,0 +1,22 @@
+{
+  "started_utc": "2026-12-06T16:07:24.640293+00:00",
+  "packages": {
+    "scikit-learn": "1.7.2",
+    "interpret-core": "0.7.8",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "matplotlib": "3.11.2"
+  },
+  "sources_sha256": {
+    "experiments/learning_curves/run.py": "1c2d94bc7f02e67a28931c4a2780f61553d6b7bc1f4e5179b3489232f7974935",
+    "experiments/learning_curves/curves.py": "f64a47bd0bef78f0a3f392024ce05bfc82fcf7fc819785730ec130dce03ccab1",
+    "experiments/income_loan_followup/models.py": "96003185e886f16c747c31fc1d650fe01a81f936efbc7a4e0a0b26d8f762abb3",
+    "src/core/preprocessing.py": "d153983d17d1d87214a973595712c8d077e70c78b1636ed1495befd7caf051cd",
+    "src/model/final_model.py": "8480e43a2068ca424a0c31d46ffc59d8496875d3596bcec83a550ce42ef79653"
+  },
+  "inputs_sha256": {
+    "train": "1f8d3257a40cc88e8c69880d9d5ef2888ee10951aa4943fd6040726baca513eb",
+    "final_oof": "19fef52b93e05dd55558982002a298feaedf4687646b15654bf93ed541b5a31b",
+    "followup_oof": "a7ba24fde3cbf3175b1cce2d6434ceb47afef34b474d3612b55b1f240da0436b"
+  }
+}

@@ -1,0 +1,13 @@
+$ .venv/bin/python -m pytest -vv --no-header -p no:cacheprovider tests/test_post_freeze_checks.py
+============================= test session starts ==============================
+collecting ... collected 5 items
+
+tests/test_post_freeze_checks.py::test_regional_medians_are_learned_from_the_training_rows_only PASSED [ 20%]
+tests/test_post_freeze_checks.py::test_each_fold_is_fitted_on_its_training_rows_and_scores_only_its_held_out_rows PASSED [ 40%]
+tests/test_post_freeze_checks.py::test_regional_income_adjustment_keeps_one_input_per_term PASSED [ 60%]
+tests/test_post_freeze_checks.py::test_the_comparison_baseline_matches_the_saved_final_model_scores PASSED [ 80%]
+tests/test_post_freeze_checks.py::test_the_experiment_code_never_opens_the_reserved_test_split PASSED [100%]
+
+============================== 5 passed in 2.20s ===============================
+
+Exit status 0

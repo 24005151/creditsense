@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-06",
+  "source_project": "$PROJECT_ROOT",
+  "images": [
+    {
+      "file": "01-full-suite-vscode.jpg",
+      "caption": "Complete software suite: 635 passed in 103.22 seconds, exit status 0.",
+      "width": 3024,
+      "height": 1780,
+      "sha256": "3431fc52c052a343537ca9261882c192426f744bb2b6d7c9309d409f35d3bd8f",
+      "format": "JPEG",
+      "visually_checked": true
+    },
+    {
+      "file": "02-repayment-guard-tests-start-vscode.jpg",
+      "caption": "Start of the 55 repayment-guard tests (`tests/test_application_policy.py` and `tests/test_review_repayment_guard.py`): the command and the first results, including the \u00a31 million request at all six terms, the development-range boundaries and the employment-status ranges.",
+      "width": 3024,
+      "height": 1780,
+      "sha256": "d21f6667882ab208843be95cbd0ebb87868b4a3fae592116328d2e963a14e54d",
+      "format": "JPEG",
+      "visually_checked": true
+    },
+    {
+      "file": "03-repayment-guard-tests-end-vscode.jpg",
+      "caption": "End of the same run, including the before-and-after audit tests: 55 passed in 1.59 seconds, exit status 0. The log is longer than the window, so 02 and 03 show its start and end.",
+      "width": 3024,
+      "height": 1780,
+      "sha256": "6e0d1d095984973030f014ad780278b765685949df210602d61d1beffbd4ec69",
+      "format": "JPEG",
+      "visually_checked": true
+    },
+    {
+      "file": "04-repayment-guard-audit-vscode.jpg",
+      "caption": "The before-and-after audit on saved development scores: model only 511 defaults caught and 178 false flags; the broad 27 November rule 810 and 704 with 825 added declines; the narrow guard, including the employment-status ranges, 511 and 178 with no added declines.",
+      "width": 3024,
+      "height": 1780,
+      "sha256": "db647628be0e3283b3ee79040514945c67e3f4a846227444fd96a8cf2fa60870",
+      "format": "JPEG",
+      "visually_checked": true
+    },
+    {
+      "file": "05-leakage-consistency-vscode.jpg",
+      "caption": "The five leakage and consistency checks for the post-freeze comparison: 5 passed in 2.20 seconds.",
+      "width": 3024,
+      "height": 1780,
+      "sha256": "6df73e887562a67a73e5bf4afed55fa4818371952ea095d693c4d0c934be2024",
+      "format": "JPEG",
+      "visually_checked": true
+    },
+    {
+      "file": "06-charts-and-reasons-vscode.jpg",
+      "caption": "The eleven chart and reason checks in `tests/test_ui_charts.py`, including LIME using the SHAP reason names and the global SHAP image no longer covering its title: 11 passed in 8.49 seconds.",
+      "width": 3024,
+      "height": 1780,
+      "sha256": "0ba1f5e47a69f66132c26ef48257defe72d75d29d8e4dc144890987329c9b4d4",
+      "format": "JPEG",
+      "visually_checked": true
+    },
+    {
+      "file": "07-app-declined-notice.png",
+      "caption": "Declined example (\u00a313,000 over 48 months on \u00a332,000 income): three reasons, the right to correct details and ask for a person to review, and possible changes with their limits.",
+      "width": 3000,
+      "height": 1780,
+      "sha256": "3a597ea31b38b1bd78071f89b0bd043a8179b9cc1811afe88bec7da8b63ff016",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "08-app-technical-calculation.png",
+      "caption": "Technical tab for the same application: 59.16% against the 55% cut-off, the baseline plus 48 contributions, the live SHAP reference, and the separate repayment guard with the overall and employment-status ranges, noting that a real lender would refer an out-of-range application to a person.",
+      "width": 3000,
+      "height": 1780,
+      "sha256": "b18c2497d5cbe452dbeef354224d16c2c09e1d1960947232e7a16680fcfa9567",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "09-app-shap-contributions.png",
+      "caption": "Local SHAP bar chart: the eight largest reason groups on the log-odds scale, led by repayment history (+0.73), debt compared with income (+0.40) and expenses compared with income (\u22120.31).",
+      "width": 3000,
+      "height": 1780,
+      "sha256": "d161a2301ddbf5e9c4b507d45d2a8a97f9aa79097fc34e8aaccf4131024d5862",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "10-app-seed-sensitivity.png",
+      "caption": "Seed-sensitivity plot: the saved model and four refits give 59.16% to 60.54%, all above the 55% cut-off, and each of the six largest reasons keeps its sign in every version.",
+      "width": 3000,
+      "height": 1780,
+      "sha256": "ed4283f062d614d9be380ac17bdd400f30efea03cfc06485e78bd84a4ff38d02",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "11-app-lime-comparison.png",
+      "caption": "LIME comparison labelled with the SHAP reason names (for example \"Repayment history (credit record)\", \"Income\" and \"Loan length\"), with its fit and a note that LIME changes the original inputs.",
+      "width": 3000,
+      "height": 1780,
+      "sha256": "add1b6fa738de814b0b94f357079afe6b68c4b5df7f8fc4068de7a278b244ee5",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "12-app-global-shap.png",
+      "caption": "Global SHAP inside the app with its full title visible: mean absolute grouped SHAP for all 20 reason groups across the 4,800 development applications.",
+      "width": 3000,
+      "height": 1780,
+      "sha256": "8e641683d5b1f483fc28608cfac4f90ebc5f0d55fdb954910504639c7aee4cd6",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "13-app-approved-notice.png",
+      "caption": "Approved example (\u00a35,000 existing debt): two reasons and the statement that the demonstration does not fully check whether the loan is affordable.",
+      "width": 3000,
+      "height": 1780,
+      "sha256": "7a2d7376f1a00cbe4db120ec89d7fcdb52c92cc9e66d1c183dce3b2a0c480a54",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "14-app-model-only-false-flag.png",
+      "caption": "APP-005602: no recorded default within 24 months, declined by the model (out-of-fold score 56.37%) while passing the repayment guard. The app's score for this training row is not an independent prediction.",
+      "width": 3000,
+      "height": 1780,
+      "sha256": "947dc7e69b0b9534409d3496f663fec5610ef6b8495409797e6f0e1916d67e87",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "15-app-guard-decline.png",
+      "caption": "The repayment guard: \u00a31,000,000 over 48 months on \u00a313,000 income, entered over the APP-005602 inputs. The notice says the repayment alone would take all of the monthly income, the loan is above the \u00a345,000 range, and a real lender would pass an application like this to a person; the model also declines this record, so its reasons follow.",
+      "width": 3000,
+      "height": 1780,
+      "sha256": "24552f2307b1a8022bd2162dcda6a559058e0c0cc76721d68886cb83e158a3fe",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "16-app-fairness-current-policy.png",
+      "caption": "Fairness tab: the current application (model plus guard) gives 511 defaults caught and 178 false flags (4.98%) on development data, the replaced broad rule gave 810 and 704 (19.70%), and the group table covers all five audit attributes.",
+      "width": 3000,
+      "height": 1780,
+      "sha256": "54aa971bca0473224309a6d0b8d236beaa237eec2de0f65c7a0d71c3b87be2d6",
+      "format": "PNG",
+      "visually_checked": true
+    }
+  ]
+}

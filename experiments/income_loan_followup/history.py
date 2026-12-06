@@ -3,7 +3,8 @@ import numpy as np
 import pandas as pd
 from src.core.config import ROOT,ID_COL,TARGET
 from src.model.final_model import load_final_policy
-from src.model.application_policy import application_decision
+from src.model.application_policy import cash_flow_lower_bound
+# The app replaced this broad 27 November rule on 6 December (Entry 57); I keep using it here so these results reproduce.
 
 
 def align_predictions(data,saved,expected_folds):
@@ -19,7 +20,7 @@ def align_predictions(data,saved,expected_folds):
 def review_history(data,metric_function=None):
     if metric_function is None:
         from experiments.income_loan_followup.run import metrics as metric_function
-    gate=np.array([not application_decision(row,0.,.55)['affordability']['passes_lower_bound']
+    gate=np.array([not cash_flow_lower_bound(row)['passes_lower_bound']
                    for row in data.to_dict('records')],dtype=bool)
     reference=pd.read_csv(ROOT/'reports/14_final_model/final_model_oof_predictions.csv')
     ref=reference.set_index(ID_COL).loc[data[ID_COL]];folds=ref.fold.to_numpy();y=data[TARGET].to_numpy()

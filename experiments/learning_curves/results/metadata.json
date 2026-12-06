@@ -1,0 +1,48 @@
+{
+  "run_date": "2026-12-06",
+  "completed_utc": "2026-12-06T16:11:05.077696+00:00",
+  "elapsed_seconds": 221.15037074999418,
+  "fits": 840,
+  "draws": 5,
+  "fractions": [
+    0.125,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "caps": {
+    "5pct": 178,
+    "1pct": 35
+  },
+  "packages": {
+    "scikit-learn": "1.7.2",
+    "interpret-core": "0.7.8",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "matplotlib": "3.11.2"
+  },
+  "descriptions": {
+    "ebm_current": "The frozen final model's settings: additive, 48 single-input terms, nine monotone directions",
+    "logistic_current": "L2 logistic regression, C = 1, scaled inputs, the EBM's inputs",
+    "hist_cashflow": "Histogram gradient boosting, 100 rounds, 15 leaves, with the two cash-flow features",
+    "forest_cashflow": "Random forest, 300 trees, depth 8, with the two cash-flow features",
+    "mlp_seed_ensemble": "Four tanh units, alpha 10, seeds 42 to 44 averaged, with the two cash-flow features",
+    "tree_cashflow": "Depth 3, at least 50 rows per leaf, with the two cash-flow features"
+  },
+  "reproduction": {
+    "mode": "enforce",
+    "tolerance": 1e-10,
+    "max_differences": {
+      "ebm_current": 2.220446049250313e-16,
+      "logistic_current": 2.220446049250313e-16,
+      "hist_cashflow": 2.220446049250313e-16,
+      "forest_cashflow": 1.1102230246251565e-16,
+      "mlp_seed_ensemble": 2.220446049250313e-16,
+      "tree_cashflow": 1.1102230246251565e-16
+    }
+  },
+  "warnings": 0,
+  "reserved_split_read": false,
+  "predictor_refitted": false
+}
