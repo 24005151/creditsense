@@ -13,7 +13,7 @@ import pandas as pd
 
 from src.core.config import ROOT
 from src.core.preprocessing import CATEGORIES, INPUT_COLUMNS, LOAN_TERMS
-from src.explain.ui_charts import lime_bars, seed_sensitivity_plot, shap_bars
+from src.explain.ui_charts import lime_bars, native_bars, seed_sensitivity_plot, shap_bars
 from src.model.assess_final import CONTRIBUTION_COLUMNS, FINAL_EXAMPLES, assess, reason_group, technical_summary
 from src.model.final_model import load_final_model, load_final_policy, load_seed_models
 from src.model.predict_applicant import FIELD_LABELS, _prepare_record
@@ -62,11 +62,11 @@ def _explanation_repair_message(error):
 
 
 def _native_bars(result):
-    """I group the native EBM terms into the notice's reasons and keep the ten largest for the comparison chart."""
+    """I group the native EBM terms into the notice's 20 reasons and show every one, largest first, like the SHAP chart."""
     terms = result["contributions"]
     bars = (terms.assign(reason=terms["input"].map(reason_group))
             .groupby("reason", as_index=False, sort=False)["contribution"].sum())
-    bars = bars.loc[bars["contribution"].abs().sort_values(ascending=False, kind="stable").head(10).index]
+    bars = bars.loc[bars["contribution"].abs().sort_values(ascending=False, kind="stable").index]
     bars["direction"] = bars["contribution"].map(lambda value: "Raises risk" if value >= 0 else "Lowers risk")
     return bars[BAR_COLUMNS]
 
@@ -95,7 +95,7 @@ def check(*values):
     except (FileNotFoundError, OSError, ImportError) as error:
         return empty_outputs("Saved model or explanation unavailable", _explanation_repair_message(error))
     return (f"{result['probability']:.2%}", _model_recommendation(result), result["notice"],
-            technical_summary(result), _native_bars(result), _display_table(result["contributions"]))
+            technical_summary(result), native_bars(_native_bars(result)), _display_table(result["contributions"]))
 
 
 def clear_result():
@@ -200,13 +200,14 @@ def check_ui(*values):
                      "This measures how well the approximation fits, not predictive accuracy; "
                      "use the exact SHAP explanation for this decision. "
                      + approximate["reference_description"] + " SHAP uses log-odds; LIME uses probability, "
-                     "so their bar sizes cannot be compared directly. LIME's bars use the names of the SHAP reasons, but LIME changes "
-                     "the original inputs, so a change to income or the loan also moves the ratios built from them. "
+                     "so their bar sizes cannot be compared directly. LIME's chart uses the same 20 reasons as SHAP, but LIME changes "
+                     "the original inputs, so a change to income or the loan also moves the ratios built from them; "
+                     "loan repayment compared with income therefore has no separate LIME value. "
                      "Neither chart includes the separate repayment guard.")
     except (ValueError, TypeError, OverflowError, FileNotFoundError, OSError, ImportError) as error:
         lime_text = f"LIME comparison unavailable: {error}. The exact SHAP explanation above remains available."
     return (application_summary(result), f"{result['probability']:.2%}", _model_recommendation(result),
-            result["notice"], technical_summary(result), _native_bars(result), _display_table(result["contributions"]),
+            result["notice"], technical_summary(result), native_bars(_native_bars(result)), _display_table(result["contributions"]),
             shap_chart, _display_table(result["shap_contributions"]), sensitivity_summary(result), alternatives, result,
             gr.update(interactive=True), gr.update(value=None, interactive=False), lime_plot, lime_text,
             lime_values, sensitivity_chart, *([""] * len(INPUT_COLUMNS)))
@@ -384,10 +385,10 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
             risk = gr.Textbox(label="Estimated default risk within 24 months", interactive=False)
             decision = gr.Textbox(label="Model recommendation", interactive=False, lines=2)
         technical = gr.Textbox(label="Calculation, reference population and output scale", interactive=False, lines=13)
-        shap_chart = gr.Plot(label="Largest SHAP contributions", format="png")
-        gr.Markdown("The eight largest reason groups are shown by absolute size. Red raises risk and teal lowers it. "
-                    "Each value is a change in default log-odds. The exact calculation above and the full table "
-                    "below include all 48 contributions.")
+        shap_chart = gr.Plot(label="SHAP contributions for this application", format="png")
+        gr.Markdown("All 20 reason groups are shown, largest first: the same 20 as the native EBM, LIME and global SHAP "
+                    "charts. Red raises risk and teal lowers it. Each value is a change in default log-odds. The exact "
+                    "calculation above and the full table below include all 48 contributions.")
         sensitivity = gr.Textbox(label="Sensitivity to the saved training seeds", interactive=False, lines=3)
         sensitivity_plot = gr.Plot(label="Sensitivity to the training seed", format="png")
         gr.Markdown("Each dot is one saved version of the model: the one the app uses and four refits that differ only in "
@@ -398,13 +399,9 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
             shap_table = gr.Dataframe(headers=CONTRIBUTION_COLUMNS, interactive=False, wrap=True)
         with gr.Accordion("Native EBM calculation for comparison", open=False):
             gr.Markdown("These are native EBM terms. The SHAP calculation above uses its own declared reference; both must reconstruct the same model output.")
-            chart = gr.BarPlot(x="contribution", y="reason", color="direction",
-                               color_map={"Raises risk": "#b74535", "Lowers risk": "#247e79"},
-                               x_title="Native contribution (log-odds)", y_title="Part of the application",
-                               color_title="Effect", colors_in_legend=["Raises risk", "Lowers risk"],
-                               height=400, tooltip="all", label="Ten largest native reason groups")
+            chart = gr.Plot(label="Native EBM reason groups (all 20)", format="png")
             table = gr.Dataframe(headers=CONTRIBUTION_COLUMNS, interactive=False, wrap=True)
-        with gr.Accordion("Compare the suggested alternatives", open=False):
+        with gr.Accordion("Check the changes suggested in the notice", open=False):
             gr.Markdown("Each row changes one input and re-runs the saved pipeline. This describes the calculation, not a guaranteed or affordable personal action. Repayment estimates exclude interest and fees; longer terms can cost more overall.")
             alternatives = gr.Dataframe(headers=ALTERNATIVE_COLUMNS, interactive=False, wrap=True)
         with gr.Accordion("LIME comparison for your application", open=False):
@@ -422,7 +419,7 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
                 gr.Markdown("The largest average absolute grouped effects across all 4,800 development applications. "
                             "Effects are grouped within each application before averaging their absolute sizes. "
                             "This describes model behaviour, not causes or the reason for one individual's outcome. "
-                            "The output scale is log-odds. The individual SHAP chart shows the largest effects for your application.")
+                            "The output scale is log-odds. The individual SHAP chart shows the same 20 reasons for your application.")
             except (ValueError, OSError, ImportError) as error:
                 gr.Markdown(f"Global SHAP evidence unavailable: {error}")
     with gr.Tab("Fairness evidence", id="fairness"):

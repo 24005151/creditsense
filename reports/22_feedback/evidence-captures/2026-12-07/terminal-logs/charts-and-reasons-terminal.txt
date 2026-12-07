@@ -1,0 +1,23 @@
+$ .venv/bin/python -m pytest -vv --no-header -p no:cacheprovider tests/test_ui_charts.py tests/test_chart_reset.py
+============================= test session starts ==============================
+collecting ... collected 15 items
+
+tests/test_ui_charts.py::test_chart_shows_every_reason_group_largest_first PASSED [  6%]
+tests/test_ui_charts.py::test_chart_checks_every_effect_before_drawing[inf-finite] PASSED [ 13%]
+tests/test_ui_charts.py::test_chart_checks_every_effect_before_drawing[0.02-reproduce] PASSED [ 20%]
+tests/test_ui_charts.py::test_signed_effects_are_centred_on_zero_without_a_model_cutoff_line PASSED [ 26%]
+tests/test_ui_charts.py::test_seed_sensitivity_plot_matches_the_scored_versions_and_the_shap_chart PASSED [ 33%]
+tests/test_ui_charts.py::test_seed_sensitivity_plot_refuses_numbers_that_differ_from_the_shap_chart PASSED [ 40%]
+tests/test_ui_charts.py::test_both_shap_charts_use_the_same_reason_groups_for_every_model_input PASSED [ 46%]
+tests/test_ui_charts.py::test_the_app_shows_the_sensitivity_plot_and_clearing_removes_it PASSED [ 53%]
+tests/test_ui_charts.py::test_every_outcome_on_a_development_sample_comes_with_a_reason PASSED [ 60%]
+tests/test_ui_charts.py::test_lime_chart_adds_its_inputs_into_the_same_20_reasons_as_shap PASSED [ 66%]
+tests/test_ui_charts.py::test_every_local_chart_lists_the_same_20_reasons_as_the_global_chart PASSED [ 73%]
+tests/test_ui_charts.py::test_global_shap_image_label_does_not_cover_the_chart_title PASSED [ 80%]
+tests/test_chart_reset.py::test_clearing_removes_plot_before_valid_numeric_result_recovers[empty] PASSED [ 86%]
+tests/test_chart_reset.py::test_clearing_removes_plot_before_valid_numeric_result_recovers[edit] PASSED [ 93%]
+tests/test_chart_reset.py::test_clearing_removes_plot_before_valid_numeric_result_recovers[invalid] PASSED [100%]
+
+============================= 15 passed in 13.06s ==============================
+
+Exit status 0

@@ -1,6 +1,6 @@
 # Screenshot evidence — 6 December 2026
 
-Sixteen native window captures taken on 6 December for the current app: the narrow repayment guard with its overall and employment-status ranges, the referral wording for out-of-range applications, LIME bars named after the SHAP reasons and the global SHAP title no longer covered (decision log Entries 57 and 59). Images 01–06 show the saved test and audit output opened in VS Code, in the same format as 30 November. Images 07–16 show the app running locally at 127.0.0.1:7871 in a Chrome window. They replace the captures taken earlier the same day, before these changes.
+Sixteen native window captures taken on 6 December for the current app: the narrow repayment guard with its overall and employment-status ranges, the referral wording for out-of-range applications, LIME bars named after the SHAP reasons and the global SHAP title no longer covered (decision log Entries 57 and 59). Images 01–06 show the saved test and audit output opened in VS Code, in the same format as 30 November. Images 07–16 show the app running locally at 127.0.0.1:7871 in a Chrome window. They replace the captures taken earlier the same day, before these changes. On 7 December every explanation chart was set to list the same 20 reasons (Entry 61), so images 09 and 11 show the earlier eight-reason SHAP chart and ten-input LIME chart; the [7 December captures](../2026-12-07/README.md) show the current charts.
 
 | Image | What it records |
 | --- | --- |
@@ -23,7 +23,7 @@ Sixteen native window captures taken on 6 December for the current app: the narr
 
 ## Reading the results
 
-The focused runs are part of the full suite; do not add 55, 5 or 11 to 635. All runs used `LOKY_MAX_CPU_COUNT=1`, `OMP_NUM_THREADS=1` and `PYTHONDONTWRITEBYTECODE=1`, and the focused runs used `--no-header` to keep local account paths out. They ran on my working tree on top of commit `cfca911`, with the 6 December changes not yet committed. The same 635 tests also passed in a fresh environment installed from `requirements.txt`, and rebuilding the model from scratch reproduced the saved model and seed refits byte for byte. Software tests check behaviour, not predictive performance.
+The focused runs are part of the full suite; do not add 55, 5 or 11 to 635. All runs used `LOKY_MAX_CPU_COUNT=1`, `OMP_NUM_THREADS=1` and `PYTHONDONTWRITEBYTECODE=1`, and the focused runs used `--no-header` to keep local account paths out. They ran on my working tree on top of my 30 November commit (`a33449e`), before the 6 December changes were committed in `f346486`. The same 635 tests also passed in a fresh environment installed from `requirements.txt`, and rebuilding the model from scratch reproduced the saved model and seed refits byte for byte. Software tests check behaviour, not predictive performance.
 
 The audit in 04 and the fairness tab in 16 use saved out-of-fold development scores. The guard adds no declines there by construction, and its effect on requests outside the development ranges cannot be measured on this data. The reserved result is unchanged (130 defaults caught, 49 false flags, model only) and was not run again. The app examples are development records scored by the model fitted on all development data, so they are not independent predictions.
 

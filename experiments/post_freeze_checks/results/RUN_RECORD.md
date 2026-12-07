@@ -13,3 +13,5 @@
 - [exp2_feature_removal](exp2_feature_removal/report.md)
 - [exp3_new_features](exp3_new_features/report.md)
 - [exp4_combined_models](exp4_combined_models/report.md)
+- [exp5_self_declared_fields](exp5_self_declared_fields/report.md) (run separately on 7 December 2026 with the same settings and fold splits)
+- [exp6_renter_false_flags](exp6_renter_false_flags/report.md) (run separately on 7 December 2026 with the same settings and fold splits)

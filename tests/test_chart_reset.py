@@ -12,11 +12,11 @@ from src.model.assess_final import FINAL_EXAMPLES
 
 @pytest.mark.parametrize("clear_route", ["empty", "edit", "invalid"])
 def test_clearing_removes_plot_before_valid_numeric_result_recovers(clear_route):
-    """I check clearing removes stale axis and colour scales, and a valid result then recovers."""
+    """I check clearing removes the native EBM chart, and a valid result then draws the same 20 bars again."""
     assert Path(app.__file__).resolve() == Path(__file__).resolve().parents[1] / "app.py"
     record = dict(FINAL_EXAMPLES["Declined example"])
     values = [record[name] for name in INPUT_COLUMNS]
-    before = app.chart.postprocess(app.check(*values)[4]).model_dump()
+    before = app.check(*values)[4].axes[0]
     if clear_route == "empty":
         cleared = app.empty_outputs("No result yet")[4]
     elif clear_route == "edit":
@@ -28,11 +28,12 @@ def test_clearing_removes_plot_before_valid_numeric_result_recovers(clear_route)
         cleared = failed[4]
     assert cleared is None
     assert app.chart.postprocess(cleared) is None
-    after = app.chart.postprocess(app.check(*values)[4]).model_dump()
-    assert before["columns"] == after["columns"]
-    assert before["datatypes"] == after["datatypes"]
-    assert after["datatypes"][app.chart.x] == "quantitative"
-    assert after["datatypes"][app.chart.y] == "nominal"
-    assert before["data"] == after["data"] and len(after["data"]) == 10
-    numeric_index = after["columns"].index(app.chart.x)
-    assert all(math.isfinite(row[numeric_index]) for row in after["data"])
+    figure = app.check(*values)[4]
+    assert app.chart.postprocess(figure) is not None
+    after = figure.axes[0]
+    labels = [label.get_text() for label in after.get_yticklabels()]
+    assert labels == [label.get_text() for label in before.get_yticklabels()] and len(labels) == 20
+    widths = [bar.get_width() for bar in after.patches]
+    assert widths == [bar.get_width() for bar in before.patches]
+    assert all(math.isfinite(width) for width in widths)
+    assert [abs(width) for width in widths] == sorted((abs(width) for width in widths), reverse=True)

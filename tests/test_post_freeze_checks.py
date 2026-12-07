@@ -1,7 +1,6 @@
 """My tests that the post-freeze comparison is consistent and free from data leakage, as my tutor asked."""
 
 import importlib.util
-from pathlib import Path
 
 import numpy as np
 import pandas as pd

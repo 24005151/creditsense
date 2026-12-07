@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from experiments.decision_rules.rules import (NEEDED, RULES, TARGET, counts, development_range, group_table,
+from experiments.decision_rules.rules import (NEEDED, RULES, development_range, group_table,
                                               ratio_bands, rule_flags, rule_table)
 
 ROOT = Path(__file__).resolve().parents[2]

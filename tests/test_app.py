@@ -30,7 +30,7 @@ def test_app_scores_both_fictional_examples_with_the_selected_model():
     assert "is declined in this demonstration" in declined[2]
     assert "is approved in this demonstration" in approved[2]
     assert "Baseline" in declined[3] and "log-odds" in declined[3]
-    assert len(declined[4]) == 10 and len(declined[5]) == 48
+    assert len(declined[4].axes[0].patches) == 20 and len(declined[5]) == 48
 
 
 def test_app_shows_exactly_what_the_scoring_module_returns():

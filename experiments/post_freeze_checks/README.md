@@ -23,6 +23,8 @@ app.**
 | `exp2_feature_removal.py` | Does removing low-value inputs help? One at a time; the weakest 3/5/8 chosen inside each fold; and the two weak proxy inputs (address tenure, dependents) with their effect on the audited gaps. |
 | `exp3_new_features.py` | Do new features built from existing columns help? Includes a 10-pair model as a reference. |
 | `exp4_combined_models.py` | All helpful changes combined, run through the EBM, the EBM with pairs, logistic regression and boosting. |
+| `exp5_self_declared_fields.py` | Would the model be better without the fields the app takes on the applicant's word (credit history, previous declined application, current account status, loan purpose, guarantor)? One at a time, the three a lender would look up together, and all five. Run on 7 December 2026. |
+| `exp6_renter_false_flags.py` | What would a lower cut-off cost, and can renters who would repay be declined less often without deciding by housing? The current model at other cut-offs and where standard rules would put it, then reweighing and controlling for housing in training, judged at the same number of false flags. Run on 7 December 2026. |
 
 Every comparison uses the project's folds (seed 42) plus five extra fold splits (seeds 1-5), the project's 5%
 false-flag rule (178 false flags) and the project's EBM settings and direction rules.

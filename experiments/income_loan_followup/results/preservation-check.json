@@ -395,7 +395,7 @@
     "reports/23_model_followup/figures/current_cutoff_tradeoff.png": "46d5ffb4e1c693b8712b72a23d3223cc6773c4c428c8196b73e03aac68ea025e",
     "tests/test_income_loan_followup.py": "ff040b049f06c37d6e6f6bd2660ff4910339445dccad5965c7cf5abb7d7f18d9"
   },
-  "git_head_unchanged": "95e376edd20b351c478677385a746833588d083b",
+  "git_head_unchanged": "64af02d317826b7218c780532e9cca7af91bbaf4",
   "github_uploaded": false,
   "live_application_changed": false,
   "focused_software_tests": 55,

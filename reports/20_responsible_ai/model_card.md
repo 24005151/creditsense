@@ -92,9 +92,11 @@ The audit reports sizes, recorded default rates, model-decline rates and both cl
 ## Limits and unsuitable uses
 
 - Do not use the prototype to approve or refuse a real loan, assess legal compliance or infer an applicant's character or causal responsibility.
+- The app takes credit history, previous declined applications and current account status on the applicant's word. A real lender would take them from a credit reference agency and bank data. Removing them lowered average precision on every fold split ([experiment 5](../../experiments/post_freeze_checks/results/exp5_self_declared_fields/report.md)), so the model keeps them.
 - Synthetic labels and unknown generation assumptions limit transfer to a real lending population. Random splitting does not measure future economic change or policy shift.
 - The development data were reused across exploratory comparisons. The final common cut-off was chosen on pooled development out-of-fold scores; those development errors are not independent final-test evidence.
 - False negatives, false positives and subgroup disparities remain. Small reserved-test groups can produce wide intervals or undefined rates.
+- The 55% cut-off favours not wrongly declining people who would repay. On development data a 30% cut-off would catch about 71% of defaults but decline about 31% of renters who would repay; controlling for housing in training reduced renters' false flags at the same budget but has no independent test (Entry 62). Meridian should set the cut-off from its own loss figures.
 - The model lacks a complete lending affordability assessment, verified income/outgoings, interest/fees, prospective economic validation and the actual 2011 rules-system benchmark. The project does not establish superiority over Meridian's real incumbent process.
 - Input explanations, a fairness table, an arithmetic veto or a binary decision screen do not establish lawful processing, non-discrimination or effective human involvement.
 - The narrow repayment guard has no development evidence of its own beyond adding no declines; how it treats out-of-range requests is untested. The broad 27 November rule it replaced substantially increased development false flags, especially for renters.

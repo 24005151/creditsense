@@ -1,24 +1,25 @@
-"""I check that the SHAP chart shows the leading effects and validates the full explanation."""
+"""I check that the SHAP and LIME charts show every reason, largest first, and that the SHAP chart validates the full explanation."""
 
+import numpy as np
 import pandas as pd
 import pytest
 
 from src.explain.ui_charts import shap_bars
 
 
-def test_chart_shows_only_the_eight_largest_reason_groups():
+def test_chart_shows_every_reason_group_largest_first():
     grouped = pd.DataFrame({"reason": [f"Reason {i}" for i in range(10)],
                             "contribution": [.03, .8, -.4, .3, .2, -.1, .09, -.08, .07, -.04]})
     baseline = -1.2
     result = {"shap": {"baseline": baseline}, "log_odds": baseline + grouped["contribution"].sum(),
               "shap_reasons": grouped}
     axis = shap_bars(result).axes[0]
-    assert [label.get_text() for label in axis.get_yticklabels()] == [f"Reason {i}" for i in range(1, 9)]
-    assert [bar.get_width() for bar in axis.patches] == pytest.approx([.8, -.4, .3, .2, -.1, .09, -.08, .07])
+    assert [label.get_text() for label in axis.get_yticklabels()] == [f"Reason {i}" for i in [*range(1, 10), 0]]
+    assert [bar.get_width() for bar in axis.patches] == pytest.approx([.8, -.4, .3, .2, -.1, .09, -.08, .07, -.04, .03])
 
 
 @pytest.mark.parametrize("invalid_effect, message", [(float("inf"), "finite"), (.02, "reproduce")])
-def test_chart_checks_even_the_effects_it_omits(invalid_effect, message):
+def test_chart_checks_every_effect_before_drawing(invalid_effect, message):
     grouped = pd.DataFrame({"reason": [f"Reason {i}" for i in range(9)],
                             "contribution": [.1] * 8 + [invalid_effect]})
     result = {"shap": {"baseline": -1.0}, "log_odds": -.2, "shap_reasons": grouped}
@@ -113,22 +114,44 @@ def test_every_outcome_on_a_development_sample_comes_with_a_reason():
         assert all(direction * contributions[reason] > 0 for reason in result["notice_reasons"])
 
 
-def test_lime_chart_uses_the_same_reason_names_as_shap():
-    """I check every LIME bar is named after the SHAP reason its input belongs to, with no two bars sharing a name."""
-    from src.explain.ui_charts import lime_bars, lime_label
+def _chart_reasons(figure):
+    """The charts wrap long names onto two lines, so I read their labels with the line breaks removed."""
+    return [" ".join(label.get_text().split()) for label in figure.axes[0].get_yticklabels()]
+
+
+def test_lime_chart_adds_its_inputs_into_the_same_20_reasons_as_shap():
+    """I check LIME's 20 inputs add into the 20 SHAP reasons, keep LIME's total, and label the ratio LIME cannot separate."""
+    from src.core.preprocessing import INPUT_COLUMNS
+    from src.explain.ui_charts import LIME_RATIO_ONLY, lime_bars, lime_reasons
     from src.model.assess_final import GROUPS
-    from src.model.predict_applicant import FIELD_LABELS
-    labels = {name: lime_label(name) for name in FIELD_LABELS}
-    assert len(set(labels.values())) == len(labels) == 20
-    shap_reasons = set(GROUPS.values())
-    for name, label in labels.items():
-        assert label in shap_reasons or label.startswith("Repayment history ("), name
-    values = pd.DataFrame({"input": ["credit_history", "loan_term_months", "annual_income_gbp"],
-                           "value_used": [0, 48, 32000], "contribution": [.08, -.03, .06]})
-    axis = lime_bars({"values": values}).axes[0]
-    # The chart wraps long names onto two lines, so I compare them with the line breaks removed.
-    assert {" ".join(label.get_text().split()) for label in axis.get_yticklabels()} == {
-        "Repayment history (credit record)", "Loan length", "Income"}
+    contributions = [.01 * (index + 1) * (-1) ** index for index in range(len(INPUT_COLUMNS))]
+    values = pd.DataFrame({"input": INPUT_COLUMNS, "value_used": 0, "contribution": contributions})
+    grouped = lime_reasons(values)
+    assert len(grouped) == 20 and set(grouped.index) == set(GROUPS.values())
+    assert grouped.drop(LIME_RATIO_ONLY).sum() == pytest.approx(sum(contributions))
+    assert np.isnan(grouped[LIME_RATIO_ONLY])
+    by_input = values.set_index("input")["contribution"]
+    assert grouped["Repayment history"] == pytest.approx(by_input["credit_history"] + by_input["num_late_payments_24m"])
+    reasons = _chart_reasons(lime_bars({"values": values}))
+    assert set(reasons) == set(GROUPS.values()) and reasons[-1] == LIME_RATIO_ONLY
+
+
+def test_every_local_chart_lists_the_same_20_reasons_as_the_global_chart():
+    """I check the SHAP, native EBM and LIME charts for the failure case each list the global chart's 20 reasons, largest first."""
+    import app
+    from src.core.config import ROOT
+    from src.core.preprocessing import INPUT_COLUMNS
+    from src.model.assess_final import FINAL_EXAMPLES
+    shown = app.check_ui(*[FINAL_EXAMPLES["Model-only false flag (APP-005602)"][column] for column in INPUT_COLUMNS])
+    global_reasons = set(pd.read_csv(ROOT / "reports" / "22_feedback" / "global_shap.csv")["reason"])
+    assert len(global_reasons) == 20
+    shap, native, lime = shown[7], shown[5], shown[14]
+    for figure in (shap, native, lime):
+        assert set(_chart_reasons(figure)) == global_reasons and len(_chart_reasons(figure)) == 20
+    # For this additive model the native terms equal the SHAP values, so the two charts list the reasons in the same order.
+    assert _chart_reasons(native) == _chart_reasons(shap)
+    widths = [abs(bar.get_width()) for bar in native.axes[0].patches]
+    assert widths == sorted(widths, reverse=True)
 
 
 def test_global_shap_image_label_does_not_cover_the_chart_title():

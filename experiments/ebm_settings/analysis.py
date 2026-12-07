@@ -4,7 +4,6 @@ Keeping them apart from the model fitting means the rule is fixed in plain sight
 tests can check it without fitting anything.
 """
 
-import numpy as np
 import pandas as pd
 
 CONTROL = "control"

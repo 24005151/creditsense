@@ -14,7 +14,7 @@ The command ran from the project root in the existing `.venv`, with Python 3.12.
 LOKY_MAX_CPU_COUNT=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg .venv/bin/python -m pytest -q --no-header --color=no
 ```
 
-`verification.json` records package versions, the raw log's SHA-256, source fingerprints, before/after preservation results and the local working-tree status. The base commit was `cfca911`; the tested changes were uncommitted, so that commit alone does not identify the tested version. The recorded source hashes identify it. The review date follows the project's Europe/London session date, and runtime is measured by the test runner.
+`verification.json` records package versions, the raw log's SHA-256, source fingerprints, before/after preservation results and the local working-tree status. The base commit was the 30 November commit, now `a33449e`; the tested changes were uncommitted, so that commit alone does not identify the tested version. The recorded source hashes identify it. The review date follows the project's Europe/London session date, and runtime is measured by the test runner.
 
 The corrected regional-income test asserts the constraint result's `passed` field and shows the full result on failure. It no longer accepts a non-empty result dictionary as proof of success. The full suite includes the five focused leakage and consistency checks; their counts must not be added to the suite total.
 

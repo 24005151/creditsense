@@ -1,5 +1,4 @@
 """Development-only candidates with shared, application-time cashflow features."""
-from copy import deepcopy
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.neural_network import MLPClassifier

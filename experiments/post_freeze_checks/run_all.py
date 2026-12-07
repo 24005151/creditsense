@@ -16,6 +16,8 @@ import exp1_region_income
 import exp2_feature_removal
 import exp3_new_features
 import exp4_combined_models
+import exp5_self_declared_fields
+import exp6_renter_false_flags
 
 
 def main():
@@ -24,7 +26,8 @@ def main():
     check_unchanged.snapshot()
     if not exp0_baseline_check.main(args.jobs):
         raise SystemExit("Baseline check failed; stopping before the comparisons.")
-    for module in (exp1_region_income, exp2_feature_removal, exp3_new_features, exp4_combined_models):
+    for module in (exp1_region_income, exp2_feature_removal, exp3_new_features, exp4_combined_models,
+                   exp5_self_declared_fields, exp6_renter_false_flags):
         module.main(seeds, args.jobs)
     unchanged = check_unchanged.verify()
     def installed(package):
@@ -44,7 +47,8 @@ def main():
         "", "## Reports", "",
         *[f"- [{name}]({name}/report.md)" for name in ("exp0_baseline_check", "exp1_region_income",
                                                        "exp2_feature_removal", "exp3_new_features",
-                                                       "exp4_combined_models")],
+                                                       "exp4_combined_models", "exp5_self_declared_fields",
+                                                       "exp6_renter_false_flags")],
         ""]
     (RESULTS / "RUN_RECORD.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))

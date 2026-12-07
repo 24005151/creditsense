@@ -2,7 +2,7 @@
   "review_date": "2026-12-06",
   "timezone": "Europe/London",
   "scope": "current_working_tree_software_check_existing_project_environment",
-  "base_commit": "cfca911c65d1aa7f991bad4c9b8485d384290e7a",
+  "base_commit": "a33449e96ea060e2feca7e397fdae454cc17071d",
   "uncommitted_working_tree": true,
   "git_status_before": [
     " M .gitattributes",

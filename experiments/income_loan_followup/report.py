@@ -1,11 +1,9 @@
 """Render saved experiment tables and figures; this command does not fit a model."""
 import json
-from pathlib import Path
 
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 
 from src.core.config import ROOT

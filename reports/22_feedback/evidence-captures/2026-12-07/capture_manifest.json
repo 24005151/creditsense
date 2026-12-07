@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-07",
+  "source_project": "$PROJECT_ROOT",
+  "images": [
+    {
+      "file": "01-charts-and-reasons-vscode.jpg",
+      "caption": "The fifteen chart checks in `tests/test_ui_charts.py` and `tests/test_chart_reset.py`, including the new check that the SHAP, native EBM and LIME charts each list the global chart's 20 reasons, largest first: 15 passed in 13.06 seconds, exit status 0.",
+      "width": 2880,
+      "height": 1800,
+      "sha256": "dcb8124a0008a08ff5bf403dc9b8d62a044aaffec601d647937ba1ca5bab9c92",
+      "format": "JPEG",
+      "visually_checked": true
+    },
+    {
+      "file": "02-full-suite-vscode.jpg",
+      "caption": "Complete software suite after the change: 636 passed in 103.39 seconds, exit status 0.",
+      "width": 2880,
+      "height": 1800,
+      "sha256": "1cec25b781e53726f62e02f84338926e77a28e869170784f3de7c23930ea1736",
+      "format": "JPEG",
+      "visually_checked": true
+    },
+    {
+      "file": "03-app-shap-all-reasons.png",
+      "caption": "Declined example (\u00a313,000 over 48 months on \u00a332,000 income), technical tab: the local SHAP chart now lists all 20 reason groups, largest first, led by repayment history (+0.73), debt compared with income (+0.40) and expenses compared with income (\u22120.31); the caption below says they are the same 20 as the native EBM, LIME and global SHAP charts.",
+      "width": 3000,
+      "height": 3278,
+      "sha256": "9250d36bdcbc8fc9306984cb75354423178e392a6654a99aec02556032af7cbe",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "04-app-native-ebm-all-reasons.png",
+      "caption": "Native EBM calculation for the same application, now drawn like the SHAP chart: all 20 reason groups with the same values and in the same order, because the native terms equal the SHAP values for this additive model. The table below lists the 48 native terms.",
+      "width": 3000,
+      "height": 3278,
+      "sha256": "83f4b22475665028bfbc32c82d8baf14edaa4bfe78e4580a8fb1c2e229157c5b",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "05-app-lime-all-reasons.png",
+      "caption": "LIME comparison for the same application: all 20 reasons, largest first, with credit record and late payments added into repayment history (+0.117 in probability) and loan repayment compared with income marked as having no separate LIME value. The text gives LIME's fit: local estimate 61.66% against the model's 59.16%.",
+      "width": 3000,
+      "height": 3278,
+      "sha256": "71c628d239c90f877d511ac6e091f9867e9bf6a52b87b7cbffebcf6fafbe59cd",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "06-app-global-shap.png",
+      "caption": "Global SHAP, unchanged: mean absolute grouped SHAP for the same 20 reason groups across the 4,800 development applications. Above it, the section that re-scores the notice's suggested changes now reads \"Check the changes suggested in the notice\".",
+      "width": 3000,
+      "height": 3278,
+      "sha256": "a827050755b0d71787064850a1a688c8fa2292529c194672a8468dba34d9f6a7",
+      "format": "PNG",
+      "visually_checked": true
+    }
+  ]
+}
