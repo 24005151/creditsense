@@ -25,6 +25,15 @@ BAR_COLUMNS = ["reason", "contribution", "direction"]
 ALTERNATIVE_COLUMNS = ["Input changed", "Current value", "Alternative", "Original estimate",
                        "Alternative estimate", "Model-only decision", "Application decision"]
 FAIRNESS_PATH = ROOT / "reports" / "17_fairness_extensions" / "summary.json"
+CURVES_PATH = ROOT / "reports" / "technical-report-assets" / "04-ebm-term-curves.png"
+RESERVED_METRICS_PATH = ROOT / "reports" / "19_final_test" / "metrics.json"
+PROXY_PATH = ROOT / "reports" / "16_proxy_fairness" / "proxy_combined.csv"
+# Plain names for the five audit attributes, so the tables do not show code names.
+# Headings in the fairness tables use the page font and break only between words, so they fit their columns.
+TABLE_CSS = (".fairness-table th, .fairness-table th * {font-family: var(--font) !important; "
+             "overflow-wrap: normal !important; word-break: normal !important;}")
+AUDIT_LABELS = {"age_years": "Age band", "sex": "Sex", "marital_status": "Marital status",
+                "residency_status": "Residency", "housing_status": "Housing"}
 
 
 def empty_outputs(decision, technical=""):
@@ -242,14 +251,20 @@ def intersection_table():
     rows = []
     for row in fairness_evidence().get("intersections", []):
         rows.append([f"{row['sex']} / {row['housing_status']}", row["applicants"],
+                     _share(row["defaults"], row["applicants"]), _share(row["declines"], row["applicants"]),
                      f"{row['false_flags']} / {row['non_defaults']}",
                      _interval(row["false_positive_rate"], row["fpr_lower"], row["fpr_upper"]),
                      f"{row['missed_defaults']} / {row['defaults']}",
                      _interval(row["false_negative_rate"], row["fnr_lower"], row["fnr_upper"]),
                      "Inconclusive: small group" if row["small_group"] else "Development evidence"])
-    return pd.DataFrame(rows, columns=["Sex and housing", "Applicants", "False flags / non-defaults",
-                                      "False-flag rate (95% interval)", "Missed / defaults",
+    return pd.DataFrame(rows, columns=["Sex and housing", "Applicants", "Default rate", "Decline rate",
+                                      "False flags / non-defaults", "False-flag rate (95% interval)", "Missed / defaults",
                                       "Missed-default rate (95% interval)", "Evidence status"])
+
+
+def _share(part, whole):
+    """I give part of a group as a rate, or say it is not available for an empty group."""
+    return "Not available" if not whole else f"{part / whole:.1%}"
 
 
 def _interval(value, lower, upper):
@@ -296,15 +311,57 @@ def application_policy_evidence():
 
 
 def application_policy_group_table():
-    """I list the current application's errors (model plus repayment guard) for all five audit attributes."""
+    """I list the current application's errors (model plus repayment guard) for all five audit attributes.
+
+    For each group: size, recorded default rate, decline rate, false-flag rate and missed-default rate, with the
+    denominators behind each error rate, as the assessment guidance asks.
+    """
     rows = []
     for row in application_policy_evidence()["groups"]:
         if row["policy"] == "repayment_guard":
-            rows.append([row["attribute"], row["group"], row["applicants"],
+            rows.append([AUDIT_LABELS.get(row["attribute"], row["attribute"]), row["group"], row["applicants"],
+                         _share(row["defaults"], row["applicants"]), _share(row["declines"], row["applicants"]),
                          f"{row['fp']} / {row['non_defaults']}", _interval(row["false_positive_rate"], row["fpr_lower"], row["fpr_upper"]),
-                         f"{row['fn']} / {row['defaults']}", "Small class: inconclusive" if row["small_group"] else "Development only"])
-    return pd.DataFrame(rows, columns=["Audit attribute", "Group", "Applicants", "False flags / non-defaults",
-                                      "False-flag rate (95% interval)", "Missed defaults / defaults", "Evidence scope"])
+                         f"{row['fn']} / {row['defaults']}", _share(row["fn"], row["defaults"]),
+                         "Small class: inconclusive" if row["small_group"] else "Development only"])
+    return pd.DataFrame(rows, columns=["Audit attribute", "Group", "Applicants", "Default rate", "Decline rate",
+                                      "False flags / non-defaults", "False-flag rate (95% interval)",
+                                      "Missed defaults / defaults", "Missed-default rate", "Evidence scope"])
+
+
+@lru_cache(maxsize=1)
+def fairness_overview():
+    """I summarise the fairness findings from saved results, so the tab matches the report without re-running anything.
+
+    The before-and-after gaps come from the repayment-guard audit (study 26), the reserved-test gaps from the frozen
+    final evaluation (study 19, read only, not re-scored) and the proxy result from the proxy check (study 16).
+    """
+    gaps = application_policy_evidence()["gaps_percentage_points"]
+    reserved = {(g["attribute"], g["metric"]): g for g in
+                json.loads(RESERVED_METRICS_PATH.read_text(encoding="utf-8"))["selected_group_gaps"]}
+    housing, sex = reserved[("housing_status", "false_positive_rate")], reserved[("sex", "false_positive_rate")]
+    proxy = pd.read_csv(PROXY_PATH).set_index("audit_attribute").loc["housing_status", "logistic_auc"]
+    return (
+        "## What this tab shows\n"
+        "**The measure I prioritise:** the gap in false-flag rates, the share of people who would have repaid but are "
+        "declined (predictive equality, the false-flag half of equalised odds). A wrongful decline falls on someone who "
+        "would have repaid, so I rank it above equal decline rates (demographic parity), which ignore who would repay.\n\n"
+        f"**What I changed because of it:** the broad repayment rule I added on 27 November widened the renting minus "
+        f"mortgage gap to {gaps['broad_rule_27_nov']['renting_minus_mortgage']:.2f} points on development data. On "
+        f"6 December I replaced it with the narrow guard, which brings the gap back to "
+        f"{gaps['repayment_guard']['renting_minus_mortgage']:.2f} points, the model's own gap.\n\n"
+        f"**On the 1,200 reserved records (tested once):** renting minus mortgage "
+        f"{housing['difference'] * 100:+.2f} points (95% interval {housing['lower'] * 100:+.2f} to "
+        f"{housing['upper'] * 100:+.2f}){'; the mortgage group has under 50 recorded defaults, so treat it as indicative' if housing['small_group'] else ''}; "
+        f"female minus male {sex['difference'] * 100:+.2f} points "
+        f"({sex['lower'] * 100:+.2f} to {sex['upper'] * 100:+.2f}).\n\n"
+        f"**Why leaving housing out was not enough:** the other inputs predict housing with an AUC of {proxy:.3f}, "
+        "mostly through expenses compared with income, so the model can still pick it up.\n\n"
+        "**Next step, tested but not adopted:** on development data, controlling for housing in training and removing "
+        "its effect when scoring declined fewer renters who repaid at the same number of false flags. It needs a fresh "
+        "test set before use (decision log Entry 62). Equal rates would not prove the decisions lawful; that needs a "
+        "proportionality case under the Equality Act 2010."
+    )
 
 
 HELP = {
@@ -384,7 +441,7 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
         with gr.Row():
             risk = gr.Textbox(label="Estimated default risk within 24 months", interactive=False)
             decision = gr.Textbox(label="Model recommendation", interactive=False, lines=2)
-        technical = gr.Textbox(label="Calculation, reference population and output scale", interactive=False, lines=13)
+        technical = gr.Textbox(label="Calculation, reference population and output scale", interactive=False, lines=26)
         shap_chart = gr.Plot(label="SHAP contributions for this application", format="png")
         gr.Markdown("All 20 reason groups are shown, largest first: the same 20 as the native EBM, LIME and global SHAP "
                     "charts. Red raises risk and teal lowers it. Each value is a change in default log-odds. The exact "
@@ -408,6 +465,13 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
             lime_plot = gr.Plot(label="LIME local approximation of default probability", format="png")
             lime_text = gr.Textbox(label="Approximation quality, reference and limitations", interactive=False, lines=6)
             lime_table = gr.Dataframe(headers=CONTRIBUTION_COLUMNS, interactive=False, wrap=True)
+        with gr.Accordion("The model's own curves: its logic without SHAP or LIME", open=False):
+            # The model is additive, so its own learned curves are the global explanation; no approximation is needed.
+            gr.Image(value=str(CURVES_PATH), interactive=False, show_label=False, label="Six learned EBM terms")
+            gr.Markdown("Six of the saved model's 48 terms, drawn straight from its learned bins with nothing refitted. "
+                        "Each moves risk in one direction only, as my constraint requires. An applicant's score is the "
+                        "baseline plus the value of every term at their inputs; the tables above list all 48. The x-axes "
+                        "cover the middle 98% of development applications. This describes the model, not causes of default.")
         with gr.Accordion("Global SHAP: patterns across development applications", open=False):
             try:
                 from src.explain.global_ebm_shap import load_global_evidence
@@ -425,6 +489,7 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
     with gr.Tab("Fairness evidence", id="fairness"):
         current_policy = application_policy_evidence()
         current, broad = current_policy["policies"]["repayment_guard"], current_policy["policies"]["broad_rule_27_nov"]
+        gr.Markdown(fairness_overview())
         gr.Markdown(f"## Current application policy: development evidence\nThe model plus the repayment guard detects "
                     f"{current['tp']} defaults with {current['fp']} false flags across 4,800 development records. "
                     f"False-flag rate: {current['false_positive_rate']:.2%}; recall: {current['recall']:.2%}. "
@@ -432,14 +497,18 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
                     f"The broader rule it replaced on 6 December gave {broad['tp']} defaults and {broad['fp']} false flags "
                     f"({broad['false_positive_rate']:.2%}). The guard has not been tested on requests outside the development "
                     "range. This uses saved out-of-fold model scores, not independent validation.")
+        # Fixed widths stop the headings breaking mid-word and keep the evidence label readable.
         gr.Dataframe(value=application_policy_group_table(), interactive=False, wrap=True,
+                     column_widths=["10%", "10%", "10%", "8%", "8%", "10%", "14%", "10%", "8%", "12%"], elem_classes=["fairness-table"],
                      label="Current application (model plus repayment guard): all five audit attributes")
         gr.Markdown(f"## Selected-model development evidence\nAt the saved {POLICY['cutoff']:.2%} cut-off, the model detects {HELD_OUT['tp']} of {HELD_OUT['defaults']:,} recorded defaults and falsely flags {HELD_OUT['fp']} of {HELD_OUT['non_defaults']:,} non-defaulters. These are development findings, not the reserved-test evaluation.")
         gr.Markdown("The existing Female minus Male false-positive-rate gap is 2.95 percentage points; Renting minus Mortgage is 8.31 points. These results describe the frozen model-only decisions; on development data the repayment guard adds no declines, so they also describe the application.")
         gr.Markdown("### Sex and housing intersections\nSmall groups are marked inconclusive. Error rates use the appropriate default or non-default denominator; intervals describe fixed-score sampling uncertainty.")
-        intersection_grid = gr.Dataframe(value=intersection_table(), interactive=False, wrap=True, label="Intersectional development audit")
+        intersection_grid = gr.Dataframe(value=intersection_table(), interactive=False, wrap=True,
+                                         column_widths=["15%", "10%", "8%", "8%", "9%", "13%", "8%", "15%", "14%"], elem_classes=["fairness-table"],
+                                         label="Intersectional development audit")
         gr.Markdown("### Calibration within risk bands\nCompare predicted and observed default rates within a group and band. Similar group-wide averages alone do not establish calibration throughout the score range.")
-        calibration_attribute = gr.Dropdown(choices=["age_years", "sex", "marital_status", "residency_status", "housing_status"], value="sex", label="Audit attribute")
+        calibration_attribute = gr.Dropdown(choices=[(label, name) for name, label in AUDIT_LABELS.items()], value="sex", label="Audit attribute")
         calibration_grid = gr.Dataframe(value=calibration_table("sex"), interactive=False, wrap=True, label="Risk-band calibration")
         with gr.Accordion("Saved calibration figure", open=False):
             figure_path = ROOT / "reports" / "17_fairness_extensions" / "calibration_by_group.png"
@@ -465,4 +534,4 @@ with gr.Blocks(title="CreditSense prototype", analytics_enabled=False, delete_ca
                            concurrency_limit=1, concurrency_id="application", api_visibility="private")
 
 if __name__ == "__main__":
-    demo.launch(server_name="127.0.0.1", share=False, run_history=False)
+    demo.launch(server_name="127.0.0.1", share=False, run_history=False, css=TABLE_CSS)

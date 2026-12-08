@@ -1,0 +1,31 @@
+$ .venv/bin/python -m pytest -v --no-header -p no:cacheprovider tests/test_final_model.py tests/test_explain_ebm_shap.py
+============================= test session starts ==============================
+collecting ... collected 23 items
+
+tests/test_final_model.py::test_settings_match_the_prespecified_nested_study PASSED [  4%]
+tests/test_final_model.py::test_saved_model_passes_the_stated_interpretability_test PASSED [  8%]
+tests/test_final_model.py::test_audit_attributes_identity_and_outcome_do_not_affect_predictions PASSED [ 13%]
+tests/test_final_model.py::test_affordability_ratio_uses_only_application_time_entries PASSED [ 17%]
+tests/test_final_model.py::test_policy_matches_the_saved_models_and_refuses_a_different_one PASSED [ 21%]
+tests/test_final_model.py::test_cutoff_keeps_false_flags_within_the_allowance_and_counts_recompute PASSED [ 26%]
+tests/test_final_model.py::test_held_out_scores_match_the_nested_studys_outer_predictions PASSED [ 30%]
+tests/test_final_model.py::test_training_refuses_the_reserved_test_split_before_reading PASSED [ 34%]
+tests/test_final_model.py::test_training_on_a_small_sample_writes_a_consistent_policy PASSED [ 39%]
+tests/test_explain_ebm_shap.py::test_full_background_is_not_silently_subsampled PASSED [ 43%]
+tests/test_explain_ebm_shap.py::test_shap_reconstructs_selected_model_and_native_calculation[changes0] PASSED [ 47%]
+tests/test_explain_ebm_shap.py::test_shap_reconstructs_selected_model_and_native_calculation[changes1] PASSED [ 52%]
+tests/test_explain_ebm_shap.py::test_shap_reconstructs_selected_model_and_native_calculation[changes2] PASSED [ 56%]
+tests/test_explain_ebm_shap.py::test_shap_reconstructs_selected_model_and_native_calculation[changes3] PASSED [ 60%]
+tests/test_explain_ebm_shap.py::test_live_explanation_executes_the_shap_additive_explainer PASSED [ 65%]
+tests/test_explain_ebm_shap.py::test_reference_changes_values_instead_of_relabelling_native_terms PASSED [ 69%]
+tests/test_explain_ebm_shap.py::test_live_explanation_does_not_read_csv_or_fit PASSED [ 73%]
+tests/test_explain_ebm_shap.py::test_reference_refuses_different_fitted_pipeline PASSED [ 78%]
+tests/test_explain_ebm_shap.py::test_reference_integrity_is_checked[background] PASSED [ 82%]
+tests/test_explain_ebm_shap.py::test_reference_integrity_is_checked[feature_order] PASSED [ 86%]
+tests/test_explain_ebm_shap.py::test_reference_integrity_is_checked[model_hash] PASSED [ 91%]
+tests/test_explain_ebm_shap.py::test_reserved_path_is_refused_before_any_csv_read PASSED [ 95%]
+tests/test_explain_ebm_shap.py::test_live_explanation_requires_one_application PASSED [100%]
+
+============================= 23 passed in 10.33s ==============================
+
+Exit status 0

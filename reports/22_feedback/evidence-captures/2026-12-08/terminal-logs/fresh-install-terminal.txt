@@ -1,0 +1,17 @@
+== 12:01:44 create venv
+== 12:01:45 pip install
+pip exit 0
+== 12:02:08 make split
+train: 4800 rows, default rate 0.255
+test:  1200 rows, default rate 0.256
+split exit 0
+== split files match the project copy
+same data/processed/test.csv
+same data/processed/train.csv
+== 12:02:15 pytest
+........................................................................ [ 89%]
+...................................................................      [100%]
+643 passed in 108.59s (0:01:48)
+== 12:04:04 app smoke test
+app HTTP 200
+== 12:04:07 done

@@ -2,7 +2,7 @@
 
 Plan created: 26 November 2026
 
-Application-policy update: 27 November 2026
+Application-policy update: 27 November 2026; narrow repayment guard 6 December 2026
 
 I would monitor the data, the calculation and the decision process separately. A working calculation does not establish that the data still describe the people applying, that a reviewer is available, or that the resulting decisions are appropriate. The target is default within 24 months, so I cannot use immediate approval rates as evidence of predictive accuracy.
 

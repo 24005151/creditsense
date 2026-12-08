@@ -168,7 +168,8 @@ def test_download_is_created_only_on_request_and_matches_the_current_notice():
 def test_fairness_view_formats_saved_intersections_and_band_calibration():
     table = app.intersection_table()
     assert len(table) == 8
-    assert len(table.columns) == 7 and "False flags / non-defaults" in table
+    assert len(table.columns) == 9 and "False flags / non-defaults" in table
+    assert table["Default rate"].str.endswith("%").all() and table["Decline rate"].str.endswith("%").all()
     assert sum(table["Evidence status"].str.startswith("Inconclusive")) == 2
     calibration = app.calibration_table("sex")
     assert len(calibration) > 0

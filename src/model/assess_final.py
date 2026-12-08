@@ -258,7 +258,9 @@ def assess(record, pipeline=None, policy=None, seed_models=None):
     if not 6500 <= row.annual_income_gbp <= 171520:
         support_warnings.append("Declared income is outside the £6,500–£171,520 development range; the probability is not validated for this income.")
     loan = f"£{row.loan_amount_gbp:,.0f} over {int(row.loan_term_months)} months"
-    lines = [f"Your application to borrow {loan} is {'declined' if declined else 'approved'} in this demonstration."]
+    # UK GDPR Article 22C safeguards start with telling the person that a decision was made automatically.
+    lines = [f"Your application to borrow {loan} is {'declined' if declined else 'approved'} in this demonstration.",
+             "This result was produced automatically by a computer system from the information you entered."]
     guard = decision["repayment_guard"]
     if guard["principal_reaches_income"]:
         lines += ["Repaying the amount borrowed would take all of your income or more.",
@@ -319,36 +321,52 @@ def assess(record, pipeline=None, policy=None, seed_models=None):
 
 
 def technical_summary(result):
-    """Explain the frozen probability and the separate binary application policy."""
+    """Explain the frozen probability and the separate binary application policy, in labelled sections an auditor can scan."""
     total = result["contributions"]["contribution"].sum()
     guard = result["repayment_guard"]
     limits, status_limits = guard["development_range"], guard["employment_range"]
     outside = ", ".join(item.replace("_", " ") for item in guard["outside_development_range"] + guard["unusual_for_employment"]) or "none"
     status_text = (f"; for {str(guard['employment_status']).lower()} applicants, income £{status_limits['income_min']:,.0f} "
                    f"to £{status_limits['income_max']:,.0f} and loan up to £{status_limits['loan_max']:,.0f}") if status_limits else ""
-    return (
-        "Model: additive Explainable Boosting Machine, repayment-to-income ratio, nine monotone constraints.\n\n"
-        "Output scale: log-odds of recorded default within 24 months, converted by the logistic function.\n\n"
-        f"Native baseline: {result['baseline']:+.6f} log-odds, the mean fitted development log-odds; "
-        "neither mean probability nor an average applicant's prediction.\n\n"
-        f"Baseline plus {len(result['contributions'])} contributions ({total:+.6f}) equals "
-        f"{result['log_odds']:+.6f} log-odds = {result['probability']:.4%}. "
-        f"Fixed cut-off: {result['cutoff']:.4%}. Model-only decision: {result['model_decision']}.\n\n"
-        f"Live SHAP: {result['shap']['method']}; all {result['shap']['background_rows']:,} transformed development records. "
-        f"SHAP baseline {result['shap']['baseline']:+.6f} plus all 48 effects reconstructs the same score. "
-        "Positive effects raise default log-odds; negative effects lower them. Independent masking does not preserve "
-        "every relationship among ratios and categories. This explains the predictor, not causes of default.\n\n"
-        f"Separate repayment guard: loan principal £{guard['monthly_principal']:,.2f} a month against "
-        f"£{guard['gross_monthly_income']:,.2f} gross monthly income "
-        f"({'reaches it: decline' if guard['principal_reaches_income'] else 'below it: pass'}). "
-        f"Development range: income £{limits['income_min']:,.0f} to £{limits['income_max']:,.0f} and loan up to "
-        f"£{limits['loan_max']:,.0f}{status_text}; outside: {outside}. Any failure causes decline, regardless of the model score; "
-        "a real lender would refer an out-of-range application to a person, but this demonstration has no review stage. "
-        "On the 4,800 development applications the guard adds no declines. It is not an affordability assessment: "
-        "it does not use tax, interest, fees, declared expenses or unreported costs.\n\n"
-        f"Input range: {'; '.join(result['support_warnings']) or 'loan amount and income are each within the development ranges, which does not show the combination is typical.'}\n\n"
-        f"Application status: {result['application_status']}. "
-        "SHAP and LIME explain the model, not this separate repayment guard.\n\n"
-        f"Stable signed reasons in every seed version's top three: {', '.join(result['stable_reasons']) or 'none'}. "
-        f"Left out of the notice as unstable: {', '.join(result['unstable_reasons']) or 'none'}."
-    )
+    input_range = ("; ".join(result["support_warnings"]) or
+                   "Loan amount and income are each within the development ranges, which does not show the combination is typical.")
+    return "\n".join([
+        "Model: additive Explainable Boosting Machine, repayment-to-income ratio, nine monotone constraints.",
+        "",
+        "SCORE",
+        "- Output scale: log-odds of recorded default within 24 months, converted by the logistic function.",
+        f"- Native baseline: {result['baseline']:+.6f} log-odds, the mean fitted development log-odds; "
+        "neither mean probability nor an average applicant's prediction.",
+        f"- Baseline plus {len(result['contributions'])} contributions ({total:+.6f}) equals "
+        f"{result['log_odds']:+.6f} log-odds = {result['probability']:.4%}.",
+        f"- Fixed cut-off: {result['cutoff']:.4%}. Model-only decision: {result['model_decision']}.",
+        "",
+        "EXACT EXPLANATION (LIVE SHAP)",
+        f"- Method: {result['shap']['method']}; all {result['shap']['background_rows']:,} transformed development records.",
+        f"- SHAP baseline {result['shap']['baseline']:+.6f} plus all 48 effects reconstructs the same score.",
+        "- Positive effects raise default log-odds; negative effects lower them.",
+        "",
+        "REASONS USED IN THE NOTICE",
+        f"- Stable signed reasons in every seed version's top three: {', '.join(result['stable_reasons']) or 'none'}.",
+        f"- Left out of the notice as unstable: {', '.join(result['unstable_reasons']) or 'none'}.",
+        "",
+        "REPAYMENT GUARD (SEPARATE FROM THE MODEL)",
+        f"- Loan principal £{guard['monthly_principal']:,.2f} a month against £{guard['gross_monthly_income']:,.2f} "
+        f"gross monthly income ({'reaches it: decline' if guard['principal_reaches_income'] else 'below it: pass'}).",
+        f"- Development range: income £{limits['income_min']:,.0f} to £{limits['income_max']:,.0f} and loan up to "
+        f"£{limits['loan_max']:,.0f}{status_text}; outside: {outside}.",
+        "- Any failure causes decline, regardless of the model score; a real lender would refer an out-of-range "
+        "application to a person, but this demonstration has no review stage.",
+        "- On the 4,800 development applications the guard adds no declines. It is not an affordability assessment: "
+        "it does not use tax, interest, fees, declared expenses or unreported costs.",
+        "",
+        "INPUT RANGE",
+        f"- {input_range}",
+        "",
+        "LIMITS",
+        "- This explains the predictor, not causes of default.",
+        "- Independent masking does not preserve every relationship among ratios and categories.",
+        "- SHAP and LIME explain the model, not this separate repayment guard.",
+        "",
+        f"Application status: {result['application_status']}.",
+    ])

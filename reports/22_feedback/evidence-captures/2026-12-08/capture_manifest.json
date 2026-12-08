@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-08",
+  "source_project": "$PROJECT_ROOT",
+  "images": [
+    {
+      "file": "01-full-suite-vscode.png",
+      "caption": "Complete software suite in the project environment on the final 8 December code: 643 passed in 105.05 seconds, exit status 0.",
+      "width": 3024,
+      "height": 1780,
+      "sha256": "b2b9b72936340cf0a3515dc38322c494b3974584f283bdcacf42db80805c4fb6",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "02-app-guard-decline.png",
+      "caption": "Application tab after loading the approved example and changing annual income to £13,000 and the loan to £1,000,000 over 48 months: Declined. The notice states that repaying would take £20,833.33 a month against £1,083.33 monthly income before tax, that £1,000,000 is above the £45,000 the app was built on, and that a real lender would pass such a case to a person. It also says the result was produced automatically.",
+      "width": 2480,
+      "height": 1782,
+      "sha256": "f32971c42e26c3b7326856bf087103a62c5b1334376e6d02f9474117bef8883f",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "03-app-failure-case-calculation.png",
+      "caption": "Technical explanation tab for \"Try a case the model gets wrong\" (APP-005602): estimated risk 60.58%, declined at the 55.00% cut-off. The calculation reads: native baseline −1.477069 log-odds; baseline plus 48 contributions (+1.906842) equals +0.429773 log-odds = 60.5819%; fixed cut-off 54.9975%. The repayment guard passes (£131.25 a month against £3,281.67 gross monthly income).",
+      "width": 2480,
+      "height": 1782,
+      "sha256": "33d490b869548dd312c0646e39881ed9b538d06eef37f8ba80e56bcc797478c4",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "04-app-fairness-overview.png",
+      "caption": "Fairness evidence tab: the overview names the measure I prioritise (the false-flag gap), the renting minus mortgage gap of 33.10 points under the broad rule and 8.31 under the narrow guard, the reserved gaps (+8.25 by housing with a small-group warning, +0.80 by sex), the proxy AUC of 0.876 and the tested next step. Below it, the development results (511 defaults, 178 false flags) and the start of the five-attribute table, with its headings now breaking only between words.",
+      "width": 2480,
+      "height": 1782,
+      "sha256": "99457d5055b32d14f323d2ab763920be3ace26ef6fc519c6ca26ee7463395e81",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "05-app-invalid-income.png",
+      "caption": "Application tab after entering an annual income of −5,000 on the declined example and pressing Calculate: \"Check this entry: Annual income must be greater than zero.\" appears under the field, and no result is calculated.",
+      "width": 2480,
+      "height": 1782,
+      "sha256": "050ebec50ee14aec7a71e926b713ed61ce60806c7d43a2219873645ba75659e7",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "06-fresh-install-vscode.png",
+      "caption": "Fresh installation from requirements.txt in an empty folder: the split was rebuilt and both files match the project's byte for byte, 643 tests passed in 108.59 seconds, and the app answered HTTP 200.",
+      "width": 3024,
+      "height": 1780,
+      "sha256": "7b74495722010adbe9559cead99ee20b5c1f808a4dcd4884b7baa4a647348a71",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "07-model-design-tests-vscode.png",
+      "caption": "Focused model-design run on the final 8 December code: the 9 tests in tests/test_final_model.py (prespecified settings; the saved model and every seed refit pass the interpretability test of 48 single-input terms, no interactions and nine monotone directions; ID, label and audit attributes cannot change a prediction; the cut-off keeps false flags within the allowance; training refuses the reserved split) and the 14 SHAP checks in tests/test_explain_ebm_shap.py, including exact reconstruction of the native calculation: 23 passed in 10.33 seconds, exit status 0.",
+      "width": 3024,
+      "height": 1780,
+      "sha256": "0f1e01ab9d99c38c8634302aabe6d35290a63b787e729c2e50dea306491619b9",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "08-app-approved-notice.png",
+      "caption": "Application tab after \"Try approved example\" (£13,000 over 48 months on £32,000 income): Approved. The notice says the result was produced automatically by a computer system, gives two plain reasons, explains how to correct information and says the demonstration does not fully check affordability.",
+      "width": 2480,
+      "height": 1782,
+      "sha256": "9d29aaf08f2635de4b0a083d39e0ede2cabea0fef6ca1b75561dd6a473b2c01b",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "09-app-failure-case-seeds.png",
+      "caption": "Technical explanation tab for APP-005602: seed sensitivity across the 5 saved versions is 58.56% to 62.85%, all giving the same recommendation. The plot shows each version above the 55% cut-off and the six largest reasons, led by repayment history, keeping their signs.",
+      "width": 2480,
+      "height": 1782,
+      "sha256": "d2d5308000db86385c54927856b47595822a46c494ce9e2a31faf5eb2130a164",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "10-app-failure-case-lime.png",
+      "caption": "LIME comparison for APP-005602, all 20 reasons, and its summary: actual model 60.58%, local approximation 54.52% (6.06 points lower), fit R² 0.807 on its own neighbourhood and 0.801 on a fresh 1,000-neighbour sample; the text directs the reader to the exact SHAP explanation for this decision.",
+      "width": 2480,
+      "height": 1782,
+      "sha256": "8679a7459fb4e4bfdc66fd9962e82d88b8e9374ca14ba09d6079097b5ecf03f0",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "11-app-model-curves.png",
+      "caption": "Technical explanation tab, \"The model's own curves\": six of the saved model's 48 terms drawn from its learned bins, each moving risk in one direction only, the same figure as report Figure 1.",
+      "width": 2480,
+      "height": 1782,
+      "sha256": "2450bd9306603003d771077cb781001fdc2d96f2b232adc99cc309fb14ada6a6",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "12-app-fairness-sex.png",
+      "caption": "Fairness evidence tab, five-attribute table scrolled to sex and marital status: Female 2,335 applicants, 27.2% default rate, 16.4% decline rate, 111/1,700 false flags (6.5%), 364/635 missed defaults; Male 2,465, 24.0%, 12.5%, 67/1,874 (3.6%), 351/591.",
+      "width": 2480,
+      "height": 1782,
+      "sha256": "3cc031ebf60b7467dc325839c4ff04c8c907f63d3a4418ce5b51107d281454e4",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "13-app-fairness-housing.png",
+      "caption": "The same table scrolled to residency and housing: Renting 2,269 applicants, 36.4% default rate, 25.7% decline rate, 141/1,443 false flags (9.8%), 384/826 missed defaults; Mortgage 1,412, 12.9%, 3.5%, 18/1,230 (1.5%), 150/182.",
+      "width": 2480,
+      "height": 1782,
+      "sha256": "88870b928e74076e134ea1961052b25210040490ff0324ae93506cc94a685a27",
+      "format": "PNG",
+      "visually_checked": true
+    },
+    {
+      "file": "14-app-fairness-intersections.png",
+      "caption": "Sex and housing intersections: female renters 88/714 false flags (12.3%), male renters 53/729 (7.3%), with default and decline rates, intervals, and small groups marked inconclusive.",
+      "width": 2480,
+      "height": 1782,
+      "sha256": "e879ef7cfda1f66a7d899dd321b81e1b556152f43c863d966dec4b5e6ae3ef13",
+      "format": "PNG",
+      "visually_checked": true
+    }
+  ],
+  "terminal_logs": [
+    "terminal-logs/full-suite-terminal.txt",
+    "terminal-logs/fresh-install-terminal.txt",
+    "terminal-logs/model-design-terminal.txt"
+  ]
+}

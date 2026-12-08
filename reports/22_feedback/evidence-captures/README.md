@@ -1,5 +1,7 @@
 # Screenshot evidence — 27 November 2026
 
+**Newest first:** [8 December](2026-12-08/README.md) (the current app, 643 tests in the project and a fresh installation; my report's appendix uses these) · [7 December](2026-12-07/README.md) (the explanation charts) · [6 December](2026-12-06/README.md) · [30 November](2026-11-30/README.md). The rest of this page records the 27 November captures, which show the broad repayment rule replaced on 6 December.
+
 Two screenshots, numbered 11 and 12, accompany the earlier six app screenshots. The text logs record the tests run in VS Code on 27 November. These are historical captures of the broad repayment rule, replaced by the narrow guard on 6 December.
 
 | Evidence | What it records |
@@ -22,6 +24,6 @@ The fairness screen is subsequent development evidence for the broad combined ap
 
 The earlier app captures 01–06 remain in `../browser-evidence/` in the project, and in the same dated University Screenshots folder as these additions. They show the approved notice, exact calculation, waterfall, LIME residual, global SHAP and excessive-loan decline. Project source, trained models, data and frozen results were verified unchanged during the 27 November evidence capture.
 
-Later evidence is in [2026-11-30/](2026-11-30/README.md) (601 tests after the SHAP bar chart replaced the waterfall) [2026-12-06/](2026-12-06/README.md) (635 tests and the app on 6 December) and [2026-12-07/](2026-12-07/README.md) (636 tests and the explanation charts listing the same 20 reasons). The [current-version check](2026-12-06/current-version-check/README.md) records an earlier 625-test run as raw output with source fingerprints.
+Later evidence is in [2026-11-30/](2026-11-30/README.md) (601 tests after the SHAP bar chart replaced the waterfall) [2026-12-06/](2026-12-06/README.md) (635 tests and the app on 6 December) [2026-12-07/](2026-12-07/README.md) (636 tests and the explanation charts listing the same 20 reasons) and [2026-12-08/](2026-12-08/README.md) (643 tests in the project and a fresh installation, and the current app, used in the report's appendix). The [current-version check](2026-12-06/current-version-check/README.md) records an earlier 625-test run as raw output with source fingerprints.
 
 The accompanying `terminal-logs/` directory holds the four recorded test outputs. Machine-specific path prefixes are shown as `$PROJECT_ROOT` in these copies of the logs and capture manifest. `capture_manifest.json` records the dimensions and SHA-256 hashes of the two retained JPEGs.
