@@ -282,10 +282,12 @@ def assess(record, pipeline=None, policy=None, seed_models=None):
             parts.append(f"no {group} applicant in the data it was built on declared a yearly income like yours "
                          f"(£{row.annual_income_gbp:,.0f})")
         if "loan_unusual_for_employment" in unusual:
-            parts.append(f"no {group} applicant in that data asked to borrow more than "
+            # "That data" only reads well after the income clause has named the data.
+            source = "that data" if "income_unusual_for_employment" in unusual else "the data it was built on"
+            parts.append(f"no {group} applicant in {source} asked to borrow more than "
                          f"£{guard['employment_range']['loan_max']:,.0f}")
         lines += ["This demonstration cannot assess your application automatically because " + " and ".join(parts) + ". "
-                  "It was only built and checked on applications like those in that data. A real lender would pass an "
+                  "It was only built and checked on applications like the ones it learned from. A real lender would pass an "
                   "application like this to a person to assess, rather than decide it automatically."]
     if (not declined) or model_declined:
         lines += ["", "These parts of your application supported the decision:"]

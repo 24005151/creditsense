@@ -46,6 +46,15 @@ WHOLE_NUMBER_COLUMNS = [
     "num_dependents", "months_in_current_job", "num_existing_credit_lines",
     "num_late_payments_24m", "loan_term_months",
 ]
+# The largest figure the form accepts for each number. Every limit is at least twice the largest development value,
+# so they only stop absurd entries, such as a loan of £10^308: the guard would decline it anyway, but the notice
+# could not print the amount sensibly and LIME's self-check could fail.
+FORM_LIMITS = {
+    "annual_income_gbp": 10_000_000, "monthly_expenses_gbp": 1_000_000, "existing_debt_gbp": 10_000_000,
+    "savings_balance_gbp": 10_000_000, "loan_amount_gbp": 10_000_000, "num_dependents": 20,
+    "months_in_current_job": 720, "years_at_current_address": 100, "num_existing_credit_lines": 100,
+    "num_late_payments_24m": 100,
+}
 CONTRIBUTION_COLUMNS = ["feature", "transformed_value", "coefficient", "contribution"]
 FICTIONAL_APPLICANTS = {
     "Flagged example": {
@@ -92,6 +101,11 @@ def _prepare_record(record):
         value = frame.at[0, column]
         if np.isfinite(value) and value != int(value):
             raise ValueError(f"{FIELD_LABELS[column]} must be a whole number.")
+    for column, limit in FORM_LIMITS.items():
+        value = frame.at[0, column]
+        if np.isfinite(value) and value > limit:
+            shown = f"£{limit:,}" if column.endswith("_gbp") else f"{limit:,}"
+            raise ValueError(f"{FIELD_LABELS[column]} must be no more than {shown}; larger figures are not supported.")
     return frame
 
 

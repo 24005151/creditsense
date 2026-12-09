@@ -14,7 +14,7 @@ from src.model.assess_final import (
     FINAL_EXAMPLES, GROUPS, _reason_words, assess, grouped_contributions, reason_group, top_reasons,
 )
 from src.model.final_model import input_names, load_final_model, load_final_policy
-from src.model.predict_applicant import _prepare_record
+from src.model.predict_applicant import FORM_LIMITS, _prepare_record
 from src.model.application_policy import application_decision
 
 
@@ -210,13 +210,17 @@ def test_million_pound_request_with_thirteen_thousand_income_is_declined_for_the
         assert application_decision(revised, rescore(revised), CUTOFF)["application_status"] == "Approved"
 
 
-def test_finite_extreme_amounts_do_not_overflow_the_optional_alternative_search():
-    record = dict(FINAL_EXAMPLES["Approved example"], annual_income_gbp=1e307,
+def test_absurd_amounts_are_refused_and_amounts_at_the_form_limits_stay_finite():
+    """I check a £10^308 loan is refused with a plain message, and the largest accepted amounts still score safely."""
+    absurd = dict(FINAL_EXAMPLES["Approved example"], annual_income_gbp=1e307,
                   monthly_expenses_gbp=0, loan_amount_gbp=1e308, loan_term_months=72)
+    with pytest.raises(ValueError, match="must be no more than £10,000,000"):
+        assess(absurd)
+    record = dict(absurd, annual_income_gbp=FORM_LIMITS["annual_income_gbp"], loan_amount_gbp=FORM_LIMITS["loan_amount_gbp"])
     result = assess(record)
     assert result["application_status"] == "Declined"
-    assert "principal_reaches_income" in result["decision_reasons"]
     assert "outside_development_range" in result["decision_reasons"]
+    assert "£10,000,000 over 72 months" in result["notice"]
     assert np.isfinite(result["probability"])
     for change in result["changes"]:
         assert np.isfinite(change["risk"])
@@ -253,3 +257,21 @@ def test_an_unusual_combination_is_declined_with_wording_that_a_person_would_ass
     assert "no unemployed applicant in the data it was built on declared a yearly income like yours (£32,000)" in result["notice"]
     assert "A real lender would pass an application like this to a person to assess" in result["notice"]
     assert "These parts of your application supported" not in result["notice"]
+
+
+def test_a_loan_unusual_for_employment_names_the_data_it_was_built_on():
+    """I check the notice says which data it means when only the loan is unusual for the applicant's employment."""
+    result = assess(dict(FINAL_EXAMPLES["Approved example"], employment_status="Unemployed", months_in_current_job=0,
+                         annual_income_gbp=20000, loan_amount_gbp=20000))
+    assert result["application_status"] == "Declined"
+    assert "no unemployed applicant in the data it was built on asked to borrow more than £10,200" in result["notice"]
+    assert "that data" not in result["notice"]
+    assert "applications like the ones it learned from" in result["notice"]
+
+
+def test_form_limits_are_far_above_every_development_value():
+    """I check each upper limit is at least twice the largest development value, so no real-looking application is refused."""
+    development = pd.read_csv(PROCESSED_DIR / "train.csv")
+    for column, limit in FORM_LIMITS.items():
+        assert development[column].max() * 2 < limit, column
+

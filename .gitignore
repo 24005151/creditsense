@@ -6,5 +6,5 @@ __pycache__/
 .env
 .DS_Store
 
-# Recreated by src/make_split.py
+# Recreated by python -m src.core.make_split
 data/processed/

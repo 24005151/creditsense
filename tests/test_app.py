@@ -166,3 +166,15 @@ def test_exact_explanation_remains_available_if_the_lime_comparison_cannot_load(
                                capture_output=True, text=True, timeout=120)
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert json.loads(completed.stdout.strip().splitlines()[-1]) == {"risk": "59.16%", "terms": 48}
+
+
+def test_an_absurd_amount_is_refused_beside_its_field():
+    """I check a £10^308 loan gets a plain message beside the loan field and no result."""
+    application = dict(FINAL_EXAMPLES["Declined example"], loan_amount_gbp=1e308)
+    outputs = app.check_ui(*values_for(application))
+    assert outputs[0].startswith("## Please check the application")
+    assert outputs[1] == outputs[3] == ""
+    errors = dict(zip(INPUT_COLUMNS, outputs[-len(INPUT_COLUMNS):]))
+    assert "no more than £10,000,000" in errors["loan_amount_gbp"]
+    assert all(not message for name, message in errors.items() if name != "loan_amount_gbp")
+

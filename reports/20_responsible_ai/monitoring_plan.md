@@ -39,6 +39,8 @@ The earlier referral rule and its coverage counts are historical proposals. They
 
 ## Signals available before outcomes mature
 
+I watch for three kinds of drift. Data drift, a change in who applies or what they enter, shows up first, through missingness, PSI and range-guard declines. Concept drift, a change in how the inputs relate to default, and performance drift, worse errors, show up only once outcomes mature (next section). A drift warning starts an investigation; it never retrains or releases a model by itself.
+
 Rates must show their numerator, denominator, period and version. One application counts once per decision attempt; repeated corrections are linked so that resubmissions do not inflate population comparisons. Error dashboards may count failed attempts separately, clearly labelled.
 
 | Signal and frequency | Proposed trigger | Owner and response |
